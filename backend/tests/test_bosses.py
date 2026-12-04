@@ -236,8 +236,10 @@ def test_a_missed_first_try_still_seals_but_the_companion_waits_for_a_rematch(cl
     assert check(client, 'py.u03.boss', second, second.reference)['first_try'] is True
     won = client.post('/api/bosses/py.u03.boss/seal', json=seal_body('py.u03.boss'), headers=HEADERS).json()
     assert won['sealed'] and not won['companion']['held']
-    assert won['first_try']['passed'] == 4 and not won['first_try']['earned'] and won['first_try']['rematch']
-    # A rematch opens a week after the round began: before that nothing counts, then each phase's next run does.
+    rematch = won['first_try']['rematch']
+    assert won['first_try']['passed'] == 4 and not won['first_try']['earned']
+    assert not rematch['open'] and (rematch['cards_right'], rematch['cards_needed']) == (0, bosses.REMATCH_CARDS)
+    # A rematch opens a day after the round began: before that nothing counts, then each phase's next run does.
     assert check(client, 'py.u03.boss', first, first.reference)['first_try'] is False
     with Session(engine) as db:
         for row in db.scalars(select(Event).where(Event.user_id == uid, Event.action == bosses.FIRST_TRY)):
@@ -260,3 +262,35 @@ def test_first_tries_count_only_once_the_unit_is_finished(client):
 def test_a_run_python_could_not_start_is_no_try():
     boss = BOSSES['py.u03.boss']
     assert bosses.record_try(None, 1, boss, boss.phases[0], {'result': 'service_error'}) is False
+
+
+def test_answering_the_units_review_cards_opens_the_rematch_sooner(client):
+    from app.db import ReviewState
+    from app.main import unit_cards
+    uid = sign_in(client)
+    finish_unit(uid, 'py.u03')
+    boss = BOSSES['py.u03.boss']
+    first, second = boss.phases
+    check(client, 'py.u03.boss', first, first.wrong)
+    check(client, 'py.u03.boss', second, second.reference)
+    assert check(client, 'py.u03.boss', first, first.reference)['first_try'] is False
+    cards = unit_cards(boss)
+    assert len(cards) >= bosses.REMATCH_CARDS
+    with Session(engine) as db:
+        # Two right and one wrong (a miss sets box 1 after earlier answers) are not enough yet.
+        db.add(ReviewState(user_id=uid, card_id=cards[0], box=2, due='2099-01-01', seen=2, correct=2))
+        db.add(ReviewState(user_id=uid, card_id=cards[1], box=1, due='2099-01-01', seen=1, correct=1))
+        db.add(ReviewState(user_id=uid, card_id=cards[2], box=1, due='2099-01-01', seen=2, correct=1))
+        db.commit()
+    shown = client.get('/api/bosses/py.u03.boss').json()['first_try']['rematch']
+    assert (shown['open'], shown['cards_right']) == (False, 2)
+    assert check(client, 'py.u03.boss', first, first.reference)['first_try'] is False
+    with Session(engine) as db:
+        db.get(ReviewState, (uid, cards[2])).box = 2
+        db.get(ReviewState, (uid, cards[2])).correct = 2
+        db.commit()
+    assert client.get('/api/bosses/py.u03.boss').json()['first_try']['rematch']['open'] is True
+    for phase in (first, second):
+        assert check(client, 'py.u03.boss', phase, phase.reference)['first_try'] is True
+    won = client.post('/api/bosses/py.u03.boss/seal', json=seal_body('py.u03.boss'), headers=HEADERS).json()
+    assert won['companion']['new']

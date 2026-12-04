@@ -5,7 +5,7 @@ import path from 'path';
 // is tested without loading Python; the backend tests run every phase's programs in real Python.
 import recorded from './fixtures/bosses-api.json';
 
-async function mockApi(page: Page, {role = 'student' as string | null, state = 'ready', missFirst = true} = {}) {
+async function mockApi(page: Page, {role = 'student' as string | null, state = 'ready', missFirst = true, firstTry = recorded.plan.first_try as unknown} = {}) {
  const posted: {path: string; body: Record<string, unknown>}[] = [];
  let firstCheck = missFirst;
  await page.route('**/api/**', async route => {
@@ -15,7 +15,7 @@ async function mockApi(page: Page, {role = 'student' as string | null, state = '
   else if (where === '/api/awards') json = {xp: 500, completed: [], badges: []};
   else if (where === '/api/recommendation') json = {kind: 'caught_up', reason: '', course: null, unit: null, lesson: null, options: [], notes: [], rules_version: 2};
   else if (where === '/api/bosses') json = {bosses: recorded.list.bosses.map(b => ({...b, state: b.id === 'py.u03.boss' ? state : 'locked'}))};
-  else if (where === '/api/bosses/py.u03.boss') json = {...recorded.plan, state};
+  else if (where === '/api/bosses/py.u03.boss') json = {...recorded.plan, state, first_try: firstTry};
   else if (where === '/api/bosses/py.u03.boss/check') {
    const body = req.postDataJSON(); posted.push({path: where, body});
    json = body.phase_id === 'one-per-head' ? (firstCheck ? recorded.first_wrong : recorded.first_right) : recorded.second_right;
@@ -35,6 +35,17 @@ function fakeWorker() {
 
 test.beforeEach(async ({page}) => {
  await page.route('**/python-worker.js', route => route.fulfill({contentType: 'text/javascript', body: fakeWorker()}));
+});
+
+test('a missed first try says how the rematch for the companion opens', async ({page}) => {
+ await mockApi(page, {firstTry: {passed: 4, total: 7, earned: false, rematch: {open: false, at: '2026-12-05T21:40+00:00', cards_right: 1, cards_needed: 3}}});
+ await page.goto('/bosses?boss=py.u03.boss');
+ await expect(page.locator('.boss-pet')).toContainText('Your first tries got 4 of 7 cases, and Spindle needs 90%');
+ await expect(page.locator('.boss-pet')).toContainText('or sooner: answer 3 review cards from this unit right in the Practice Arena (1 of 3 so far).');
+ await page.unrouteAll();
+ await mockApi(page, {firstTry: {passed: 4, total: 7, earned: false, rematch: {open: true, at: '2026-12-05T21:40+00:00', cards_right: 3, cards_needed: 3}}});
+ await page.reload();
+ await expect(page.locator('.boss-pet')).toContainText('Your rematch is open');
 });
 
 test('a later boss fights in three waves', async ({page}) => {
