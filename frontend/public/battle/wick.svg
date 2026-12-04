@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Wick, a little walking clay kiln with a candle flame on its head, a glowing ember window in its belly and soot-moth wings">
+<ellipse cx="160" cy="288" rx="84" ry="12" fill="#152f3b" opacity=".2"/>
+<!-- Soot-moth wings, folded behind the kiln body. -->
+<path d="M96 150C58 118 30 132 34 164c4 30 34 40 66 28Z" fill="#4d3b4f" stroke="#2b2230" stroke-width="5" stroke-linejoin="round"/>
+<path d="M224 150c38-32 66-18 62 14-4 30-34 40-66 28Z" fill="#4d3b4f" stroke="#2b2230" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="62" cy="160" r="9" fill="#f6b25a"/><circle cx="258" cy="160" r="9" fill="#f6b25a"/>
+<path d="M50 178c12 6 28 6 40 0M230 178c12 6 28 6 40 0" fill="none" stroke="#7a6480" stroke-width="3" stroke-linecap="round"/>
+<!-- Stubby clay legs. -->
+<path d="M118 248v26h30v-26M172 248v26h30v-26" fill="#b5563a" stroke="#4a2418" stroke-width="5" stroke-linejoin="round"/>
+<path d="M114 276h38M168 276h38" stroke="#4a2418" stroke-width="5" stroke-linecap="round"/>
+<!-- The kiln: a squat bell of terracotta, with glaze drips around the shoulders. -->
+<path d="M160 74c-46 0-70 34-74 84-3 40 4 72 16 92h116c12-20 19-52 16-92-4-50-28-84-74-84Z" fill="#d9734a" stroke="#4a2418" stroke-width="6" stroke-linejoin="round"/>
+<path d="M98 112c20-14 42-18 62-18s42 4 62 18c-4 14-10 22-12 10-4 14-12 20-14 6-6 12-14 14-16 2-6 12-14 12-18 0-4 12-12 12-16-2-4 14-12 10-14-6-4 12-10 4-14-10Z" fill="#62b9a6" stroke="#4a2418" stroke-width="4" stroke-linejoin="round"/>
+<path d="M104 232c30 10 82 10 112 0" fill="none" stroke="#a84a2f" stroke-width="5" stroke-linecap="round"/>
+<!-- The ember window: a rounded arch of glowing coals in the belly. -->
+<path d="M132 238v-34a28 28 0 0 1 56 0v34Z" fill="#3a1d16" stroke="#4a2418" stroke-width="5" stroke-linejoin="round"/>
+<path d="M138 236v-26a22 22 0 0 1 44 0v26Z" fill="#ff8a3c"/>
+<path d="M142 236c4-14 10-10 12-20 6 8 2 14 8 18 2-10 8-12 8-20 8 8 8 16 8 22Z" fill="#ffd45e"/>
+<circle cx="150" cy="226" r="4" fill="#fff3b0"/><circle cx="170" cy="230" r="3" fill="#fff3b0"/>
+<!-- Face: big bright eyes, soot brows and warm cheeks. -->
+<ellipse cx="134" cy="160" rx="19" ry="21" fill="#fffaf0" stroke="#4a2418" stroke-width="4"/>
+<ellipse cx="186" cy="160" rx="19" ry="21" fill="#fffaf0" stroke="#4a2418" stroke-width="4"/>
+<circle cx="137" cy="163" r="10" fill="#2b2230"/><circle cx="183" cy="163" r="10" fill="#2b2230"/>
+<circle cx="141" cy="158" r="4" fill="#fff"/><circle cx="187" cy="158" r="4" fill="#fff"/>
+<path d="M120 132q14-8 28-2M200 132q-14-8-28-2" fill="none" stroke="#2b2230" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="114" cy="186" rx="10" ry="6" fill="#f29a7c" opacity=".8"/><ellipse cx="206" cy="186" rx="10" ry="6" fill="#f29a7c" opacity=".8"/>
+<path d="M150 186q10 10 20 0" fill="none" stroke="#4a2418" stroke-width="4" stroke-linecap="round"/>
+<!-- The chimney cap and its candle flame. -->
+<path d="M144 78v-14h32v14" fill="#a84a2f" stroke="#4a2418" stroke-width="5" stroke-linejoin="round"/>
+<path d="M160 62c-18-10-14-30-2-44 2 10 10 12 12 4 10 12 10 32-10 40Z" fill="#ff8a3c" stroke="#4a2418" stroke-width="4" stroke-linejoin="round"/>
+<path d="M160 56c-8-6-6-16 0-22 2 6 8 8 8 14 0 4-4 8-8 8Z" fill="#ffe27a"/>
+<circle cx="120" cy="40" r="4" fill="#f6b25a" opacity=".8"/><circle cx="204" cy="30" r="3" fill="#f6b25a" opacity=".7"/>
+</svg>

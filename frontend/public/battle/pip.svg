@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Pip, a plush jade orchid axolotl drake with leaf ears, bright eyes, coral lights and a golden scarf">
+<ellipse cx="164" cy="286" rx="92" ry="13" fill="#152f3b" opacity=".2"/>
+<!-- A curled tail with translucent orchid fins. -->
+<path d="M203 221c31 22 58 8 55-16-1-12 5-25 18-31 6 15 4 30 9 40 13 30-11 58-48 53l-42-16Z" fill="#239f93" stroke="#21485a" stroke-width="5" stroke-linejoin="round"/>
+<path d="M213 238c27 14 53 3 58-18 6 15-3 33-25 37l-31-6Z" fill="#72d7b6"/>
+<path d="m267 196-12-17 9-16 10 9 10-16 8 18-7 25Z" fill="#a0e7c5" stroke="#326c71" stroke-width="3" stroke-linejoin="round"/>
+<path d="m274 172 3 21m7-23-4 18" stroke="#e0ffcf" stroke-width="2.5" stroke-linecap="round"/>
+<!-- Compact soft body and oversize paws. -->
+<path d="M110 185c-26 17-39 47-25 72l-13 12 5 16 41 1 14-16 41 0 14 16 41-2 5-15-15-13c10-26-3-57-27-73Z" fill="#46bfa3" stroke="#21485a" stroke-width="5" stroke-linejoin="round"/>
+<path d="M128 200c-18 17-23 37-13 53l19 16 39 0 19-18c8-19 1-38-17-52Z" fill="#b2eac5"/>
+<path d="m81 268 20-7 22 7-5 18-41-1-5-16m113-1 22-8 21 9 5 15-41 2Z" fill="#64cdb0"/>
+<path d="M89 279h13m93 0h13" stroke="#2e9b90" stroke-width="3" stroke-linecap="round"/>
+<path d="m110 206-21 5-13 21 11 17 17-5 12-23m71-15 19 6 15 18-10 18-17-4-14-22" fill="#68d1b1" stroke="#21485a" stroke-width="4" stroke-linejoin="round"/>
+<path d="m80 232 12 2 8 11m108-13-12 2-9 10" fill="none" stroke="#b3ebc6" stroke-width="3" stroke-linecap="round"/>
+<!-- Exotic orchid ear fans: five leaflike lobes, each deliberately shaped. -->
+<path d="M84 120C53 119 29 100 24 72l29 8C33 61 36 36 43 25c19 4 35 16 44 36-1-17 6-29 17-37 13 20 14 43 3 65Z" fill="#4ac3a3" stroke="#21485a" stroke-width="5" stroke-linejoin="round"/>
+<path d="M77 105 35 82l23 4-10-23-1-24 19 15 18 37 17-48-1 44Z" fill="#a1e9bf"/>
+<path d="m78 101-22-38m27 29 14-36M59 97l-13-8" fill="none" stroke="#dcfacb" stroke-width="3" stroke-linecap="round"/>
+<path d="M231 119c31-3 53-24 55-51l-26 10c16-21 11-44 3-54-20 7-33 19-40 40-1-17-10-30-21-35-11 22-9 44 4 64Z" fill="#35ad9d" stroke="#21485a" stroke-width="5" stroke-linejoin="round"/>
+<path d="m235 103 40-24-22 7 7-25-1-21-18 18-14 35-20-45 5 42Z" fill="#90dfbc"/>
+<path d="m234 100 18-38m-23 28-16-32m37 38 13-8" fill="none" stroke="#d4f7c9" stroke-width="3" stroke-linecap="round"/>
+<!-- Large face, smooth facets rather than an ellipse. -->
+<path d="M88 83 118 62l43-5 44 9 31 24 16 38-5 39-24 30-57 20-59-14-32-29-10-39 6-29Z" fill="#67d5b4" stroke="#21485a" stroke-width="5" stroke-linejoin="round"/>
+<path d="m88 83 30-21 43-5 44 9 27 21-36-12-39 3-35 11-32 24-18 15 5-24Z" fill="#a0ebc5"/>
+<path d="m76 149 13 26 32 19 46 10 45-15 28-26 8-16-3 23-22 27-57 20-59-14-32-29Z" fill="#35ac9f"/>
+<path d="m91 164 25 14 47 7 45-12 25-18-10 27-31 17-28 5-42-10-22-13Z" fill="#8de1bd"/>
+<!-- Oversize glassy eyes, tipped toward a curious smile. -->
+<path d="M96 125c-2-21 9-34 24-33s25 14 24 34-11 34-25 33-24-14-23-34Z" fill="#f1f9d9"/>
+<path d="M173 122c0-21 12-33 27-32s25 15 23 35-14 31-28 30-23-14-22-33Z" fill="#edf8d7"/>
+<ellipse cx="123" cy="125" rx="19" ry="26" fill="#204854"/><ellipse cx="198" cy="122" rx="19" ry="26" fill="#204854"/>
+<path d="M107 134c6 12 20 13 31-1-2 13-11 20-18 18-8-1-12-6-13-17m75-3c6 13 20 13 31 0-3 13-10 19-18 18-7-1-12-7-13-18Z" fill="#3b9b9e"/>
+<ellipse cx="117" cy="114" rx="7" ry="9" fill="#f9ffe9"/><ellipse cx="192" cy="111" rx="7" ry="9" fill="#f9ffe9"/>
+<circle cx="131" cy="135" r="4" fill="#a9eee1"/><circle cx="206" cy="132" r="4" fill="#a9eee1"/>
+<path d="m145 163 13 8 14-10" fill="none" stroke="#276273" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m135 156 4-2m35-1 4 1" stroke="#3a8c8a" stroke-width="2.5" stroke-linecap="round"/>
+<!-- Coral bioluminescence sits in small leaf shaped cheek patches. -->
+<path d="m87 156 11-3 9 5-8 6-11-2m126-11 10-3 9 4-7 6-12-1" fill="#f4a7a8"/>
+<g fill="#ffd1b4"><circle cx="92" cy="155" r="2.5"/><circle cx="105" cy="161" r="2"/><circle cx="218" cy="153" r="2.5"/><circle cx="232" cy="155" r="2"/></g>
+<path d="m148 87 12-14 13 12-12 13Z" fill="#d9f5cb"/><path d="m153 84 7-7 8 7-7 5Z" fill="#f5b6b3"/>
+<!-- Gold scarf is a signature accessory with a luminous clasp. -->
+<path d="m100 191 62 15 59-20 7 20-64 23-65-16Z" fill="#e7b95c" stroke="#736545" stroke-width="4" stroke-linejoin="round"/>
+<path d="m107 198 56 13 54-18" fill="none" stroke="#ffe0a0" stroke-width="5" stroke-linecap="round"/>
+<path d="m196 218 21-7 18 37-15-3-10 14Z" fill="#d69a43" stroke="#736545" stroke-width="4" stroke-linejoin="round"/>
+<path d="m204 222 13 25m-7-28 13 23" stroke="#f1c76f" stroke-width="3"/>
+<path d="m155 208 14-5 11 11-4 14-15 4-11-12Z" fill="#ffe1a0" stroke="#9c7e47" stroke-width="3"/><path d="m161 215 6-4 6 5-3 7-7 1Z" fill="#f4a49e"/>
+<!-- Controlled gloss accents across plush surfaces. -->
+<path d="m112 80 16-6m16-5 12-1m-49 152-6 8" fill="none" stroke="#d9f8d0" stroke-width="5" stroke-linecap="round"/>
+</svg>
