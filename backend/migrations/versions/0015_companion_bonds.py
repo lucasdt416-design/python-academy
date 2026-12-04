@@ -3,17 +3,16 @@
 Only adds a table, so the previous app version keeps working during a deploy. Downgrading deletes the
 table and every learner's bonds; XP, badges, progress and the review schedule are untouched.
 
-Numbered 0015 because #74 (project workspace) takes 0014. Until #74 merges this revises 0013; whichever
-of the two merges second changes its down_revision so there is one head.
+Follows 0014 (project workspace, #74).
 
 Revision ID: 0015
-Revises: 0013
+Revises: 0014
 """
 from alembic import op
 import sqlalchemy as sa
 
 revision = '0015'
-down_revision = '0013'
+down_revision = '0014'
 branch_labels = None
 depends_on = None
 
