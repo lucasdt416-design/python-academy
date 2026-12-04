@@ -740,3 +740,26 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .live-row input{flex:1 1 auto;min-width:0;max-width:none}
 .live-end{font-weight:600;margin:10px 0 0}
 .live-row input,.live-row button{height:48px;padding-top:0;padding-bottom:0;margin:0}
+
+/* ---------- Overworld (world.tsx) ---------- */
+.world{max-width:1000px}
+.world-map{position:relative;margin:16px 0;border-radius:var(--radius);overflow:hidden;aspect-ratio:1000/620}
+.world-map:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.world-map svg{position:absolute;inset:0;width:100%;height:100%}
+.world-sea{fill:#3f86a6}
+.world-land{fill:#8fbf72;stroke:#e8dcae;stroke-width:14}
+.world-path{fill:none;stroke:#f4ead2;stroke-width:10;stroke-dasharray:2 16;stroke-linecap:round}
+.world-spots{list-style:none;margin:0;padding:0}
+.world-spot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.world-node{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid #22343a;background:var(--white);font-weight:800;display:grid;place-items:center}
+.world-node.done{background:#cdeedd}
+.world-node.started{background:var(--amber-light)}
+.world-node.soon{background:#d9dedb;color:var(--muted)}
+.world-node.here{box-shadow:0 0 0 5px #f6dc9c}
+.world-label{font-size:12px;font-weight:700;background:rgba(23,35,31,.8);color:#fff;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.world-pip{position:absolute;width:9%;transform:translate(-50%,-105%);pointer-events:none}
+.world-panel{border-top:1px solid var(--line);padding-top:12px}
+.world-panel .actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:620px){.world-label{display:none}.world-node{width:32px;height:32px;min-height:32px;font-size:13px}.world-map{aspect-ratio:auto;height:auto}}
+@media(prefers-reduced-motion:no-preference){.world-pip{transition:left .35s ease,top .35s ease}}
+.world-spot.s-110-520{left:11.0%;top:83.871%}.world-pip.at-110-520{left:11.0%;top:83.871%}.world-spot.s-250-470{left:25.0%;top:75.806%}.world-pip.at-250-470{left:25.0%;top:75.806%}.world-spot.s-380-520{left:38.0%;top:83.871%}.world-pip.at-380-520{left:38.0%;top:83.871%}.world-spot.s-500-440{left:50.0%;top:70.968%}.world-pip.at-500-440{left:50.0%;top:70.968%}.world-spot.s-420-330{left:42.0%;top:53.226%}.world-pip.at-420-330{left:42.0%;top:53.226%}.world-spot.s-270-300{left:27.0%;top:48.387%}.world-pip.at-270-300{left:27.0%;top:48.387%}.world-spot.s-150-210{left:15.0%;top:33.871%}.world-pip.at-150-210{left:15.0%;top:33.871%}.world-spot.s-290-120{left:29.0%;top:19.355%}.world-pip.at-290-120{left:29.0%;top:19.355%}.world-spot.s-450-170{left:45.0%;top:27.419%}.world-pip.at-450-170{left:45.0%;top:27.419%}.world-spot.s-600-250{left:60.0%;top:40.323%}.world-pip.at-600-250{left:60.0%;top:40.323%}.world-spot.s-740-180{left:74.0%;top:29.032%}.world-pip.at-740-180{left:74.0%;top:29.032%}.world-spot.s-870-90{left:87.0%;top:14.516%}.world-pip.at-870-90{left:87.0%;top:14.516%}
