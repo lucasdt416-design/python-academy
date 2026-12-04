@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Flickerray, a gliding storm ray whose rows of wing spots flick on and off like bits, with a crackling whip of a tail">
+<ellipse cx="160" cy="292" rx="110" ry="10" fill="#152f3b" opacity=".2"/>
+<!-- A long tail, crackling. -->
+<path d="M160 214c4 30-8 46 6 66" fill="none" stroke="#22244f" stroke-width="10" stroke-linecap="round"/>
+<path d="M160 214c4 30-8 46 6 66" fill="none" stroke="#7d86c9" stroke-width="4" stroke-linecap="round"/>
+<path d="M176 262l14 6-8 6 12 6" fill="none" stroke="#ffe066" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Wide wings. -->
+<path d="M160 74c-30 0-50 28-70 46-24 22-54 30-76 34 22 18 60 34 98 40 22 4 34 18 48 26 14-8 26-22 48-26 38-6 76-22 98-40-22-4-52-12-76-34-20-18-40-46-70-46Z" fill="#3b3f8f" stroke="#22244f" stroke-width="6" stroke-linejoin="round"/>
+<path d="M160 90c-16 0-28 18-30 42-2 28 12 54 30 64 18-10 32-36 30-64-2-24-14-42-30-42Z" fill="#4a52c4"/>
+<!-- Bits: rows of spots, some lit and some dark. -->
+<g stroke="#22244f" stroke-width="3">
+<circle cx="78" cy="148" r="7" fill="#ffe066"/><circle cx="98" cy="140" r="7" fill="#2d3270"/><circle cx="118" cy="132" r="7" fill="#ffe066"/><circle cx="104" cy="164" r="7" fill="#ffe066"/><circle cx="124" cy="158" r="7" fill="#2d3270"/><circle cx="54" cy="156" r="6" fill="#2d3270"/>
+<circle cx="242" cy="148" r="7" fill="#2d3270"/><circle cx="222" cy="140" r="7" fill="#ffe066"/><circle cx="202" cy="132" r="7" fill="#ffe066"/><circle cx="216" cy="164" r="7" fill="#2d3270"/><circle cx="196" cy="158" r="7" fill="#ffe066"/><circle cx="266" cy="156" r="6" fill="#ffe066"/>
+</g>
+<!-- Head fins curled forward, and eyes. -->
+<path d="M140 82c-8-14-6-28 4-36 2 12 6 20 12 26ZM180 82c8-14 6-28-4-36-2 12-6 20-12 26Z" fill="#3b3f8f" stroke="#22244f" stroke-width="5" stroke-linejoin="round"/>
+<ellipse cx="146" cy="100" rx="9" ry="7" fill="#ffe066" stroke="#22244f" stroke-width="3"/><ellipse cx="174" cy="100" rx="9" ry="7" fill="#ffe066" stroke="#22244f" stroke-width="3"/>
+<rect x="144" y="94" width="4" height="12" rx="2" fill="#22244f"/><rect x="172" y="94" width="4" height="12" rx="2" fill="#22244f"/>
+<path d="M150 118q10 6 20 0" fill="none" stroke="#22244f" stroke-width="4" stroke-linecap="round"/>
+<!-- Static in the air. -->
+<path d="M36 100l8 10-8 4 10 10M284 100l-8 10 8 4-10 10" fill="none" stroke="#ffe066" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

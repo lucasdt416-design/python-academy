@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Shelfmole, a stout mole with huge digging claws, round goggles and a cabinet of labelled drawers grown into its back, moss on top">
+<ellipse cx="160" cy="292" rx="100" ry="12" fill="#152f3b" opacity=".2"/>
+<!-- The cabinet on its back: drawers with tags, one left open. -->
+<path d="M88 64h144v128H88Z" fill="#8a5a36" stroke="#2a2016" stroke-width="6" stroke-linejoin="round"/>
+<path d="M98 74h58v34H98ZM164 74h58v34h-58ZM98 116h58v34H98ZM164 116h58v34h-58ZM98 158h124v26H98Z" fill="#b07a4a" stroke="#2a2016" stroke-width="4" stroke-linejoin="round"/>
+<path d="M164 116h58v34h-58Z" fill="#3b2a1c"/>
+<path d="M160 146h66l-4 14h-58Z" fill="#b07a4a" stroke="#2a2016" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="172" cy="132" r="6" fill="#ffd166"/><circle cx="188" cy="136" r="5" fill="#9fd3e6"/><path d="M200 140l6-12 6 12Z" fill="#e86a5c"/>
+<path d="M118 91h18M184 91h18M118 133h18M150 171h20" stroke="#f3e6c4" stroke-width="5" stroke-linecap="round"/>
+<path d="M84 64c10-14 28-16 40-8 10-12 30-12 40-2 12-10 32-8 40 2 12-8 26-4 32 8Z" fill="#6fae52" stroke="#2a3a22" stroke-width="5" stroke-linejoin="round"/>
+<!-- Round velvet body in front of it. -->
+<path d="M70 230c0-46 40-76 90-76s90 30 90 76c0 34-30 50-90 50s-90-16-90-50Z" fill="#5b4a5e" stroke="#2a2016" stroke-width="6" stroke-linejoin="round"/>
+<path d="M108 236c10-24 30-36 52-36s42 12 52 36c-14 16-34 22-52 22s-38-6-52-22Z" fill="#8a7690"/>
+<!-- Shovel claws. -->
+<path d="M62 232c-24 4-34 22-28 40l14-8 6 14 12-12 10 10 6-18c2-14-8-26-20-26Z" fill="#f0e0c8" stroke="#2a2016" stroke-width="5" stroke-linejoin="round"/>
+<path d="M258 232c24 4 34 22 28 40l-14-8-6 14-12-12-10 10-6-18c-2-14 8-26 20-26Z" fill="#f0e0c8" stroke="#2a2016" stroke-width="5" stroke-linejoin="round"/>
+<!-- Goggles, and a twitching pink nose. -->
+<path d="M110 196h100" stroke="#2a2016" stroke-width="6"/>
+<circle cx="134" cy="196" r="18" fill="#c9e6ef" stroke="#2a2016" stroke-width="6"/><circle cx="186" cy="196" r="18" fill="#c9e6ef" stroke="#2a2016" stroke-width="6"/>
+<circle cx="136" cy="198" r="6" fill="#2a2016"/><circle cx="184" cy="198" r="6" fill="#2a2016"/>
+<path d="M124 188l6-6M176 188l6-6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<path d="M148 222c4-10 20-10 24 0 2 8-6 12-12 12s-14-4-12-12Z" fill="#f28aa0" stroke="#2a2016" stroke-width="4" stroke-linejoin="round"/>
+<path d="M146 238q14 8 28 0" fill="none" stroke="#2a2016" stroke-width="4" stroke-linecap="round"/>
+<path d="M116 222l-26-4M116 230l-24 6M204 222l26-4M204 230l24 6" stroke="#2a2016" stroke-width="3" stroke-linecap="round"/>
+</svg>

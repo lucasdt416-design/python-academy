@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Snagback, a hunched cinder beetle whose smouldering, burr-covered shell catches anything that falls on it, with hooked pincers and ember eyes">
+<ellipse cx="160" cy="292" rx="108" ry="12" fill="#152f3b" opacity=".2"/>
+<!-- Six legs. -->
+<path d="M96 220l-34 20-10 34M104 196l-48-2-22 22M222 220l34 20 10 34M214 196l48-2 22 22M130 236l-14 40M190 236l14 40" fill="none" stroke="#3a1b12" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- The shell: a high dome, studded with burrs. -->
+<path d="M76 214c0-74 38-120 84-120s84 46 84 120c-20 18-50 26-84 26s-64-8-84-26Z" fill="#8a3a22" stroke="#3a1b12" stroke-width="6" stroke-linejoin="round"/>
+<path d="M160 96v140" stroke="#3a1b12" stroke-width="5"/>
+<path d="M98 180c4-40 22-66 46-76" fill="none" stroke="#c8552d" stroke-width="8" stroke-linecap="round"/>
+<g fill="#c8552d" stroke="#3a1b12" stroke-width="4" stroke-linejoin="round">
+<path d="M118 130l-6-16 12 8 4-16 6 14 12-8-4 16 14 2-14 8 8 12-16-4-2 14-8-12-10 8 2-14-14-4Z"/>
+<path d="M196 150l-6-16 12 8 4-16 6 14 12-8-4 16 14 2-14 8 8 12-16-4-2 14-8-12-10 8 2-14-14-4Z"/>
+<path d="M108 196l-4-12 9 6 3-12 5 11 9-6-3 12 11 2-11 6 6 9-12-3-2 11-6-9-8 6 2-11-11-3Z"/>
+<path d="M186 104l-4-12 9 6 3-12 5 11 9-6-3 12 11 2-11 6 6 9-12-3-2 11-6-9-8 6 2-11-11-3Z"/>
+</g>
+<circle cx="132" cy="132" r="4" fill="#ffb347"/><circle cx="210" cy="152" r="4" fill="#ffb347"/><circle cx="196" cy="106" r="3" fill="#ffb347"/>
+<!-- A caught thread and a stuck leaf: it snags whatever goes wrong. -->
+<path d="M210 120c20 10 28 30 50 30" fill="none" stroke="#ffe27a" stroke-width="3" stroke-linecap="round"/>
+<path d="M138 186c8-8 20-6 24 2-8 6-18 6-24-2Z" fill="#c9a45c" stroke="#3a1b12" stroke-width="3"/>
+<!-- Head and hooked pincers. -->
+<path d="M120 230c4-18 20-26 40-26s36 8 40 26c-8 14-24 20-40 20s-32-6-40-20Z" fill="#4a2418" stroke="#3a1b12" stroke-width="6" stroke-linejoin="round"/>
+<path d="M134 244c-16 6-24 20-18 34 6-10 14-14 24-14M186 244c16 6 24 20 18 34-6-10-14-14-24-14" fill="#d9734a" stroke="#3a1b12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M134 222l16 6-16 4Z M186 222l-16 6 16 4Z" fill="#ffb347" stroke="#3a1b12" stroke-width="3" stroke-linejoin="round"/>
+<!-- Smoke curling off the shell. -->
+<path d="M150 82c-8-12 4-20-4-32M176 78c8-10-2-18 6-28" fill="none" stroke="#8b7f86" stroke-width="5" stroke-linecap="round"/>
+</svg>
