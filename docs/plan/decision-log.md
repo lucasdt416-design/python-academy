@@ -1014,7 +1014,7 @@ Each handoff holds its own decisions, bugs and tests; this is the summary.
 
 | Stage | What was learned |
 | --- | --- |
-| Companion bond (69) | **Bond grows from right answers, not playtime:** one point per review card answered right on the first try with that companion in front, counted by the server, which is the only place the answer is checked. Second tries are checked on the page, so they add nothing, and a miss takes nothing away. **Perks only help and never change the number of hits** (promise 5 in `battle-rules.ts`), proved by playing every creature, lead, bond level and session length. Levels are fixed when a battle starts, so a battle never changes rules halfway. The new table is migration 0015 because #74 already takes 0014; whichever merges second fixes `down_revision` |
+| Companion bond (69) | **Bond grows from right answers, not playtime:** for each review card answered right on the first try, 2 points to the companion in front and 1 to each teammate behind, counted by the server, which is the only place the answer is checked. Second tries are checked on the page, so they add nothing, and a miss takes nothing away. **Perks only help and never change the number of hits** (promise 5 in `battle-rules.ts`), proved by playing every creature, lead, bond level and session length. Levels are fixed when a battle starts, so a battle never changes rules halfway. The first thresholds (5/15/30/50 right answers) felt too slow to the owner; they became 3/10/20/35, and the bench earns half. The new table is migration 0015 because #74 already takes 0014; whichever merges second fixes `down_revision` |
 
 ## Open, awaiting the owner
 

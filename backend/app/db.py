@@ -161,8 +161,8 @@ class ReviewState(Base):
 
 
 class CompanionBond(Base):
-    """How close a learner is to each arena companion (handoff 69). One point for every review card answered
-    right on the first try while that companion is in front. Practice evidence only: it never changes XP,
+    """How close a learner is to each arena companion (handoff 69). Two points for every review card answered
+    right on the first try while that companion is in front, one while it is on the team behind. Practice evidence only: it never changes XP,
     badges or progress, and nothing ever takes points away."""
     __tablename__ = 'companion_bonds'
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id'), primary_key=True)

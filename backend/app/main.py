@@ -289,7 +289,8 @@ class ReviewAnswer(BaseModel):
     card_id: str = Field(max_length=160)
     choice: int | None = Field(default=None, ge=0, le=20)
     lines: list[str] | None = Field(default=None, max_length=30)
-    # The companion in front when the card was answered (handoff 69); a right answer grows its bond.
+    # The companion in front when the card was answered (handoff 69); a right answer grows its bond most,
+    # and the rest of the team's by half.
     companion: Literal['pip', 'wick', 'nori', 'quill'] | None = None
 
 
@@ -315,9 +316,10 @@ def review_answer(data: ReviewAnswer, request: Request):
             raise HTTPException(404, 'That review card is not open to you yet')
         if (card.kind == 'order') != (data.lines is not None) or (card.kind != 'order' and data.choice is None):
             raise HTTPException(422, 'Answer with a choice, or with the lines in order')
-        if data.companion is not None and not review.joined(db, u.id, REVIEW_CARDS, CATALOG, data.companion):
+        team = review.team(db, u.id, REVIEW_CARDS, CATALOG) if data.companion is not None else []
+        if data.companion is not None and data.companion not in team:
             raise HTTPException(422, 'That companion has not joined your team yet')
-        result = review.answer(db, u.id, card, data.choice, data.lines, today_utc(), data.companion)
+        result = review.answer(db, u.id, card, data.choice, data.lines, today_utc(), data.companion, team)
         db.commit()
         return result
 
