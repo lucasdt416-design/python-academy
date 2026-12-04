@@ -142,7 +142,13 @@
     "name": "Seekowl",
     "about": "an owl that finds things by halving the dark"
    }
-  ]
+  ],
+  "bonds": {
+   "pip": 0,
+   "wick": 0,
+   "nori": 0,
+   "quill": 0
+  }
  },
  "order_card": {
   "id": "cs.hexadecimal.review.order1",

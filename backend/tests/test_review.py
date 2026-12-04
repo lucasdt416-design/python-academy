@@ -171,6 +171,43 @@ def test_a_creature_is_tamed_after_five_right_answers_in_its_unit(client):
     assert client.get('/api/review').json()['tamed'] == ['py.u04']
 
 
+def test_a_right_answer_grows_the_bond_of_the_companion_in_front_and_nothing_else(client):
+    uid = sign_in(client)
+    finish(client, 'py.lists')
+    xp = client.get('/api/awards').json()['xp']
+    assert client.get('/api/review').json()['bonds'] == {'pip': 0, 'wick': 0, 'nori': 0, 'quill': 0}
+    card = REVIEW_CARDS['py.lists.review.predict']
+    wrong = (card.answer + 1) % len(card.options)
+    post = lambda choice, companion: client.post('/api/review/answer', json={'card_id': card.id, 'choice': choice, 'companion': companion}, headers=helpers.HEADERS)
+    assert post(card.answer, 'pip').json()['bond'] == {'companion': 'pip', 'points': 1}
+    # A miss takes nothing away; it just adds nothing.
+    assert post(wrong, 'pip').json()['bond'] == {'companion': 'pip', 'points': 1}
+    assert post(card.answer, 'wick').json()['bond'] == {'companion': 'wick', 'points': 1}
+    assert post(card.answer, 'pip').json()['bond'] == {'companion': 'pip', 'points': 2}
+    # Without a companion the answer is marked as before and no bond is sent back.
+    assert 'bond' not in post(card.answer, None).json()
+    assert client.get('/api/review').json()['bonds'] == {'pip': 2, 'wick': 1, 'nori': 0, 'quill': 0}
+    assert client.get('/api/awards').json()['xp'] == xp
+    with Session(engine) as db:
+        assert db.get(ReviewState, (uid, card.id)).correct == 4
+
+
+def test_only_a_companion_that_has_joined_can_earn_bond(client):
+    sign_in(client)
+    finish(client, 'py.lists', 'py.indexing', 'py.dicts')
+    card = REVIEW_CARDS['py.lists.review.predict']
+    post = lambda companion: client.post('/api/review/answer', json={'card_id': card.id, 'choice': card.answer, 'companion': companion}, headers=helpers.HEADERS)
+    # Nori joins at one tamed creature and Quill at three; none is tamed yet.
+    assert post('nori').status_code == 422
+    assert post('quill').status_code == 422
+    assert post('rook').status_code == 422
+    unit4 = [c for c in CARDS if c.lesson in ('py.lists', 'py.indexing', 'py.dicts') and c.kind != 'order'][:5]
+    for c in unit4:
+        client.post('/api/review/answer', json={'card_id': c.id, 'choice': c.answer}, headers=helpers.HEADERS)
+    assert post('nori').json()['bond'] == {'companion': 'nori', 'points': 1}
+    assert post('quill').status_code == 422
+
+
 # The answers frontend/tests/arena.spec.ts mocks: a real session for a seeded learner, and real results.
 RECORDED_FILE = __import__('pathlib').Path(__file__).resolve().parents[2] / 'frontend/tests/fixtures/arena-api.json'
 
