@@ -115,7 +115,14 @@
       "forbid": []
      }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u01.companion",
+    "version": 1,
+    "name": "Glimmer",
+    "element": "storm",
+    "about": "A lamp-moth that kept one spark lit inside the Snuffer the whole time."
+   }
   },
   {
    "id": "py.u02.boss",
@@ -233,7 +240,14 @@
       "forbid": []
      }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u02.companion",
+    "version": 1,
+    "name": "Tally",
+    "element": "tide",
+    "about": "A pebble crab that counts every step, and never the same number twice by mistake."
+   }
   },
   {
    "id": "py.u03.boss",
@@ -357,7 +371,14 @@
       "forbid": []
      }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u03.companion",
+    "version": 1,
+    "name": "Spindle",
+    "element": "grove",
+    "about": "A seed that spins on its stem, and always knows when to stop."
+   }
   },
   {
    "id": "py.u04.boss",
@@ -488,7 +509,14 @@
       "forbid": []
      }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u04.companion",
+    "version": 1,
+    "name": "Cubby",
+    "element": "grove",
+    "about": "A small mole with a drawer for everything, and a label on every drawer."
+   }
   },
   {
    "id": "py.u05.boss",
@@ -658,7 +686,14 @@
       "forbid": []
      }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u05.companion",
+    "version": 1,
+    "name": "Chime",
+    "element": "storm",
+    "about": "A bell-bird that rings back the moment it is called."
+   }
   },
   {
    "id": "py.u06.boss",
@@ -792,8 +827,72 @@
       "require": [],
       "forbid": []
      }
+    },
+    {
+     "id": "the-long-queue",
+     "title": "The long queue",
+     "attack": "The Glitch sends a whole line of customers. Each case you survive is one blow.",
+     "prompt": "Add up the coins in a queue of replies.\n\n1. Read replies with input() until the reply is end.\n2. Add up every reply that is a whole number.\n3. Count the replies that are not.\n4. Print total, then the sum, and skipped, then the count, like total 7 and skipped 1.",
+     "starter": "total = 0\nskipped = 0\nreply = input()\n",
+     "hints": [
+      "A while loop can run until reply is end.",
+      "Inside the loop, put int() in a try:, and count a skip under except ValueError:.",
+      "Read the next reply at the bottom of the loop, or it never ends."
+     ],
+     "reference": "total = 0\nskipped = 0\nreply = input()\nwhile reply != 'end':\n    try:\n        total = total + int(reply)\n    except ValueError:\n        skipped = skipped + 1\n    reply = input()\nprint('total', total)\nprint('skipped', skipped)\n",
+     "wrong": "total = 0\nskipped = 0\nreply = input()\nwhile reply != 'end':\n    try:\n        total = total + int(reply)\n    except ValueError:\n        pass\n    reply = input()\nprint('total', total)\nprint('skipped', skipped)\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "3, a word, then 4",
+        "inputs": [
+         "3",
+         "oops",
+         "4",
+         "end"
+        ],
+        "visibility": "visible",
+        "expected": "total 7\nskipped 1\n"
+       },
+       {
+        "id": "b",
+        "description": "an empty queue",
+        "inputs": [
+         "end"
+        ],
+        "visibility": "visible",
+        "expected": "total 0\nskipped 0\n"
+       },
+       {
+        "id": "c",
+        "description": "a longer queue",
+        "inputs": [
+         "10",
+         "x",
+         "y",
+         "5",
+         "-2",
+         "end"
+        ],
+        "visibility": "hidden",
+        "expected": "total 13\nskipped 2\n"
+       }
+      ],
+      "require": [
+       "while"
+      ],
+      "forbid": []
+     }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u06.companion",
+    "version": 1,
+    "name": "Soot",
+    "element": "ember",
+    "about": "A coal kitten that catches stray sparks before they start a fire."
+   }
   },
   {
    "id": "py.u07.boss",
@@ -914,8 +1013,67 @@
       ],
       "forbid": []
      }
+    },
+    {
+     "id": "the-tide-clock",
+     "title": "The tide clock",
+     "attack": "Rustmaw jams the clock. Each date you set right is one blow.",
+     "prompt": "Set the harbour clock forward.\n\n1. import datetime.\n2. Read a date like 2026-12-04, then a number of days.\n3. Print the date that many days later, in the same form.",
+     "starter": "import datetime\n",
+     "hints": [
+      "datetime.date.fromisoformat turns 2026-12-04 into a date.",
+      "datetime.timedelta(days=n) is a gap you can add to a date.",
+      "Add the gap to the date, then print the new date as it is: it prints in the same form."
+     ],
+     "reference": "import datetime\nday = datetime.date.fromisoformat(input())\ngap = int(input())\nprint(day + datetime.timedelta(days=gap))\n",
+     "wrong": "import datetime\nday = datetime.date.fromisoformat(input())\ngap = int(input())\nprint(day + datetime.timedelta(days=gap - 1))\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "2026-12-04 plus 3 days",
+        "inputs": [
+         "2026-12-04",
+         "3"
+        ],
+        "visibility": "visible",
+        "expected": "2026-12-07\n"
+       },
+       {
+        "id": "b",
+        "description": "across the end of a year",
+        "inputs": [
+         "2026-12-30",
+         "5"
+        ],
+        "visibility": "visible",
+        "expected": "2027-01-04\n"
+       },
+       {
+        "id": "c",
+        "description": "across a leap day",
+        "inputs": [
+         "2028-02-27",
+         "3"
+        ],
+        "visibility": "hidden",
+        "expected": "2028-03-01\n"
+       }
+      ],
+      "require": [
+       "import"
+      ],
+      "forbid": []
+     }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u07.companion",
+    "version": 1,
+    "name": "Sprocket",
+    "element": "tide",
+    "about": "A harbour otter with a gear for a tail, good with borrowed tools."
+   }
   },
   {
    "id": "py.u08.boss",
@@ -1078,8 +1236,59 @@
       ],
       "forbid": []
      }
+    },
+    {
+     "id": "test-the-share",
+     "title": "Test the share",
+     "attack": "The Unchecked copies the share function. Each copy your tests catch is one blow.",
+     "prompt": "The true share(gold, people) returns gold // people, and 0 when people is 0.\n\n1. Write assert lines that call share.\n2. They must pass on the true one.\n3. They must fail on every copy. Think about 0 people, and about remainders.",
+     "starter": "assert share(10, 2) == 5\n",
+     "hints": [
+      "A copy might crash when nobody is there to share with.",
+      "Another copy might use / and give a fraction.",
+      "Test a share with a remainder, like 7 gold for 2, and a share for 0 people."
+     ],
+     "reference": "assert share(10, 2) == 5\nassert share(7, 2) == 3\nassert share(9, 0) == 0\n",
+     "wrong": "assert share(10, 2) == 5\n",
+     "check": {
+      "cases": [
+       {
+        "id": "true",
+        "description": "the true share",
+        "inputs": [],
+        "visibility": "visible",
+        "reference": "def share(gold, people):\n    if people == 0:\n        return 0\n    return gold // people\n",
+        "test_should": "pass"
+       },
+       {
+        "id": "zero",
+        "description": "a copy that forgets nobody",
+        "inputs": [],
+        "visibility": "visible",
+        "reference": "def share(gold, people):\n    return gold // people\n",
+        "test_should": "fail"
+       },
+       {
+        "id": "slash",
+        "description": "a copy that splits coins",
+        "inputs": [],
+        "visibility": "hidden",
+        "reference": "def share(gold, people):\n    if people == 0:\n        return 0\n    return gold / people\n",
+        "test_should": "fail"
+       }
+      ],
+      "require": [],
+      "forbid": []
+     }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u08.companion",
+    "version": 1,
+    "name": "Proof",
+    "element": "grove",
+    "about": "A small owl that looks at everything twice, then once more at the edges."
+   }
   },
   {
    "id": "py.u09.boss",
@@ -1196,8 +1405,67 @@
       ],
       "forbid": []
      }
+    },
+    {
+     "id": "the-score-table",
+     "title": "The score table",
+     "attack": "The Ledger smears the table. Each case where you find the leader is one blow.",
+     "prompt": "The file scores.csv has a header row, name,score, then one row per hero.\n\n1. import csv and read scores.csv with csv.DictReader.\n2. Find the hero with the highest score.\n3. Print their name and score, like Ada 30.",
+     "starter": "import csv\n",
+     "hints": [
+      "DictReader gives each row as a dictionary: row['name'], row['score'].",
+      "Scores are text in a file: compare them with int().",
+      "Keep the best row so far, and swap it when a row scores higher."
+     ],
+     "reference": "import csv\nbest = None\nwith open('scores.csv') as file:\n    for row in csv.DictReader(file):\n        if best is None or int(row['score']) > int(best['score']):\n            best = row\nprint(best['name'], best['score'])\n",
+     "wrong": "import csv\nbest = None\nwith open('scores.csv') as file:\n    for row in csv.DictReader(file):\n        if best is None or row['score'] > best['score']:\n            best = row\nprint(best['name'], best['score'])\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "three heroes",
+        "inputs": [],
+        "visibility": "visible",
+        "files": {
+         "scores.csv": "name,score\nAda,30\nBo,12\nCai,25\n"
+        },
+        "expected": "Ada 30\n"
+       },
+       {
+        "id": "b",
+        "description": "one hero",
+        "inputs": [],
+        "visibility": "visible",
+        "files": {
+         "scores.csv": "name,score\nPip,7\n"
+        },
+        "expected": "Pip 7\n"
+       },
+       {
+        "id": "c",
+        "description": "scores of different lengths",
+        "inputs": [],
+        "visibility": "hidden",
+        "files": {
+         "scores.csv": "name,score\nMira,9\nTam,100\nOz,45\n"
+        },
+        "expected": "Tam 100\n"
+       }
+      ],
+      "require": [
+       "import"
+      ],
+      "forbid": []
+     }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u09.companion",
+    "version": 1,
+    "name": "Quillfin",
+    "element": "tide",
+    "about": "A little squid that writes everything down, and keeps a dry copy."
+   }
   },
   {
    "id": "py.u10.boss",
@@ -1309,8 +1577,64 @@
       ],
       "forbid": []
      }
+    },
+    {
+     "id": "who-said-it",
+     "title": "Who said it",
+     "attack": "Each voice you name is pulled out of the Choir. Each case your program passes is one blow.",
+     "prompt": "Log lines look like 21:04 Pip: hello there.\n\n1. import re and read a line.\n2. Match the time, the name and the message with groups.\n3. Print the name, said, then the message, like Pip said hello there. If the line does not match, print noise.",
+     "starter": "import re\nline = input()\n",
+     "hints": [
+      "Put ( ) around each part you want back: a group.",
+      "\\d\\d:\\d\\d matches the time; (\\w+) a name; (.+) the rest.",
+      "Use re.match, then match.group(1) and match.group(2) for the name and the message; if there is no match, print noise."
+     ],
+     "reference": "import re\nline = input()\nfound = re.match(r'\\d\\d:\\d\\d (\\w+): (.+)', line)\nif found:\n    print(found.group(1), 'said', found.group(2))\nelse:\n    print('noise')\n",
+     "wrong": "import re\nline = input()\nfound = re.match(r'\\d\\d:\\d\\d (\\w+): (\\w+)', line)\nif found:\n    print(found.group(1), 'said', found.group(2))\nelse:\n    print('noise')\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "Pip saying hello there",
+        "inputs": [
+         "21:04 Pip: hello there"
+        ],
+        "visibility": "visible",
+        "expected": "Pip said hello there\n"
+       },
+       {
+        "id": "b",
+        "description": "a line of static",
+        "inputs": [
+         "zzzzkkk"
+        ],
+        "visibility": "visible",
+        "expected": "noise\n"
+       },
+       {
+        "id": "c",
+        "description": "another speaker",
+        "inputs": [
+         "07:30 Oriel: the tower is clear"
+        ],
+        "visibility": "hidden",
+        "expected": "Oriel said the tower is clear\n"
+       }
+      ],
+      "require": [
+       "import"
+      ],
+      "forbid": []
+     }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u10.companion",
+    "version": 1,
+    "name": "Flicker",
+    "element": "ember",
+    "about": "A bat that hears the one true voice in any noise."
+   }
   },
   {
    "id": "py.u11.boss",
@@ -1440,8 +1764,72 @@
       ],
       "forbid": []
      }
+    },
+    {
+     "id": "mend-and-strike",
+     "title": "Mend and strike",
+     "attack": "Your hero heals and takes blows, and never breaks its own rules. Each case is one blow.",
+     "prompt": "Give the hero a heal.\n\n1. Hero starts with hp 20, and max_hp 20.\n2. hit(amount) lowers hp, never below 0. heal(amount) raises it, never above max_hp.\n3. Read commands like hit 5 or heal 3 until end, run each, and print hp after each.",
+     "starter": "class Hero:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 20\n        self.max_hp = 20\n",
+     "hints": [
+      "Split each command into a word and a number with split().",
+      "heal is like hit, but with a ceiling: max_hp.",
+      "Call hero.hit or hero.heal depending on the word, then print(hero.hp)."
+     ],
+     "reference": "class Hero:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 20\n        self.max_hp = 20\n\n    def hit(self, amount):\n        self.hp = max(self.hp - amount, 0)\n\n    def heal(self, amount):\n        self.hp = min(self.hp + amount, self.max_hp)\n\n\nhero = Hero('Pip')\ncommand = input()\nwhile command != 'end':\n    word, number = command.split()\n    if word == 'hit':\n        hero.hit(int(number))\n    else:\n        hero.heal(int(number))\n    print(hero.hp)\n    command = input()\n",
+     "wrong": "class Hero:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 20\n        self.max_hp = 20\n\n    def hit(self, amount):\n        self.hp = max(self.hp - amount, 0)\n\n    def heal(self, amount):\n        self.hp = self.hp + amount\n\n\nhero = Hero('Pip')\ncommand = input()\nwhile command != 'end':\n    word, number = command.split()\n    if word == 'hit':\n        hero.hit(int(number))\n    else:\n        hero.heal(int(number))\n    print(hero.hp)\n    command = input()\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "hit 5, then heal 3",
+        "inputs": [
+         "hit 5",
+         "heal 3",
+         "end"
+        ],
+        "visibility": "visible",
+        "expected": "15\n18\n"
+       },
+       {
+        "id": "b",
+        "description": "a heal at full health",
+        "inputs": [
+         "heal 4",
+         "end"
+        ],
+        "visibility": "visible",
+        "expected": "20\n"
+       },
+       {
+        "id": "c",
+        "description": "a long fight",
+        "inputs": [
+         "hit 15",
+         "hit 9",
+         "heal 7",
+         "heal 30",
+         "end"
+        ],
+        "visibility": "hidden",
+        "expected": "5\n0\n7\n20\n"
+       }
+      ],
+      "require": [
+       "class",
+       "def"
+      ],
+      "forbid": []
+     }
     }
-   ]
+   ],
+   "companion": {
+    "id": "py.u11.companion",
+    "version": 1,
+    "name": "Rivet",
+    "element": "ember",
+    "about": "An armoured beetle whose every plate knows where it belongs."
+   }
   }
  ]
 }

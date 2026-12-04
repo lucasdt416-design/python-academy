@@ -1014,7 +1014,7 @@ Each handoff holds its own decisions, bugs and tests.
 
 | Stage | What was learned |
 | --- | --- |
-| Unit bosses (68) | **The program is the attack, and a boss has one hit per test case.** Every phase has a hidden case, so printing the visible answers cannot win. The seal is given once, for the whole unit, and the server judges every phase again before giving it. A hint ladder whose last rung was a full line of code passed the check in six phases; those rungs now describe the approach instead. A test that imported the app before the test environment was set used another session secret, so a signed-in learner looked signed out |
+| Unit bosses (68) | **The program is the attack, and a boss has one hit per test case.** Every phase has a hidden case, so printing the visible answers cannot win. The seal is given once, for the whole unit, and the server judges every phase again before giving it. A hint ladder whose last rung was a full line of code passed the check in six phases; those rungs now describe the approach instead. A test that imported the app before the test environment was set used another session secret, so a signed-in learner looked signed out. **The companion is judged on first tries only**, 90% of the boss's cases, with a rematch a week later rather than a lockout; first tries are account events, so no migration collides with #74's 0014 |
 
 ## Open, awaiting the owner
 

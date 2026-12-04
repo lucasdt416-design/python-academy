@@ -469,45 +469,71 @@ def find_boss(boss_id):
     return BOSSES[boss_id]
 
 
-def boss_states(request):
-    """Each boss's state for whoever is asking: sealed, ready (every lesson of its unit done) or locked.
-    Without a learner account it is preview: anyone may fight, and nothing is kept."""
+def boss_learner(db, request):
+    """The signed-in student, or None: bosses can be fought by anyone, but only a student's fight counts."""
     uid = sessions.user_id(request)
-    with Session(engine) as db:
-        u = db.get(User, uid) if uid is not None else None
-        if not u or u.role != 'student':
-            return {boss_id: 'preview' for boss_id in BOSSES}
-        done = set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER))
-        held = bosses.sealed(db, u.id)
-    return {boss_id: 'sealed' if boss.seal.id in held else 'ready' if bosses.ready(UNITS[boss.unit], done) else 'locked'
-            for boss_id, boss in BOSSES.items()}
+    u = db.get(User, uid) if uid is not None else None
+    return u if u and u.role == 'student' else None
+
+
+def boss_state(boss, done, held):
+    return 'sealed' if boss.seal.id in held else 'ready' if bosses.ready(UNITS[boss.unit], done) else 'locked'
+
+
+def boss_view(db, u, boss, done, held):
+    """A boss's state, and for a student whether they hold its companion and how their first try went.
+    Without a learner account it is preview: anyone may fight, and nothing is kept."""
+    if not u:
+        return {'state': 'preview', 'companion_held': False, 'first_try': None}
+    return {'state': boss_state(boss, done, held), 'companion_held': boss.companion.id in held, 'first_try': bosses.first_try(db, u.id, boss)}
+
+
+def learner_progress(db, u):
+    if not u:
+        return set(), set()
+    return set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER)), bosses.held(db, u.id)
 
 
 @app.get('/api/bosses')
 def boss_list(request: Request):
-    states = boss_states(request)
-    return {'bosses': [{**bosses.summary(boss), 'state': states[boss.id]} for boss in BOSSES.values()]}
+    with Session(engine) as db:
+        u = boss_learner(db, request)
+        done, held = learner_progress(db, u)
+        return {'bosses': [{**bosses.summary(boss), **boss_view(db, u, boss, done, held)} for boss in BOSSES.values()],
+                'first_try_share': bosses.FIRST_TRY_SHARE, 'rematch_days': bosses.REMATCH_DAYS}
 
 
 @app.get('/api/bosses/{boss_id}')
 def boss_plan(boss_id: str, request: Request):
     boss = find_boss(boss_id)
-    return {**bosses.plan(boss), 'state': boss_states(request)[boss_id]}
+    with Session(engine) as db:
+        u = boss_learner(db, request)
+        done, held = learner_progress(db, u)
+        return {**bosses.plan(boss), **boss_view(db, u, boss, done, held), 'first_try_share': bosses.FIRST_TRY_SHARE, 'rematch_days': bosses.REMATCH_DAYS}
 
 
 @app.post('/api/bosses/{boss_id}/check', dependencies=[Depends(limit('check'))])
-def boss_check(boss_id: str, data: BossRun):
-    """Judge one phase. Nothing is saved: a phase on its own earns nothing."""
+def boss_check(boss_id: str, data: BossRun, request: Request):
+    """Judge one phase. For a student who has finished the unit and has not yet won the companion, the
+    phase's first try is kept (bosses.record_try): it is what the companion is judged on."""
     boss = find_boss(boss_id)
     phase = boss.phase(data.phase_id)
     if not phase:
         raise HTTPException(404, 'This boss has no such phase')
-    return bosses.judge(boss, phase, data.code, data.runs)
+    result = bosses.judge(boss, phase, data.code, data.runs)
+    with Session(engine) as db:
+        u = boss_learner(db, request)
+        done, held = learner_progress(db, u)
+        if u and boss_state(boss, done, held) != 'locked' and boss.companion.id not in held:
+            result['first_try'] = bosses.record_try(db, u.id, boss, phase, result)
+            db.commit()
+    return result
 
 
 @app.post('/api/bosses/{boss_id}/seal', dependencies=[Depends(limit('attempts'))])
 def boss_seal(boss_id: str, data: BossSeal, request: Request):
-    """Claim the seal: every phase is judged again here, from the programs that beat it."""
+    """Claim the seal: every phase is judged again here, from the programs that beat it. The companion
+    comes with it when the latest round of first tries was right often enough (bosses.FIRST_TRY_SHARE)."""
     boss = find_boss(boss_id)
     with Session(engine) as db:
         u = current(request, db, 'student')
@@ -520,9 +546,16 @@ def boss_seal(boss_id: str, data: BossSeal, request: Request):
         if not all(result['passed'] for result in results):
             return {'sealed': False, 'new': False, 'results': results}
         new = bosses.award_seal(db, u.id, boss)
+        tries = bosses.first_try(db, u.id, boss)
+        pet = bosses.award_companion(db, u.id, boss) if tries['earned'] else False
         audit(db, u, 'boss_sealed' if new else 'boss_won_again', boss.id)
+        if pet:
+            audit(db, u, 'boss_companion', boss.companion.id)
+        held = bosses.held(db, u.id)
         db.commit()
-        return {'sealed': True, 'new': new, 'seal': {'id': boss.seal.id, 'title': boss.seal.title}, 'results': results}
+        return {'sealed': True, 'new': new, 'seal': {'id': boss.seal.id, 'title': boss.seal.title},
+                'companion': {**bosses.companion_view(boss), 'held': boss.companion.id in held, 'new': pet},
+                'first_try': tries, 'results': results}
 
 
 class InsightRequest(BaseModel):

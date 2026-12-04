@@ -9,7 +9,9 @@ The reward is the unit's seal, a badge, given once: when a learner who has finis
 lesson of the unit sends programs that pass every phase. Fighting again gives nothing more, and no
 boss gives XP: XP stays tied to lessons, which is what it measures. Content: content/bosses/<course>.json.
 """
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Literal
 from types import SimpleNamespace
 
 from pydantic import Field, ValidationError
@@ -17,7 +19,7 @@ from sqlalchemy import select
 
 from . import browser_checks
 from .content import BROWSER_TESTS, CONTENT_DIR, ID, BrowserCheck, ContentError, Strict, Validator, check_errors
-from .db import BadgeAward, insert_once
+from .db import BadgeAward, Event, insert_once
 
 BOSS_DIR = CONTENT_DIR / 'bosses'
 
@@ -43,6 +45,15 @@ class Seal(Strict):
     title: str = Field(min_length=1, max_length=60)
 
 
+class Companion(Strict):
+    """The boss's pet, earned only by mastery on the first try (FIRST_TRY_SHARE). Kept as a badge, <unit>.companion."""
+    id: str = Field(pattern=ID)
+    version: int = Field(ge=1)
+    name: str = Field(min_length=1, max_length=40)
+    element: Literal['grove', 'tide', 'ember', 'storm']
+    about: str = Field(min_length=1, max_length=200)
+
+
 class Boss(Strict):
     id: str = Field(pattern=ID)
     unit: str = Field(pattern=ID)
@@ -53,6 +64,7 @@ class Boss(Strict):
     intro: str = Field(min_length=1, max_length=400)
     defeat: str = Field(min_length=1, max_length=300)
     seal: Seal
+    companion: Companion
     phases: list[Phase] = Field(min_length=1, max_length=3)
 
     def phase(self, phase_id):
@@ -87,11 +99,11 @@ def load(catalog, lessons, root: Path = BOSS_DIR):
                 errors.append(f'{boss.id}: {boss.unit} is not a unit of {data.course}')
             elif unit.status != 'released' or not unit.lessons:
                 errors.append(f'{boss.id}: {boss.unit} has no released lessons to master yet')
-            if boss.id != f'{boss.unit}.boss' or boss.seal.id != f'{boss.unit}.seal':
-                errors.append(f'{boss.id}: a boss is <unit>.boss and its seal <unit>.seal')
+            if boss.id != f'{boss.unit}.boss' or boss.seal.id != f'{boss.unit}.seal' or boss.companion.id != f'{boss.unit}.companion':
+                errors.append(f'{boss.id}: a boss is <unit>.boss, its seal <unit>.seal and its companion <unit>.companion')
             if boss.id in found:
                 errors.append(f'{boss.id}: one boss per unit')
-            if boss.seal.id in badges:
+            if boss.seal.id in badges or boss.companion.id in badges:
                 errors.append(f'{boss.id}: seal {boss.seal.id} is already a lesson badge')
             if len({p.id for p in boss.phases}) != len(boss.phases):
                 errors.append(f'{boss.id}: duplicate phase IDs')
@@ -112,7 +124,12 @@ def hits(boss):
 
 def summary(boss):
     return {'id': boss.id, 'unit': boss.unit, 'name': boss.name, 'region': boss.region, 'about': boss.about,
-            'seal': {'id': boss.seal.id, 'title': boss.seal.title}, 'hits': hits(boss), 'phases': len(boss.phases)}
+            'seal': {'id': boss.seal.id, 'title': boss.seal.title}, 'companion': companion_view(boss), 'hits': hits(boss), 'phases': len(boss.phases)}
+
+
+def companion_view(boss):
+    c = boss.companion
+    return {'id': c.id, 'name': c.name, 'element': c.element, 'about': c.about}
 
 
 def plan(boss):
@@ -133,10 +150,78 @@ def ready(unit, done):
     return bool(unit.lessons) and all(lesson in done for lesson in unit.lessons)
 
 
-def sealed(db, user_id):
-    """Seal IDs the learner holds, excluding corrected awards."""
-    return set(db.scalars(select(BadgeAward.badge_id).where(BadgeAward.user_id == user_id, BadgeAward.badge_id.like('%.seal'),
+def held(db, user_id):
+    """Seal and companion IDs the learner holds, excluding corrected awards."""
+    return set(db.scalars(select(BadgeAward.badge_id).where(BadgeAward.user_id == user_id, BadgeAward.source == 'boss',
                                                               BadgeAward.corrected.is_(None))))
+
+
+# The companion: at least this share of the boss's cases passed on each phase's first try.
+FIRST_TRY_SHARE = 0.9
+# A learner who misses it gets a rematch: a phase's first try counts again this many days after the last one.
+REMATCH_DAYS = 7
+FIRST_TRY = 'boss_first_try'
+# Results that say something about the program. A service error (Python did not load) is no try at all.
+COUNTED = {'passed', 'needs_work', 'execution_error'}
+
+
+def _rounds(db, user_id, boss):
+    """Each round of first tries: [{phase id: (passed, total, when)}], oldest first. Kept in the account
+    events, one row per first try: '<boss id>.<phase id> r<round> <passed>/<total>'."""
+    rounds = {}
+    rows = db.scalars(select(Event).where(Event.user_id == user_id, Event.action == FIRST_TRY, Event.detail.like(f'{boss.id}.%')).order_by(Event.id))
+    for row in rows:
+        key, number, score = row.detail.split(' ')
+        passed, total = (int(n) for n in score.split('/'))
+        rounds.setdefault(int(number[1:]), {})[key.removeprefix(boss.id + '.')] = (passed, total, datetime.fromisoformat(row.created))
+    return [rounds[n] for n in sorted(rounds)]
+
+
+def _score(boss, round_):
+    """(passed, earned, when the round began), or None while some phase has no first try yet."""
+    if len(round_) < len(boss.phases):
+        return None
+    passed = sum(round_[p.id][0] for p in boss.phases)
+    return passed, passed >= FIRST_TRY_SHARE * hits(boss), min(when for _, _, when in round_.values())
+
+
+def record_try(db, user_id, boss, phase, result, now=None):
+    """Keep this run if it is the phase's first try in the current round. A new round (the rematch) opens
+    REMATCH_DAYS after the last finished round began, if that round did not earn the companion. Call only
+    once the unit is finished and the companion is not yet held. Returns True if kept."""
+    if result['result'] not in COUNTED:
+        return False
+    now = now or datetime.now(timezone.utc)
+    rounds = _rounds(db, user_id, boss)
+    number = len(rounds)
+    if rounds and phase.id in rounds[-1]:
+        score = _score(boss, rounds[-1])
+        if not score or score[1] or now - score[2] < timedelta(days=REMATCH_DAYS):
+            return False
+        number += 1
+    elif not rounds:
+        number = 1
+    passed = sum(case['status'] == 'passed' for case in result.get('cases') or [])
+    db.add(Event(user_id=user_id, action=FIRST_TRY, detail=f'{boss.id}.{phase.id} r{number} {passed}/{len(phase.check.cases)}', created=now.isoformat()))
+    return True
+
+
+def first_try(db, user_id, boss):
+    """How the latest round of first tries went: how many cases were right, whether that earns the
+    companion, and the day a rematch opens if it did not."""
+    rounds = _rounds(db, user_id, boss)
+    score = _score(boss, rounds[-1]) if rounds else None
+    if not score:
+        return {'passed': None, 'total': hits(boss), 'earned': False, 'rematch': None}
+    passed, earned, began = score
+    return {'passed': passed, 'total': hits(boss), 'earned': earned,
+            'rematch': None if earned else (began + timedelta(days=REMATCH_DAYS)).date().isoformat()}
+
+
+def award_companion(db, user_id, boss):
+    if db.scalar(select(BadgeAward.id).where(BadgeAward.user_id == user_id, BadgeAward.badge_id == boss.companion.id).limit(1)):
+        return False
+    return insert_once(db, BadgeAward, user_id=user_id, badge_id=boss.companion.id, badge_version=boss.companion.version, attempt_id=None, source='boss')
 
 
 def award_seal(db, user_id, boss):

@@ -5,6 +5,7 @@ would (case_runner.py) and send the reports through the real judge.
 """
 import json
 import os
+from datetime import datetime, timedelta
 from pathlib import Path
 from itertools import combinations
 
@@ -15,7 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import bosses, browser_checks
-from app.db import BadgeAward, XpAward
+from app.db import BadgeAward, Event, XpAward
 from fastapi.testclient import TestClient
 
 from app.main import BOSSES, CATALOG, CONTENT, UNITS, app, engine
@@ -173,18 +174,20 @@ RECORDING = Path(__file__).resolve().parents[2] / 'frontend/tests/fixtures/bosse
 
 
 def build_recording(client):
-    """What frontend/tests/bosses.spec.ts answers with, taken from the real API."""
+    """What frontend/tests/bosses.spec.ts answers with, taken from the real API: a student who has finished
+    unit 3 and gets every case right on the first try, so the seal brings the companion."""
     def judged(phase_id, code):
         return client.post('/api/bosses/py.u03.boss/check', json={'phase_id': phase_id, 'code': code, 'runs': runs('py.u03.boss', phase_id, code)}, headers=HEADERS).json()
     first, second = BOSSES['py.u03.boss'].phases
-    recording = {'list': client.get('/api/bosses').json(), 'plan': client.get('/api/bosses/py.u03.boss').json(),
-                 'first_wrong': judged(first.id, first.wrong), 'first_right': judged(first.id, first.reference),
-                 'second_right': judged(second.id, second.reference),
+    preview = {'list': client.get('/api/bosses').json()}
+    uid = sign_in(client)
+    finish_unit(uid, 'py.u03')
+    recording = {**preview, 'plan': client.get('/api/bosses/py.u03.boss').json(),
+                 'first_right': judged(first.id, first.reference), 'second_right': judged(second.id, second.reference),
+                 'first_wrong': judged(first.id, first.wrong),
                  'outputs': {'first_wrong': [r['output'] for r in runs('py.u03.boss', first.id, first.wrong)],
                              'first_right': [r['output'] for r in runs('py.u03.boss', first.id, first.reference)],
                              'second_right': [r['output'] for r in runs('py.u03.boss', second.id, second.reference)]}}
-    uid = sign_in(client)
-    finish_unit(uid, 'py.u03')
     recording['sealed'] = client.post('/api/bosses/py.u03.boss/seal', json=seal_body('py.u03.boss'), headers=HEADERS).json()
     return recording
 
@@ -195,3 +198,65 @@ def test_the_recorded_boss_answers_are_the_real_api(client):
     if os.environ.get('WRITE_BOSSES') == '1':
         RECORDING.write_text(json.dumps(found, indent=1) + '\n')
     assert json.loads(RECORDING.read_text()) == found
+
+
+def check(client, boss_id, phase, code):
+    return client.post(f'/api/bosses/{boss_id}/check', json={'phase_id': phase.id, 'code': code, 'runs': runs(boss_id, phase.id, code)}, headers=HEADERS).json()
+
+
+def test_later_bosses_fight_in_three_waves_and_early_ones_in_two():
+    assert {b.unit: len(b.phases) for b in BOSSES.values()} == {f'py.u{n:02d}': 2 if n <= 5 else 3 for n in range(1, 12)}
+
+
+def test_every_boss_has_its_own_companion():
+    names = [b.companion.name for b in BOSSES.values()]
+    assert len(set(names)) == len(names) == 11
+
+
+def test_a_perfect_first_try_earns_the_companion_with_the_seal(client):
+    uid = sign_in(client)
+    finish_unit(uid, 'py.u03')
+    for phase in BOSSES['py.u03.boss'].phases:
+        assert check(client, 'py.u03.boss', phase, phase.reference)['first_try'] is True
+    won = client.post('/api/bosses/py.u03.boss/seal', json=seal_body('py.u03.boss'), headers=HEADERS).json()
+    assert won['first_try'] == {'passed': 7, 'total': 7, 'earned': True, 'rematch': None}
+    assert won['companion']['name'] == 'Spindle' and won['companion']['new'] and won['companion']['held']
+    assert client.get('/api/bosses/py.u03.boss').json()['companion_held'] is True
+    with Session(engine) as db:
+        assert db.scalar(select(func.count()).select_from(XpAward).where(XpAward.source == 'boss')) == 0
+
+
+def test_a_missed_first_try_still_seals_but_the_companion_waits_for_a_rematch(client):
+    uid = sign_in(client)
+    finish_unit(uid, 'py.u03')
+    first, second = BOSSES['py.u03.boss'].phases
+    assert check(client, 'py.u03.boss', first, first.wrong)['first_try'] is True
+    # Only the first try counts: getting it right next is how you win the fight, not the companion.
+    assert check(client, 'py.u03.boss', first, first.reference)['first_try'] is False
+    assert check(client, 'py.u03.boss', second, second.reference)['first_try'] is True
+    won = client.post('/api/bosses/py.u03.boss/seal', json=seal_body('py.u03.boss'), headers=HEADERS).json()
+    assert won['sealed'] and not won['companion']['held']
+    assert won['first_try']['passed'] == 4 and not won['first_try']['earned'] and won['first_try']['rematch']
+    # A rematch opens a week after the round began: before that nothing counts, then each phase's next run does.
+    assert check(client, 'py.u03.boss', first, first.reference)['first_try'] is False
+    with Session(engine) as db:
+        for row in db.scalars(select(Event).where(Event.user_id == uid, Event.action == bosses.FIRST_TRY)):
+            row.created = (datetime.fromisoformat(row.created) - timedelta(days=bosses.REMATCH_DAYS)).isoformat()
+        db.commit()
+    for phase in (first, second):
+        assert check(client, 'py.u03.boss', phase, phase.reference)['first_try'] is True
+    again = client.post('/api/bosses/py.u03.boss/seal', json=seal_body('py.u03.boss'), headers=HEADERS).json()
+    assert not again['new'] and again['companion']['new'] and again['first_try']['earned']
+
+
+def test_first_tries_count_only_once_the_unit_is_finished(client):
+    sign_in(client)
+    phase = BOSSES['py.u03.boss'].phases[0]
+    assert 'first_try' not in check(client, 'py.u03.boss', phase, phase.wrong)
+    signed_out = TestClient(app).post('/api/bosses/py.u03.boss/check', json={'phase_id': phase.id, 'code': phase.wrong, 'runs': runs('py.u03.boss', phase.id, phase.wrong)}, headers=HEADERS).json()
+    assert 'first_try' not in signed_out
+
+
+def test_a_run_python_could_not_start_is_no_try():
+    boss = BOSSES['py.u03.boss']
+    assert bosses.record_try(None, 1, boss, boss.phases[0], {'result': 'service_error'}) is False
