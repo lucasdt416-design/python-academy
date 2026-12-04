@@ -1,8 +1,8 @@
-# Handoff 64: the Practice Arena becomes a battle
+# Handoff 65: the Practice Arena becomes a battle
 
 Date: 2026-12-04 (America/Toronto)  
 Written by: Claude Code (implementer)  
-Status: **in_review**: one pull request from `claude/project-thread-godhg2`. No migration, no new dependency, no new route, no API change.
+Status: **in_review**: one pull request (#75) from `claude/project-thread-godhg2`. No migration, no new dependency, no new route, no API change.
 
 ## Starter prompt for the chat assistant
 
@@ -21,7 +21,7 @@ review schedule.
 | Request | The owner, 2026-12-04: fold the Bytebound draft into Python Academy, starting by turning the Practice Arena into a battle |
 | Source | Bytebound draft (owner's upload): `cup-pip.svg` and `cup-stage-bloom.svg`, now `frontend/public/battle/` |
 
-![The battle stage](images/64-battle-stage.png)
+![The battle stage](images/65-battle-stage.png)
 
 ## Decisions and why
 
