@@ -633,6 +633,35 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .collection li.missing{color:var(--muted)}
 .arena-end{padding:16px 0}
 @media(max-width:620px){.arena-head{grid-template-columns:1fr}.arena-creature{max-width:200px}}
+/* Battle stage (arena.tsx, battle-rules.ts). Backdrop and Pip come from the Bytebound draft (public/battle). */
+.battle-stage{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;min-height:340px;margin:18px 0 8px;padding:16px 18px 64px;border-radius:var(--radius);overflow:hidden;background:#dca186;isolation:isolate}
+.battle-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.battle-side{display:flex;flex-direction:column;gap:6px;align-self:stretch}
+.battle-side>:last-child{margin-top:auto}
+.battle-name{margin:0;padding:8px 12px 2px;background:rgba(23,35,31,.82);color:var(--white);border-radius:10px 10px 0 0;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.battle-name small{color:#d9e6dd;font-family:var(--mono)}
+.battle-side .meter.hp{margin-top:-6px;height:10px;border-radius:0 0 10px 10px;background:rgba(23,35,31,.82)}
+.meter.hp::-webkit-progress-bar{background:rgba(23,35,31,.82)}
+.meter.hp::-webkit-progress-value{background:#7fd6a6}
+.meter.hp::-moz-progress-bar{background:#7fd6a6}
+.meter.hp.foe::-webkit-progress-value{background:#f0907a}
+.meter.hp.foe::-moz-progress-bar{background:#f0907a}
+.battle-pip{width:min(220px,100%);height:auto;align-self:center}
+.battle-pip.haloed{filter:drop-shadow(0 0 10px #f6dc9c) drop-shadow(0 0 4px #ffffff)}
+.battle-foe{width:min(230px,100%);align-self:center}
+.battle-foe .creature-shadow{fill:rgba(23,35,31,.25)}
+.battle-intent{align-self:start;max-width:190px;text-align:center;padding:10px 12px;background:rgba(23,35,31,.86);color:var(--white);border-radius:12px;display:flex;flex-direction:column;gap:2px}
+.battle-intent small{color:#d9e6dd;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.battle-intent span{font-size:14px;color:#e8efe9}
+.battle-story{position:absolute;left:16px;right:16px;bottom:12px;margin:0;padding:8px 14px;background:rgba(248,250,247,.94);border-radius:10px;text-align:center;font-size:15px;min-height:1.6em}
+.battle-moves{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 32px}
+.battle-charge{grid-column:1/-1;margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-weight:700}
+.battle-charge span[aria-hidden]{color:var(--amber-d);letter-spacing:.2em}
+.battle-charge small{font-weight:400}
+.battle-move{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:64px}
+.battle-move small{color:inherit;opacity:.85}
+.battle-move.move-signature:not(:disabled){border-color:var(--amber);background:var(--amber-light);color:var(--ink)}
+@media(max-width:620px){.battle-stage{grid-template-columns:1fr 1fr;min-height:0;padding:12px 10px 64px}.battle-name{flex-direction:column;gap:0;font-size:15px}.battle-intent{grid-column:1/-1;grid-row:1;max-width:none}.battle-moves{grid-template-columns:1fr}}
 
 /* ---------- Motion: only for people who have not asked for less ---------- */
 @media(prefers-reduced-motion:no-preference){
@@ -642,6 +671,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
  .tile,.btn,.row,.course-card{transition:border-color .15s,background-color .15s,box-shadow .15s}
  .creature-hit{animation:creature-hit .5s ease-out;transform-box:fill-box;transform-origin:center}
  .creature.tamed{animation:creature-tame .8s ease-out}
+ .battle-pip{transition:filter .3s}
  .scene-art.live .pop,.scene-art.live .drop,.scene-art.live .slide,.scene-art.live .type,.scene-art.live .grow,.scene-art.live .dart{animation:.45s ease-out both;transform-box:fill-box}
  .scene-art.live .pop{animation-name:scene-pop;transform-origin:center bottom}
  .scene-art.live .drop{animation-name:scene-drop}
