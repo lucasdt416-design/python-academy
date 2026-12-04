@@ -11,6 +11,8 @@ const RESULTS = recorded.results as unknown as Record<string, {right: Result; wr
 
 async function mockApi(page: Page, {role = 'student' as string | null, session = recorded.session as unknown, insights = [] as unknown[]} = {}) {
  const posted: {path: string; body: Record<string, unknown>}[] = [];
+ // Bond points as the server would count them (backend/tests/test_review.py proves the real counting).
+ const bonds: Record<string, number> = {...((session as {bonds?: Record<string, number>}).bonds ?? {})};
  await page.route('**/api/**', async route => {
   const req = route.request(), where = new URL(req.url()).pathname;
   let status = 200, json: unknown = {};
@@ -30,6 +32,12 @@ async function mockApi(page: Page, {role = 'student' as string | null, session =
    const r = RESULTS[body.card_id];
    const right = r.lines ? JSON.stringify(body.lines) === JSON.stringify(r.lines) : body.choice === r.answer;
    json = right ? r.right : r.wrong;
+   if (body.companion) {
+    // In front: 2 points; the rest of the team (Pip and Wick here, as nothing is tamed): 1.
+    const team = [body.companion, ...['pip', 'wick'].filter(c => c !== body.companion)];
+    if (right) team.forEach(c => { bonds[c] = (bonds[c] ?? 0) + (c === body.companion ? 2 : 1); });
+    json = {...(json as object), bond: {companion: body.companion, points: bonds[body.companion]}, bonds: Object.fromEntries(team.map(c => [c, bonds[c] ?? 0]))};
+   }
   } else if (where === '/api/insights') { posted.push({path: where, body: req.postDataJSON()}); json = {insights}; }
   else if (where === '/api/check') json = {passed: false, result: 'needs_work', feedback: 'For three items, line 1 should be "3".', rule: 'py.lists.case.three', assessment: 'browser_tests', cases: [], failed: {reason: 'wrong_output'}};
   await route.fulfill({status, contentType: 'application/json', body: JSON.stringify(json)});
@@ -73,7 +81,8 @@ test('a whole session: every right answer lands a hit, and the creature is tamed
  await expect(page.getByRole('status').filter({hasText: 'down before it can move'})).toBeVisible();
  await expect(page.getByRole('img', {name: 'The Packrat, tamed'})).toBeVisible();
  // Only the card id and the choice are sent; answers come back from the server.
- expect(posted.map(p => Object.keys(p.body).sort())).toEqual(Array(5).fill(['card_id', 'choice']));
+ expect(posted.map(p => Object.keys(p.body).sort())).toEqual(Array(5).fill(['card_id', 'choice', 'companion']));
+ expect(posted.map(p => p.body.companion)).toEqual(Array(5).fill('pip'));
 });
 
 test('a wrong answer explains why, comes back once at the end, and can still win the round', async ({page}) => {
@@ -196,6 +205,33 @@ test('Spellcraft: a spell that does not pass costs no turn and says which case i
  await expect(moves(page).getByRole('button', {name: /^Thorn Halo/})).toBeEnabled();
  // Nothing about a spell goes to the API.
  expect(posted).toEqual([]);
+});
+
+test('bond: a right answer grows the bond of the companion in front, and a new level is announced', async ({page}) => {
+ await mockApi(page, {session: {...recorded.session, bonds: {pip: 4, wick: 0, nori: 0, quill: 0}}});
+ await page.goto('/practice');
+ await expect(page.getByRole('progressbar', {name: "Pip's bond: New friend, 4 of 6 to Curious"})).toBeVisible();
+ await answerRight(page, 0);
+ await expect(page.getByText("Pip's bond grew. Pip is now Curious! New from the next battle: Steady.")).toBeVisible();
+ await expect(page.getByRole('progressbar', {name: "Pip's bond: Curious, 0 of 14 to Friendly"})).toBeVisible();
+ // Wick was behind Pip, so its bond grew by half.
+ await expect(page.getByRole('progressbar', {name: "Wick's bond: New friend, 1 of 6 to Curious"})).toBeVisible();
+ await page.getByRole('button', {name: 'Next turn'}).click();
+ await answerRight(page, 1);
+ await expect(page.locator('.bond-grew').filter({hasText: /Pip's bond grew\. The rest of the team grew a little too\.$/})).toBeVisible();
+ await expect(page.getByRole('progressbar', {name: "Pip's bond: Curious, 2 of 14 to Friendly"})).toBeVisible();
+});
+
+test("bond: hearts show each companion's level in battle, and the levels and perks are explained", async ({page}) => {
+ await mockApi(page, {session: {...recorded.session, bonds: {pip: 20, wick: 72, nori: 0, quill: 0}}});
+ await page.goto('/practice');
+ await expect(page.locator('.pip-side').getByText('Bond: Friendly')).toBeAttached();
+ const team = page.getByRole('group', {name: 'Your team'});
+ await expect(team.getByText('Bond: Bonded')).toBeAttached();
+ await expect(page.getByRole('progressbar', {name: "Wick's bond: Bonded, the highest level"})).toBeVisible();
+ await expect(page.getByText('Steady · Tough it out', {exact: true})).toBeVisible();
+ await page.getByText('What bond does').click();
+ await expect(page.getByText('Once a battle, holds on with 1 HP after a hit that would knock it out.')).toBeVisible();
 });
 
 test('before any lesson is finished, the arena says how to unlock it', async ({page}) => {

@@ -44,7 +44,7 @@ sa.Table('attempts', LEGACY,
 HELLO = ('print("A forest.")\nprint("A dragon!")', 'A forest.\nA dragon!\n')
 VARIABLES = ('hero="Kai"\ntool="rope"\nprint(f"{hero} carries {tool}")', 'Kai carries rope\n')
 ARITHMETIC = ('stars=7\nprint(stars*3)', '21\n')  # legacy exercise under the variables ID
-HEAD = '0014'
+HEAD = '0015'
 
 
 @pytest.fixture(params=['sqlite', 'postgresql'])
@@ -350,5 +350,18 @@ def test_0014_adds_projects_and_removes_them_on_downgrade(engine):
         assert conn.execute(sa.text('SELECT keep_written FROM projects')).scalar() in (False, 0)
     migrate.downgrade(engine, '0013')
     assert 'projects' not in sa.inspect(engine).get_table_names()
+def test_0015_adds_companion_bonds_and_removes_them_on_downgrade(engine):
+    migrate.upgrade(engine, '0014')
+    with engine.begin() as conn:
+        conn.execute(sa.text("INSERT INTO users (id, subject, email, role, tester) VALUES (1, 's', 's@example.com', 'student', false)"))
+    migrate.upgrade(engine, '0015')
+    assert {c['name'] for c in sa.inspect(engine).get_columns('companion_bonds')} == {'user_id', 'companion', 'points', 'updated'}
+    with engine.begin() as conn:
+        conn.execute(sa.text("INSERT INTO companion_bonds (user_id, companion, points, updated) VALUES (1, 'pip', 3, 'x')"))
+        # The XP ledger and the review schedule are untouched by the new table.
+        assert conn.execute(sa.text('SELECT count(*) FROM xp_awards')).scalar() == 0
+        assert conn.execute(sa.text('SELECT count(*) FROM review_state')).scalar() == 0
+    migrate.downgrade(engine, '0014')
+    assert 'companion_bonds' not in sa.inspect(engine).get_table_names()
     migrate.upgrade(engine)
     assert migrate.current(engine) == HEAD
