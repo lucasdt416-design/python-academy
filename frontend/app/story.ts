@@ -5,7 +5,8 @@
 //
 // Rules (docs/plan/story.md section 6): the story never tells the learner what the code must do (the
 // lesson does that), never blocks a lesson, and can always be skipped. Lines stay short: one idea each,
-// at most 220 characters, so a scene reads in under a minute.
+// at most 220 characters, so a scene reads in under a minute. Companions talk (the owner, 2026-12-04):
+// Pip is eager and a little boastful, Wick dry and warm, Nori calm and brief, Quill fast and excitable.
 
 export type SpeakerId = 'narrator' | 'moss' | 'pip' | 'wick' | 'nori' | 'quill' | 'oriel' | 'brindle' | 'sela' | 'tamsin' | 'dov' | 'ansel' | 'ren' | 'ilse' | 'corvane';
 export type Speaker = {name: string; role: string};
@@ -58,12 +59,14 @@ export const REGIONS: Record<string, Region> = {
    {who: 'narrator', text: 'The islands used to be one land. Now they float apart, linked by bridges and ferries and the lamps that keep the dark back.'},
    {who: 'moss', text: 'Last night every lamp in Firstlight stopped. Not broken. Stopped, halfway through a flicker, like someone pressed pause.'},
    {who: 'moss', text: 'Each lamp runs a little program. Mine are written in Python. If you can write one line that runs, you can wake one up.'},
-   {who: 'pip', text: '*Pip sneezes a spark onto your sleeve and looks very proud of it.*'},
+   {who: 'pip', text: 'Hi! I am Pip. I sneezed a spark on your sleeve. Sorry. Also, not sorry. It looked good on you.'},
    {who: 'moss', text: 'Start with a story. A lamp that can say where it is and what it sees is a lamp that is awake.'},
+   {who: 'wick', text: 'And I am Wick. Moss’s kiln, mostly. I have been warm for ninety years and I do not intend to stop now. Let us go.'},
   ],
   outro: [
    {who: 'narrator', text: 'One by one, the lamps on the square blink back to life. Each one is telling a story you wrote.'},
    {who: 'moss', text: 'You did that. Now look out at the water. See that grey haze over the Shoals? That is not fog.'},
+   {who: 'pip', text: 'Grey haze. I do not like it. It smells like nothing. Things should smell like something.'},
    {who: 'moss', text: 'Something is pausing the whole archipelago, a piece at a time. People call it the Hush. Go and find out who is behind it.'},
   ],
   arena: {hushed: 'The Inkwisp is frozen mid-sentence, a word stuck half-written in the air.', woken: 'The Inkwisp finishes its sentence and scribbles a thank-you across the sky.'},
@@ -76,11 +79,13 @@ export const REGIONS: Record<string, Region> = {
    {who: 'oriel', text: 'A visitor. Good. I keep the riddles here, and the riddles keep the tides. Lately my numbers come out wrong.'},
    {who: 'oriel', text: 'A grey stranger walked the shore last week. Since then, two plus two has been… negotiable.'},
    {who: 'oriel', text: 'Prove you can count, and decide, and I will trust you with a riddle. Fail and I will still like you. Slightly less.'},
+   {who: 'pip', text: 'I can count to eleven. Twelve if I use my tail.'},
   ],
   outro: [
    {who: 'oriel', text: 'Every verdict right, and no branch taken twice. The stones agree with themselves again.'},
    {who: 'oriel', text: 'The grey stranger left something behind. A card, in very neat handwriting.'},
    {who: 'corvane', text: '“Stop writing. Every line you run is a line that can break. — C.”'},
+   {who: 'wick', text: 'Neat handwriting. I have never trusted neat handwriting.'},
   ],
   arena: {hushed: 'The Forkfin hangs in the shallows, unable to choose which way to swim.', woken: 'The Forkfin picks a branch and darts off, then circles back to you.'},
  },
@@ -90,12 +95,13 @@ export const REGIONS: Record<string, Region> = {
   intro: [
    {who: 'narrator', text: 'Oriel’s map leads into the Wheelwood, a forest whose paths bend in perfect circles.'},
    {who: 'oriel', text: 'A loop is a fine thing. A loop with no way out is a cage. The Hush has been building cages.'},
-   {who: 'wick', text: '*Wick’s candle flame leans toward one path, then another, then back again. Even Wick is going in circles.*'},
+   {who: 'wick', text: 'My flame keeps leaning left, then right, then left. Either this wood is a loop or I need a new wick.'},
    {who: 'oriel', text: 'Walk it with me. Count every step, and always know how you will stop.'},
   ],
   outro: [
    {who: 'narrator', text: 'Your loops finish. The paths straighten, and at the far edge of the wood you can see the towers of Hoardhollow.'},
    {who: 'oriel', text: 'Every loop ended because you wrote how it ends. Remember that. Whoever made the Hush did not.'},
+   {who: 'pip', text: 'We walked in a circle for an hour before you fixed it. I counted. Eleven times. Then I used my tail.'},
   ],
   arena: {hushed: 'The Rootloop circles the same tree, again and again, with no reason to stop.', woken: 'The Rootloop breaks the circle, stretches, and settles beside your team.'},
  },
@@ -106,11 +112,13 @@ export const REGIONS: Record<string, Region> = {
    {who: 'brindle', text: 'Hoardhollow has fed three islands for a hundred years. This morning the ledgers were blank. Every page.'},
    {who: 'brindle', text: 'Grain in the east room? Rope in the cellar? Who knows! I am a quartermaster who cannot find his own boots.'},
    {who: 'brindle', text: 'Help me keep track of things again. Lists for what we carry, a book of rooms, and a record of where we have already looked.'},
+   {who: 'nori', text: 'Hello. I am Nori. I found boots in the well. I think they are his.'},
   ],
   outro: [
    {who: 'brindle', text: 'Every room named, every item counted, and nobody searched the same room twice. Splendid.'},
    {who: 'brindle', text: 'One more thing turned up in the stores. A crate stamped with an old seal: an open book and a closed lock.'},
    {who: 'moss', text: '(over the lamp-link) That is the seal of the Archive. Nobody has seen it since the Shattering.'},
+   {who: 'wick', text: 'An open book and a closed lock. Somebody wants to read everything and let nothing out.'},
   ],
   arena: {hushed: 'The Shelfmole clutches a pile of things it can no longer name.', woken: 'The Shelfmole sorts its hoard onto neat shelves and offers you the shiniest one.'},
  },
@@ -120,11 +128,12 @@ export const REGIONS: Record<string, Region> = {
   intro: [
    {who: 'narrator', text: 'On the Callwing Cliffs, bells hang from every ledge. Each one warns of something different: wind, rain, lightning, ships.'},
    {who: 'sela', text: 'Each bell rings when it is called, and only then. That is the whole trick. Now none of them answer.'},
-   {who: 'quill', text: '*A small storm owl blinks at you from a broken bell. It seems to have been waiting.*'},
+   {who: 'quill', text: 'Oh! Oh! You are the one who wakes things! I am Quill. I live in this bell. Well, I did, before it stopped. Can you call it? Please?'},
    {who: 'sela', text: 'Give each bell one job, a name to call it by, and an answer to send back. Then the cliffs can talk again.'},
   ],
   outro: [
    {who: 'sela', text: 'Listen. Wind bell, rain bell, ship bell, all on call. The cliffs can see a storm coming again.'},
+   {who: 'quill', text: 'Storm coming from the west in about an hour. I can tell. I can always tell. Now everyone else can too!'},
    {who: 'corvane', text: '(a voice from the grey) You fix things quickly, apprentice. I fixed things quickly once. Ask Moss how that ended.'},
    {who: 'moss', text: '(over the lamp-link, after a long pause) Head to Cinderbridge. I will explain when you get there. I promise.'},
   ],
@@ -138,11 +147,14 @@ export const REGIONS: Record<string, Region> = {
    {who: 'moss', text: '(over the lamp-link) I owe you the truth. Before the Shattering, the archipelago was one land, kept running by one great program: the Keystone.'},
    {who: 'moss', text: 'Its keeper was my friend Corvane. Brilliant. Careful about everything except asking for help.'},
    {who: 'tamsin', text: 'Lovely history. The crash report is on the counter. Read it from the bottom up, like everybody else.'},
+   {who: 'nori', text: 'Bottom first. Slowly. A crash always leaves a trail if you are patient.'},
   ],
   outro: [
    {who: 'narrator', text: 'You follow the ledger’s crash report to its last line, then keep going. Under it is an older report, carved into the bridge itself.'},
    {who: 'narrator', text: 'It is the crash that broke the world. The line it points to was a fix, written alone, at night, never tested. It is signed C.'},
    {who: 'moss', text: 'Corvane never blamed anyone else out loud. They just decided nobody should ever write code again.'},
+   {who: 'pip', text: 'That is so sad. They broke something by accident and then stopped making anything at all?'},
+   {who: 'wick', text: 'Clay cracks in the kiln sometimes, little one. You do not stop firing pots. You learn why it cracked.'},
   ],
   arena: {hushed: 'The Snagback hides inside a crash report, bristling whenever you come near.', woken: 'The Snagback climbs out of the traceback, blinking, and lets you read it.'},
  },
@@ -152,11 +164,12 @@ export const REGIONS: Record<string, Region> = {
   intro: [
    {who: 'dov', text: 'Gearwharf has a tool for everything: tides, distances, dates, dice. Nobody builds their own wrench here. We borrow.'},
    {who: 'dov', text: 'But the Hush has locked the tool racks, and folk have forgotten how to ask for what they need.'},
-   {who: 'nori', text: '*Nori floats up from the harbor water, nudging a lost toolbox toward your feet.*'},
+   {who: 'nori', text: 'This box was at the bottom of the harbor. Someone borrowed it and never brought it back. I always bring things back.'},
    {who: 'dov', text: 'Learn to import. Then learn to make tools of your own. That is how a harbor grows.'},
   ],
   outro: [
    {who: 'dov', text: 'The racks are open and the cranes are turning. You even left a tool of your own on the shelf for the next person.'},
+   {who: 'quill', text: 'Your tool is on the shelf with your name on it! I checked. Twice. Three times.'},
    {who: 'dov', text: 'The tides have measured something odd, mind. The grey is thickest to the north, over the sunken library.'},
   ],
   arena: {hushed: 'The Kitshell sits clamped shut around a tool it cannot hand over.', woken: 'The Kitshell opens up and hands you exactly the tool you asked for.'},
@@ -169,10 +182,12 @@ export const REGIONS: Record<string, Region> = {
    {who: 'ansel', text: 'Every rule gets tested before a passenger trusts it. Every edge. The child who turns twelve today, the barrel that weighs exactly the limit.'},
    {who: 'ansel', text: 'A fix you have not tested is a guess, apprentice. Your friend Corvane learned that the hard way.'},
    {who: 'ansel', text: 'You want to reach the Archive? Then prove you can change things without breaking them.'},
+   {who: 'wick', text: 'Forty years and never sunk. I like him already.'},
   ],
   outro: [
    {who: 'ansel', text: 'Tested at the edges, tidied without changing a single fare. Get in the boat.'},
    {who: 'corvane', text: '(a voice from the grey) Tests. Of course. I never… Come to the Archive, then. See what I have saved.'},
+   {who: 'nori', text: 'That voice. It sounded less sure than before.'},
   ],
   arena: {hushed: 'The Twicewatch has frozen mid-check, unsure whether anything is true.', woken: 'The Twicewatch checks you twice, nods, and joins the team.'},
  },
@@ -183,11 +198,13 @@ export const REGIONS: Record<string, Region> = {
    {who: 'narrator', text: 'The ferry slides over a drowned library. Through the clear water you see shelves, and on the shelves, paused things.'},
    {who: 'narrator', text: 'A lamp from Firstlight. A bell from the cliffs. A whole ferry, mid-crossing. All saved. None of them running.'},
    {who: 'moss', text: '(over the lamp-link, quietly) This is what Corvane wants for everything. Saved perfectly, and never used again.'},
+   {who: 'pip', text: 'There is a lamp from our square down there. It is still mid-flicker. It looks lonely.'},
    {who: 'moss', text: 'Some of these saves are damaged. Load what you can, skip what you must, and say what you skipped.'},
   ],
   outro: [
    {who: 'narrator', text: 'Loaded, read and saved again, the paused things stir. A lamp flickers. A ferry finishes its crossing.'},
    {who: 'narrator', text: 'Deep in the stacks you find a scroll of messages, all in Corvane’s neat hand, in a code you cannot read yet.'},
+   {who: 'quill', text: 'It is a cipher! I love a cipher! I cannot read it either, but I love it.'},
   ],
   arena: {hushed: 'The Keepfin is curled tight around a save file that will not open.', woken: 'The Keepfin lets the file go and reads it back to you, word for word.'},
  },
@@ -198,10 +215,13 @@ export const REGIONS: Record<string, Region> = {
    {who: 'ren', text: 'You are the one with the scroll? Excellent. I have been decoding the grey’s chatter for a month.'},
    {who: 'ren', text: 'Every order Corvane sends has a pattern. Ticket codes, timestamps, names. Find the pattern and you can read all of them at once.'},
    {who: 'ren', text: 'Tidy the text first. Then teach it to recognise shapes. Then check that the shape is honest.'},
+   {who: 'quill', text: 'Ren talks almost as fast as me. Almost.'},
   ],
   outro: [
    {who: 'ren', text: 'There. Every message sorted by time and speaker. And look at the last ones, all addressed to one place.'},
    {who: 'ren', text: 'The Keystone. Corvane is going to pause the last shard of it, under Firstlight. If that stops, every island stops with it.'},
+   {who: 'pip', text: 'Firstlight is home. Moss is there. We have to go back.'},
+   {who: 'nori', text: 'We will. But not alone.'},
   ],
   arena: {hushed: 'The Glyphweaver picks at a message it can no longer read.', woken: 'The Glyphweaver pulls one thread, and the message falls neatly into place.'},
  },
@@ -212,10 +232,12 @@ export const REGIONS: Record<string, Region> = {
    {who: 'ilse', text: 'Moss sent word. You need a team that can hold off the Hush while you mend the Keystone. One hero will not do.'},
    {who: 'ilse', text: 'So we forge a blueprint, not a hero. Make it once, and make as many as you need from it.'},
    {who: 'ilse', text: 'Build them from smaller parts: a pack, a set of skills. And know when a plain list does the job better. A forge is not for showing off.'},
+   {who: 'wick', text: 'A forge after my own heart. Hot, honest, and no showing off.'},
   ],
   outro: [
    {who: 'narrator', text: 'Pip, Wick, Nori and Quill stand with a whole party of new heroes, every one built from the blueprint you designed.'},
    {who: 'ilse', text: 'Many hands, one design. That is what Corvane forgot. Go home, apprentice. Firstlight needs you.'},
+   {who: 'quill', text: 'Team! We are a team! I have always wanted to be a team.'},
   ],
   arena: {hushed: 'The Tesserstag stands perfectly still, its parts no longer fitting together.', woken: 'The Tesserstag clicks back together, piece by piece, and lifts its head.'},
  },
@@ -228,11 +250,13 @@ export const REGIONS: Record<string, Region> = {
    {who: 'corvane', text: 'Every program can fail. I proved that. My fix shattered a world. The only safe code is code that never runs.'},
    {who: 'moss', text: 'And the only safe lamp is one that never lights? Corvane, you did not fail because you wrote code. You failed because you wrote it alone, and never tested it.'},
    {who: 'corvane', text: 'Then show me. Plan it, build it, test it, and explain it. If it holds, I will lift the Hush.'},
+   {who: 'pip', text: 'You can do this. We all saw you do it eleven times. Twelve if you count my tail.'},
   ],
   outro: [
    {who: 'narrator', text: 'Your program runs. It is planned, it is tested, and you can explain every part of it. The shard stops shaking.'},
    {who: 'corvane', text: 'It held. And when it broke, you knew why, and you fixed it in the open.'},
    {who: 'corvane', text: '… Teach me how you wrote those tests.'},
+   {who: 'wick', text: 'Well. Pull up a chair, Archivist. There is room by the fire.'},
    {who: 'narrator', text: 'The grey lifts from every island at once. Across the archipelago, lamps flicker on, mid-sentence, as if they had never stopped.'},
   ],
   arena: {hushed: 'The Archwarden is frosted grey, humming one low note.', woken: 'The Archwarden rings like a bell, and every lamp on the islands answers.'},

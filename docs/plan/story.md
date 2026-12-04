@@ -22,7 +22,10 @@ Tagline: *Code that runs can break. That is how you know it is alive.*
 | --- | --- | --- |
 | The apprentice | The learner | Never speaks in scenes, so any learner fits; named only by what they type in unit 1 |
 | Moss | Village inventor, mentor | Warm, practical. Was Corvane's friend before the Shattering and kept that quiet until unit 6. Talks over the "lamp-link" when away |
-| Pip, Wick, Nori, Quill | Companions (PR #75) | Act, never talk: lines are actions in `*asterisks*`. Pip from the start, Wick is Moss's kiln, Nori turns up in the harbor, Quill hatches on the cliffs |
+| Pip | Companion, Grove (PR #75) | Eager, a little boastful, counts things ("twelve if I use my tail"). With you from the start |
+| Wick | Companion, Ember | Moss's living kiln, ninety years warm. Dry, kind, says the wise thing in one line |
+| Nori | Companion, Tide | Calm and brief. Brings lost things back. First speaks in Hoardhollow (unit 4) |
+| Quill | Companion, Storm | Fast, excitable, always knows the weather. Met in a silent bell on the Callwing Cliffs (unit 5) |
 | Oriel | Riddle keeper of the Shoals and the Wheelwood (units 2 and 3) | Dry, fond of the learner, slightly smug |
 | Brindle | Quartermaster of Hoardhollow (unit 4) | Flustered, generous |
 | Sela | Bell-ringer of Callwing Cliffs (unit 5) | Calm, precise |
@@ -69,13 +72,12 @@ Units released in parts (7, 9 and 12 today) only play their closing scene when t
 2. **It never blocks.** Every scene can be skipped, opens by itself once at most, and never takes keyboard focus unless the learner opened it.
 3. **Short.** One idea per line, at most 220 characters (tested). A scene reads in under a minute.
 4. **No new reading burden in a lesson.** One line of story per lesson, on the first card only.
-5. **Companions act, people talk.** Actions go in `*asterisks*` and show in italics.
+5. **Companions talk, in their own voices** (the owner asked for this, 2026-12-04). Keep each to one short line per scene beat, and keep the voices apart (cast table above). A line written as `*an action*` still shows in italics, for the rare moment that needs no words. A companion speaks only after the scene that introduces them: Pip and Wick in unit 1, Nori in unit 4, Quill in unit 5.
 6. **Corvane is never mocked.** They are wrong, not stupid. The ending is an offer to learn, not a defeat.
 7. **Keep it original.** No names, places or characters from existing games, books or films.
 8. **A renamed lesson needs its line moved.** `tests/story.spec.ts` fails if a released lesson has no line, or a line names a lesson that is not released.
 
 ## 7. Open questions
 
-1. Should the companions speak? They act only, for now, so they read the same at every age.
-2. Should Computer Science get its own story, or be "Moss's workshop", outside the main arc?
-3. The ending is Corvane asking to learn. Should Corvane become a guide after unit 12, for the CS course?
+1. Should Computer Science get its own story, or be "Moss's workshop", outside the main arc?
+2. The ending is Corvane asking to learn. Should Corvane become a guide after unit 12, for the CS course?

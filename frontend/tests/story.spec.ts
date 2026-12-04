@@ -47,6 +47,7 @@ async function mockApi(page: Page) {
   await route.fulfill({contentType: 'application/json', body: JSON.stringify(body)});
  });
 }
+const INTRO = REGIONS['py.u01'].intro.length;
 const scene = (page: Page) => page.locator('.story-scene');
 
 test('the opening scene plays once on the first lesson, can be skipped, and is one click away after', async ({page}) => {
@@ -54,14 +55,14 @@ test('the opening scene plays once on the first lesson, can be skipped, and is o
  await page.goto('/preview?lesson=hello&card=1');
  await expect(page.getByText('Card 1 of 5')).toBeVisible();
  // It opens by itself, without taking focus from the page.
- await expect(scene(page).getByText('1 / 5')).toBeVisible();
+ await expect(scene(page).getByText(`1 / ${INTRO}`)).toBeVisible();
  await expect(scene(page)).toContainText('The islands used to be one land.');
  await scene(page).getByRole('button', {name: 'Next', exact: true}).click();
  await expect(scene(page)).toContainText('Moss');
  await expect(scene(page)).toContainText('Village inventor');
- await expect(scene(page).getByText('2 / 5')).toBeVisible();
+ await expect(scene(page).getByText(`2 / ${INTRO}`)).toBeVisible();
  await scene(page).getByRole('button', {name: 'Back', exact: true}).click();
- await expect(scene(page).getByText('1 / 5')).toBeVisible();
+ await expect(scene(page).getByText(`1 / ${INTRO}`)).toBeVisible();
  await scene(page).getByRole('button', {name: 'Skip the story'}).click();
  await expect(scene(page)).toHaveCount(0);
  const strip = page.getByRole('complementary', {name: 'Story'});
@@ -77,7 +78,7 @@ test('the opening scene plays once on the first lesson, can be skipped, and is o
  await expect(scene(page)).toHaveCount(0);
  await strip.getByRole('button', {name: 'Replay the scene'}).click();
  await expect(scene(page).getByRole('button', {name: 'Next', exact: true})).toBeFocused();
- for (let i = 1; i < 5; i++) await scene(page).getByRole('button', {name: 'Next', exact: true}).click();
+ for (let i = 1; i < INTRO; i++) await scene(page).getByRole('button', {name: 'Next', exact: true}).click();
  await scene(page).getByRole('button', {name: 'Done'}).click();
  await expect(scene(page)).toHaveCount(0);
 });
@@ -91,4 +92,19 @@ test('later lessons show their line of story without the scene, and only on the 
  await page.goto('/preview?lesson=variables&card=2');
  await expect(page.getByText('Card 2 of 5')).toBeVisible();
  await expect(page.getByRole('complementary', {name: 'Story'})).toHaveCount(0);
+});
+
+test('companions talk, each only from the unit that introduces them', () => {
+ const first: Record<string, number> = {pip: 1, wick: 1, nori: 4, quill: 5};
+ const spoken = new Set<string>();
+ for (const [unit, region] of Object.entries(REGIONS)) {
+  const n = Number(unit.slice(-2));
+  for (const line of [...region.intro, ...region.outro]) {
+   if (!(line.who in first)) continue;
+   spoken.add(line.who);
+   expect(n, `${line.who} speaks in ${unit}`).toBeGreaterThanOrEqual(first[line.who]);
+   expect(line.text.startsWith('*'), `${unit}: ${line.text}`).toBe(false);
+  }
+ }
+ expect([...spoken].sort()).toEqual(['nori', 'pip', 'quill', 'wick']);
 });
