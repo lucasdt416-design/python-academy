@@ -485,7 +485,13 @@ def boss_view(db, u, boss, done, held):
     Without a learner account it is preview: anyone may fight, and nothing is kept."""
     if not u:
         return {'state': 'preview', 'companion_held': False, 'first_try': None}
-    return {'state': boss_state(boss, done, held), 'companion_held': boss.companion.id in held, 'first_try': bosses.first_try(db, u.id, boss)}
+    return {'state': boss_state(boss, done, held), 'companion_held': boss.companion.id in held, 'first_try': bosses.first_try(db, u.id, boss, unit_cards(boss))}
+
+
+def unit_cards(boss):
+    """The review cards of the boss's unit: answering them in the arena opens a rematch for the companion sooner."""
+    lessons = set(UNITS[boss.unit].lessons)
+    return [card.id for card in REVIEW_CARDS.values() if card.lesson in lessons]
 
 
 def learner_progress(db, u):
@@ -494,13 +500,15 @@ def learner_progress(db, u):
     return set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER)), bosses.held(db, u.id)
 
 
+BOSS_RULES = {'first_try_share': bosses.FIRST_TRY_SHARE, 'rematch_days': bosses.REMATCH_DAYS, 'rematch_cards': bosses.REMATCH_CARDS}
+
+
 @app.get('/api/bosses')
 def boss_list(request: Request):
     with Session(engine) as db:
         u = boss_learner(db, request)
         done, held = learner_progress(db, u)
-        return {'bosses': [{**bosses.summary(boss), **boss_view(db, u, boss, done, held)} for boss in BOSSES.values()],
-                'first_try_share': bosses.FIRST_TRY_SHARE, 'rematch_days': bosses.REMATCH_DAYS}
+        return {'bosses': [{**bosses.summary(boss), **boss_view(db, u, boss, done, held)} for boss in BOSSES.values()], **BOSS_RULES}
 
 
 @app.get('/api/bosses/{boss_id}')
@@ -509,7 +517,7 @@ def boss_plan(boss_id: str, request: Request):
     with Session(engine) as db:
         u = boss_learner(db, request)
         done, held = learner_progress(db, u)
-        return {**bosses.plan(boss), **boss_view(db, u, boss, done, held), 'first_try_share': bosses.FIRST_TRY_SHARE, 'rematch_days': bosses.REMATCH_DAYS}
+        return {**bosses.plan(boss), **boss_view(db, u, boss, done, held), **BOSS_RULES}
 
 
 @app.post('/api/bosses/{boss_id}/check', dependencies=[Depends(limit('check'))])
@@ -525,7 +533,7 @@ def boss_check(boss_id: str, data: BossRun, request: Request):
         u = boss_learner(db, request)
         done, held = learner_progress(db, u)
         if u and boss_state(boss, done, held) != 'locked' and boss.companion.id not in held:
-            result['first_try'] = bosses.record_try(db, u.id, boss, phase, result)
+            result['first_try'] = bosses.record_try(db, u.id, boss, phase, result, unit_cards(boss))
             db.commit()
     return result
 
@@ -546,7 +554,7 @@ def boss_seal(boss_id: str, data: BossSeal, request: Request):
         if not all(result['passed'] for result in results):
             return {'sealed': False, 'new': False, 'results': results}
         new = bosses.award_seal(db, u.id, boss)
-        tries = bosses.first_try(db, u.id, boss)
+        tries = bosses.first_try(db, u.id, boss, unit_cards(boss))
         pet = bosses.award_companion(db, u.id, boss) if tries['earned'] else False
         audit(db, u, 'boss_sealed' if new else 'boss_won_again', boss.id)
         if pet:

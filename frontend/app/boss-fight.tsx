@@ -14,12 +14,13 @@ import {Prose} from './prose';
 type State = 'preview' | 'locked' | 'ready' | 'sealed';
 type Element = 'grove' | 'tide' | 'ember' | 'storm';
 type Pet = {id: string; name: string; element: Element; about: string};
-type FirstTry = {passed: number | null; total: number; earned: boolean; rematch: string | null};
+type Rematch = {open: boolean; at: string; cards_right: number; cards_needed: number};
+type FirstTry = {passed: number | null; total: number; earned: boolean; rematch: Rematch | null};
 type Summary = {id: string; unit: string; name: string; region: string; about: string; seal: {id: string; title: string}; companion: Pet; companion_held: boolean; first_try: FirstTry | null; hits: number; phases: number; state: State};
 type PlanCase = {id: string; visibility: 'visible' | 'hidden'; description: string; inputs: string[]; expected?: string};
 type Plan = {lesson_id: string; time_limit_ms: number; output_limit: number; cases: PlanCase[]};
 type Phase = {id: string; title: string; attack: string; prompt: string; starter: string; hints: string[]; require: string[]; forbid: string[]; plan: Plan};
-type Boss = Summary & {intro: string; defeat: string; phases: Phase[]; first_try_share: number; rematch_days: number};
+type Boss = Summary & {intro: string; defeat: string; phases: Phase[]; first_try_share: number; rematch_days: number; rematch_cards: number};
 type Report = {id: string; status: string; output: string; errorType?: string | null; line?: number | null};
 type Result = {passed: boolean; result: string; feedback: string; cases?: {id: string; status: string}[]; failed?: {line?: number | null} | null; first_try?: boolean};
 type Won = {phase_id: string; code: string; runs: unknown[]};
@@ -33,7 +34,7 @@ const STATE_TEXT: Record<State, string> = {
 };
 const unitNo = (unit: string) => Number(unit.split('.u')[1]);
 const ELEMENT: Record<Element, {name: string; tone: string}> = {grove: {name: 'Grove', tone: 'outfit-moss'}, tide: {name: 'Tide', tone: 'outfit-slate'}, ember: {name: 'Ember', tone: 'outfit-clay'}, storm: {name: 'Storm', tone: 'outfit-plum'}};
-const day = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'long', day: 'numeric'});
+const when = (iso: string) => new Date(iso).toLocaleString('en-US', {weekday: 'long', hour: 'numeric', minute: '2-digit'});
 
 /** A boss's companion pet: a small, friendly shape in its element's colour, until it gets its own drawing. */
 export function PetPicture({pet, held}: {pet: Pet; held: boolean}) {
@@ -47,13 +48,17 @@ export function PetPicture({pet, held}: {pet: Pet; held: boolean}) {
 }
 
 /** What the companion needs, and how this learner stands, in one sentence. */
-function petStatus(boss: Summary, share: number, days: number) {
+function petStatus(boss: Summary, share: number) {
  const pet = boss.companion, need = `${Math.round(share * 100)}% of the cases right on each phase's first try`;
  if (boss.companion_held) return `${pet.name} is with you.`;
  if (boss.state === 'preview') return `${pet.name} joins a learner who beats ${boss.name} with ${need}. Sign in as a learner to try.`;
  if (boss.state === 'locked') return `${pet.name} joins a learner who beats ${boss.name} with ${need}. Your first tries count once you finish the unit.`;
  const tries = boss.first_try;
- if (tries && tries.passed !== null && !tries.earned) return `Your first tries got ${tries.passed} of ${tries.total} cases. ${pet.name} needs ${need}: a rematch opens on ${day(tries.rematch!)}, ${days} days after your round began.`;
+ if (tries && tries.passed !== null && !tries.earned && tries.rematch) {
+  const r = tries.rematch, got = `Your first tries got ${tries.passed} of ${tries.total} cases, and ${pet.name} needs ${need}.`;
+  if (r.open) return `${got} Your rematch is open: your next attack on each phase is a new first try.`;
+  return `${got} A rematch opens ${when(r.at)}, or sooner: answer ${r.cards_needed} review cards from this unit right in the Practice Arena (${r.cards_right} of ${r.cards_needed} so far).`;
+ }
  return `Win ${pet.name} with ${need}. Read the task twice before your first attack: it is the one that counts.`;
 }
 
@@ -119,7 +124,7 @@ export default function BossFight({id}: {id: string}) {
      if (sealed.sealed) {
       const next = {...boss, state: 'sealed' as State, companion_held: sealed.companion.held, first_try: sealed.first_try};
       setBoss(next);
-      setPetEnding(sealed.companion.new ? `${sealed.companion.name} joins you! ${sealed.first_try.passed} of ${sealed.first_try.total} cases right on the first try.` : petStatus(next, boss.first_try_share, boss.rematch_days));
+      setPetEnding(sealed.companion.new ? `${sealed.companion.name} joins you! ${sealed.first_try.passed} of ${sealed.first_try.total} cases right on the first try.` : petStatus(next, boss.first_try_share));
      }
     } else setEnding(boss.state === 'locked' ? `Finish every lesson of unit ${unitNo(boss.unit)}, then beat it again to win the ${boss.seal.title}.` : `Sign in as a learner to win the ${boss.seal.title}.`);
    }
@@ -145,7 +150,7 @@ export default function BossFight({id}: {id: string}) {
    <div className="boss-bolts" key={strikeKey} aria-hidden="true">{bolts.map((line, i) => <span key={i} className="bolt">{line}</span>)}</div>
    <div className="boss-hero"><p className="muted">You</p><p className="hearts" aria-label={`${hearts} of ${HEARTS} hearts`}>{Array.from({length: HEARTS}, (_, i) => <span key={i} className={i < hearts ? 'heart' : 'heart lost'}>♥</span>)}</p></div>
   </div>
-  <p className="pet-line boss-pet"><PetPicture pet={boss.companion} held={boss.companion_held}/><span><strong>{boss.companion.name}</strong> ({ELEMENT[boss.companion.element].name}). {boss.companion.about} {petStatus(boss, boss.first_try_share, boss.rematch_days)}</span></p>
+  <p className="pet-line boss-pet"><PetPicture pet={boss.companion} held={boss.companion_held}/><span><strong>{boss.companion.name}</strong> ({ELEMENT[boss.companion.element].name}). {boss.companion.about} {petStatus(boss, boss.first_try_share)}</span></p>
   <ol className="boss-phases" aria-label="Phases">{boss.phases.map((p, i) => <li key={p.id} className={i < won.length ? 'done' : i === phase ? 'now' : ''}>{p.title}</li>)}</ol>
 
   {finished ? <div className="boss-end" role="status">

@@ -19,7 +19,7 @@ from sqlalchemy import select
 
 from . import browser_checks
 from .content import BROWSER_TESTS, CONTENT_DIR, ID, BrowserCheck, ContentError, Strict, Validator, check_errors
-from .db import BadgeAward, Event, insert_once
+from .db import BadgeAward, Event, ReviewState, insert_once
 
 BOSS_DIR = CONTENT_DIR / 'bosses'
 
@@ -158,8 +158,10 @@ def held(db, user_id):
 
 # The companion: at least this share of the boss's cases passed on each phase's first try.
 FIRST_TRY_SHARE = 0.9
-# A learner who misses it gets a rematch: a phase's first try counts again this many days after the last one.
-REMATCH_DAYS = 7
+# A learner who misses it gets a rematch: a new round of first tries opens a day after the last round began,
+# or sooner, once they answer REMATCH_CARDS of the unit's review cards right in the Practice Arena.
+REMATCH_DAYS = 1
+REMATCH_CARDS = 3
 FIRST_TRY = 'boss_first_try'
 # Results that say something about the program. A service error (Python did not load) is no try at all.
 COUNTED = {'passed', 'needs_work', 'execution_error'}
@@ -185,10 +187,28 @@ def _score(boss, round_):
     return passed, passed >= FIRST_TRY_SHARE * hits(boss), min(when for _, _, when in round_.values())
 
 
-def record_try(db, user_id, boss, phase, result, now=None):
+def reviewed(db, user_id, card_ids, since):
+    """How many of these review cards were answered right, in the arena, after `since`. A card's last answer
+    was right when its box went past 1, or it was answered once and right (review.answer: a miss sets box 1)."""
+    if not card_ids:
+        return 0
+    rows = db.scalars(select(ReviewState).where(ReviewState.user_id == user_id, ReviewState.card_id.in_(card_ids)))
+    return sum(1 for r in rows if datetime.fromisoformat(r.updated) > since and (r.box >= 2 or (r.seen == 1 and r.correct == 1)))
+
+
+def _rematch(db, user_id, began, card_ids, now):
+    """(open now, cards answered right so far, cards needed, when it opens anyway)."""
+    need = min(REMATCH_CARDS, len(card_ids))
+    done = reviewed(db, user_id, card_ids, began)
+    opens = began + timedelta(days=REMATCH_DAYS)
+    return now >= opens or (need > 0 and done >= need), min(done, need), need, opens
+
+
+def record_try(db, user_id, boss, phase, result, card_ids=(), now=None):
     """Keep this run if it is the phase's first try in the current round. A new round (the rematch) opens
-    REMATCH_DAYS after the last finished round began, if that round did not earn the companion. Call only
-    once the unit is finished and the companion is not yet held. Returns True if kept."""
+    once the last finished round fell short, and either a day has passed since it began or the learner has
+    answered REMATCH_CARDS of the unit's review cards (card_ids) right since then. Call only once the unit
+    is finished and the companion is not yet held. Returns True if kept."""
     if result['result'] not in COUNTED:
         return False
     now = now or datetime.now(timezone.utc)
@@ -196,7 +216,7 @@ def record_try(db, user_id, boss, phase, result, now=None):
     number = len(rounds)
     if rounds and phase.id in rounds[-1]:
         score = _score(boss, rounds[-1])
-        if not score or score[1] or now - score[2] < timedelta(days=REMATCH_DAYS):
+        if not score or score[1] or not _rematch(db, user_id, score[2], list(card_ids), now)[0]:
             return False
         number += 1
     elif not rounds:
@@ -206,16 +226,19 @@ def record_try(db, user_id, boss, phase, result, now=None):
     return True
 
 
-def first_try(db, user_id, boss):
+def first_try(db, user_id, boss, card_ids=(), now=None):
     """How the latest round of first tries went: how many cases were right, whether that earns the
-    companion, and the day a rematch opens if it did not."""
+    companion, and if not, how the rematch opens: when, and how many review cards are answered of how many."""
     rounds = _rounds(db, user_id, boss)
     score = _score(boss, rounds[-1]) if rounds else None
     if not score:
         return {'passed': None, 'total': hits(boss), 'earned': False, 'rematch': None}
     passed, earned, began = score
-    return {'passed': passed, 'total': hits(boss), 'earned': earned,
-            'rematch': None if earned else (began + timedelta(days=REMATCH_DAYS)).date().isoformat()}
+    if earned:
+        return {'passed': passed, 'total': hits(boss), 'earned': True, 'rematch': None}
+    open_, done, need, opens = _rematch(db, user_id, began, list(card_ids), now or datetime.now(timezone.utc))
+    return {'passed': passed, 'total': hits(boss), 'earned': False,
+            'rematch': {'open': open_, 'at': opens.isoformat(timespec='minutes'), 'cards_right': done, 'cards_needed': need}}
 
 
 def award_companion(db, user_id, boss):

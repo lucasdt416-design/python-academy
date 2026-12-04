@@ -245,7 +245,8 @@
    }
   ],
   "first_try_share": 0.9,
-  "rematch_days": 7
+  "rematch_days": 1,
+  "rematch_cards": 3
  },
  "plan": {
   "id": "py.u03.boss",
@@ -385,7 +386,8 @@
    "rematch": null
   },
   "first_try_share": 0.9,
-  "rematch_days": 7
+  "rematch_days": 1,
+  "rematch_cards": 3
  },
  "first_right": {
   "passed": true,
