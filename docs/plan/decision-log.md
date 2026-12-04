@@ -1061,7 +1061,6 @@ Nothing in this table is decided. Each recommendation is the implementer's or th
 | Keep the Render resource IDs in `DEPLOYMENT.md` | Handoff 53 | Keep; they are not credentials |
 | Add a gitleaks scan to CI (a new pinned action or binary, so it needs a yes) | Handoff 53 | Yes, pinned by commit, scanning new commits only |
 | Story: Corvane asks to learn at the end, rather than being defeated | Handoff 66 | Keep |
-| Story: companions act but do not speak | Handoff 66 | Keep for now |
 | Story for Computer Science | Handoff 66 | Decide when CS has three units |
 
 ---

@@ -43,6 +43,7 @@ The archipelago was one land run by one program, the Keystone. Its keeper, Corva
 - **Remembered in `localStorage`, not the server.** Nothing to store, nothing to migrate. Private mode just shows the scene again.
 - **Arena lines written, not shown.** `arena.tsx` is being rewritten in #75; the hushed and woken lines (with #77's creature names) are ready in `REGIONS[unit].arena`.
 - **Region names shared** with the creature (#77) and boss threads before writing, so all three use the same twelve places.
+- **Companions talk.** The first version had them act only; the owner answered (2026-12-04) that companions and NPCs should talk to the player. Pip, Wick, Nori and Quill now have 27 lines in their own voices across the twelve regions, and each speaks only after being introduced. Sidequests and a friendship meter are separate threads.
 - **No story for Computer Science yet** (open question in `story.md` section 7).
 
 ## Bugs found and how they were fixed
@@ -63,5 +64,4 @@ Show the arena lines in battle once #75 and #77 merge; give each region a pictur
 ## Questions for the owner
 
 1. Does the villain and ending feel right: Corvane asking to learn rather than being defeated?
-2. Should the companions talk, or keep acting only?
-3. A story for Computer Science, or keep it outside the main arc?
+2. A story for Computer Science, or keep it outside the main arc?
