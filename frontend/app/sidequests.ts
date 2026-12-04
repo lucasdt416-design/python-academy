@@ -13,6 +13,8 @@
 // lessons. People and places follow the story (app/story.ts, docs/plan/story.md): names, tone (13 and
 // up, nobody is mocked) and the 220-character line limit.
 
+import type {CompanionId} from './battle-rules';
+
 export type Lang = 'python' | 'javascript' | 'sql' | 'shell' | 'text';
 export type Code = {lang: Lang; text: string};
 
@@ -57,6 +59,8 @@ export type Quest = {
  needs: 'started' | 'done';
  steps: Step[];
  keepsake: {name: string; about: string};
+ /** A companion who joins the arena team when this quest is mastered (app/battle-rules.ts). */
+ gift?: CompanionId;
 };
 export type Person = {npc: NpcId; /** Only shown once the whole unit is finished. */ afterUnit?: boolean; /** Lines for this region, in place of the person's usual ones. */ greet?: Npc['greet']};
 
@@ -277,9 +281,9 @@ export const QUESTS: Quest[] = [
     why: 'The function line opens with {, the body comes next, and } closes it.'},
   ]},
  // ---------- Cinderbridge Market (unit 6) ----------
- {id: 'q.read-the-crash', unit: 'py.u06', npc: 'tamsin', needs: 'started', title: 'Tamsin’s crash report',
+ {id: 'q.read-the-crash', unit: 'py.u06', npc: 'tamsin', needs: 'started', gift: 'bristle', title: 'Tamsin’s crash report',
   ask: 'The ledger crashed again and left me this. Everybody says “read the error”. Fine. Read it to me.',
-  thanks: 'Huh. It was telling us the whole time. Don’t tell anyone I said thank you.',
+  thanks: 'Huh. It was telling us the whole time. This one has been sleeping under my toll booth. She likes you. Take her.',
   keepsake: {name: 'A bridge toll token', about: 'Good for one free crossing. Tamsin wrote the rule down.'},
   steps: [
    {kind: 'choice', style: 'debug', prompt: 'What went wrong?', code: {lang: 'text', text: 'Traceback (most recent call last):\n  File "ledger.py", line 4, in <module>\n    total = total + price\nTypeError: unsupported operand type(s) for +: \'int\' and \'str\''},
@@ -338,9 +342,9 @@ export const QUESTS: Quest[] = [
     why: 'Git saves whatever you give it. Testing first means you can go back to any commit and trust it.'},
   ]},
  // ---------- The Drowned Stacks (unit 9) ----------
- {id: 'q.soggy-save', unit: 'py.u09', npc: 'wren', needs: 'started', title: 'Wren’s soggy save',
+ {id: 'q.soggy-save', unit: 'py.u09', npc: 'wren', needs: 'started', gift: 'lumen', title: 'Wren’s soggy save',
   ask: 'I brought up a save file from the deep shelf. Help me read it before it dries out and cracks.',
-  thanks: 'It opened! Something on the deep shelf just yawned. I think that’s good?',
+  thanks: 'It opened! And look who was paused inside it. Lumen has been waiting years for someone to load that file.',
   keepsake: {name: 'A dried-out save crystal', about: 'It hums when you hold it. Wren says that is the data.'},
   steps: [
    {kind: 'typed', style: 'trace', prompt: 'What does this print?', code: {lang: 'python', text: 'import json\nsave = json.loads(\'{"level": 3, "items": ["key", "map"]}\')\nprint(save["items"][1])'},
@@ -385,9 +389,9 @@ export const QUESTS: Quest[] = [
     why: 'The class has to exist before you make an object from it, and the object before you read its count.'},
   ]},
  // ---------- The Keystone (unit 12) ----------
- {id: 'q.corvane-checks', unit: 'py.u12', npc: 'corvane', needs: 'done', title: 'Corvane’s first lesson',
+ {id: 'q.corvane-checks', unit: 'py.u12', npc: 'corvane', needs: 'done', gift: 'shard', title: 'Corvane’s first lesson',
   ask: 'I wrote my first test. It is probably wrong. Will you check my thinking, the way nobody checked mine?',
-  thanks: 'Thank you. I would have shipped that. I would have been sure. Being sure is not the same as being right.',
+  thanks: 'Thank you. I would have been sure, and wrong. I carved this guardian from the last sliver. It should go with someone who tests.',
   keepsake: {name: 'A sliver of the Keystone', about: 'Warm, humming, and running. Corvane gave it freely.'},
   steps: [
    {kind: 'choice', style: 'explain', prompt: 'Corvane asks: “Why test a fix I am certain of?”', choices: ['Being certain is a feeling; a test is evidence anyone can rerun', 'You don’t need to if you are certain', 'Tests make code run faster', 'So the fix looks more professional'], answer: 0,
@@ -448,6 +452,9 @@ export function scrambled(lines: string[], seed: number): string[] {
 export function choiceOrder(step: ChoiceStep, seed: number): number[] { return shuffled(step.choices.map((_, i) => i), seed); }
 
 /** Mastered means every step right in one attempt. */
+/** Companions given for mastered sidequests. */
+export function giftsIn(journal: Journal): CompanionId[] { return QUESTS.filter(q => q.gift && journal[q.id]).map(q => q.gift!); }
+
 export function mastered(results: boolean[], quest: Quest) { return results.length === quest.steps.length && results.every(Boolean); }
 
 // ---------- The journal, kept in this browser only ----------

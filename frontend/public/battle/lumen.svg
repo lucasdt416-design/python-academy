@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Lumen, a pale blue axolotl with frilly pink gills, a long finned tail and a glowing bubble lantern held in its front paws">
+<ellipse cx="160" cy="288" rx="96" ry="11" fill="#22404f" opacity=".18"/>
+<!-- Long finned tail curling behind. -->
+<path d="M206 228c40 6 74-6 86-34 6-14-8-22-16-10-14 22-40 26-74 20Z" fill="#9fd3e6" stroke="#2f5568" stroke-width="5" stroke-linejoin="round"/>
+<path d="M216 224c30 2 54-6 66-24" fill="none" stroke="#d8f1f6" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<!-- Body: soft, rounded, sitting up. -->
+<path d="M96 222c-6-44 22-78 66-80 48-2 76 32 70 76-4 36-34 56-70 56s-62-18-66-52Z" fill="#b8e3ee" stroke="#2f5568" stroke-width="5" stroke-linejoin="round"/>
+<path d="M120 236c6 18 22 28 42 28s36-10 44-28c-12 8-28 12-44 12s-30-4-42-12Z" fill="#e3f5f7"/>
+<g fill="#7fc2d8" opacity=".7"><circle cx="118" cy="196" r="4"/><circle cx="208" cy="188" r="5"/><circle cx="196" cy="226" r="3"/></g>
+<!-- Head with three frilly pink gills each side. -->
+<g fill="#f2a3c0" stroke="#8a4a66" stroke-width="3.5" stroke-linejoin="round">
+<path d="M98 112c-26-10-48-4-56 10 14 4 22 6 26 14 12-8 22-14 30-16Z"/><path d="M94 138c-26 0-42 10-46 24 14 0 22 2 28 8 8-12 16-20 20-26Z"/><path d="M102 160c-20 8-32 22-30 36 12-4 20-4 28 0 2-14 2-26 2-36Z"/>
+<path d="M222 112c26-10 48-4 56 10-14 4-22 6-26 14-12-8-22-14-30-16Z"/><path d="M226 138c26 0 42 10 46 24-14 0-22 2-28 8-8-12-16-20-20-26Z"/><path d="M218 160c20 8 32 22 30 36-12-4-20-4-28 0-2-14-2-26-2-36Z"/>
+</g>
+<path d="M92 146c0-40 30-66 68-66s68 26 68 66c0 30-30 50-68 50s-68-20-68-50Z" fill="#c4ebf3" stroke="#2f5568" stroke-width="5" stroke-linejoin="round"/>
+<path d="M108 126c10-22 30-34 52-34 24 0 42 10 54 30-16-8-34-12-54-12-20 0-38 6-52 16Z" fill="#e6f8fa"/>
+<!-- Wide, calm smile and round dark eyes. -->
+<circle cx="130" cy="146" r="10" fill="#203946"/><circle cx="190" cy="146" r="10" fill="#203946"/>
+<circle cx="127" cy="142" r="3.5" fill="#fff"/><circle cx="187" cy="142" r="3.5" fill="#fff"/>
+<path d="M136 170c14 10 34 10 48 0" fill="none" stroke="#2f5568" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="112" cy="164" rx="9" ry="5" fill="#f4b6cc" opacity=".7"/><ellipse cx="208" cy="164" rx="9" ry="5" fill="#f4b6cc" opacity=".7"/>
+<!-- Bubble lantern: a glowing sphere with a small save crystal floating inside. -->
+<circle cx="160" cy="222" r="26" fill="#effcff" fill-opacity=".75" stroke="#6fb6cf" stroke-width="4"/>
+<circle cx="160" cy="222" r="15" fill="#fff3b8" opacity=".85"/>
+<path d="m160 210 8 12-8 12-8-12Z" fill="#8fd0e6" stroke="#3d7890" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M146 208c4-4 8-6 12-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="132" cy="226" rx="12" ry="9" fill="#b8e3ee" stroke="#2f5568" stroke-width="4"/><ellipse cx="188" cy="226" rx="12" ry="9" fill="#b8e3ee" stroke="#2f5568" stroke-width="4"/>
+<ellipse cx="128" cy="280" rx="20" ry="8" fill="#a6d8e8" stroke="#2f5568" stroke-width="4"/><ellipse cx="192" cy="280" rx="20" ry="8" fill="#a6d8e8" stroke="#2f5568" stroke-width="4"/>
+<!-- Rising bubbles. -->
+<g fill="#d8f2f8" fill-opacity=".5" stroke="#9ccfe0" stroke-width="2"><circle cx="58" cy="230" r="8"/><circle cx="70" cy="200" r="5"/><circle cx="262" cy="70" r="7"/><circle cx="248" cy="44" r="4"/></g>
+</svg>

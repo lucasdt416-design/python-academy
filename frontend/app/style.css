@@ -486,7 +486,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
  body{font-size:16px}
  .wrap{padding:0 16px}
  .site-header{padding:10px 16px;gap:4px 12px}
- .nav{order:3;flex-basis:100%;margin:0 0 -4px -12px}
+ .nav{order:3;flex-basis:100%;flex-wrap:wrap;margin:0 0 -4px -12px}
  .hero{padding:36px 0}
  .band{padding:48px 0}
  .flow{grid-template-columns:1fr}
@@ -856,5 +856,14 @@ label.ws-open{margin:0;font-family:var(--mono);font-size:16px;color:var(--forest
 .keepsake strong{font-family:var(--serif);color:var(--amber-d);font-size:18px}
 .journal{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
 .keepsakes{list-style:none;padding:0;margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-.keepsakes li{display:grid;gap:2px;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.keepsakes li span{font-size:14px;color:var(--muted)}
+.keepsakes li,.gifted li{display:flex;gap:12px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.keepsakes li>span:last-child,.gifted li>span:last-child{display:grid;gap:2px}
+.keepsakes small,.gifted small{font-size:14px;color:var(--muted)}
+.keepsakes li.missing,.gifted li.missing{background:var(--line-soft);border-style:dashed}
+.keepsake-icon{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--amber-light);border:2px solid var(--amber);font-family:var(--serif);font-weight:800;font-size:22px;color:var(--amber-d);overflow:hidden}
+.keepsake-icon img{width:44px;height:44px}
+.missing .keepsake-icon{background:var(--white);border-color:var(--border);color:var(--muted)}
+.journal h3{margin:20px 0 4px}
+.gifted{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.gifted img{width:72px;height:72px;flex:none}
+.gifted .creature-unknown{flex:none;width:72px;height:72px}

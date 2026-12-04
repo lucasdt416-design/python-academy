@@ -7,7 +7,8 @@
 import {useEffect, useState, type KeyboardEvent} from 'react';
 import {lessonHref, useCatalog, type Unit} from './catalog-data';
 import RegionPeople from './npc-talk';
-import {QUESTS, type Journal, questStatus, readJournal, recordMastery} from './sidequests';
+import {NPCS, QUESTS, type Journal, questStatus, readJournal, recordMastery} from './sidequests';
+import {COMPANIONS, ELEMENT_TEXT} from './battle-rules';
 
 // Where each unit sits on the map (viewBox 1000 x 620), in path order.
 const SPOTS: [number, number][] = [[110, 520], [250, 470], [380, 520], [500, 440], [420, 330], [270, 300], [150, 210], [290, 120], [450, 170], [600, 250], [740, 180], [870, 90]];
@@ -79,13 +80,22 @@ export default function World({student, done}: {student: boolean; done: string[]
  </section>;
 }
 
-/** Keepsakes from mastered sidequests, in map order. */
+/** The collectible shelf: every keepsake, in map order. Ones not yet earned show who gives them and where. */
 function QuestJournal({journal}: {journal: Journal}) {
- const kept = QUESTS.filter(q => journal[q.id]);
+ const kept = QUESTS.filter(q => journal[q.id]).length;
+ const gifts = QUESTS.filter(q => q.gift);
  return <section className="journal" aria-labelledby="journal-title">
-  <h2 id="journal-title">Quest journal</h2>
-  <p className="muted">{kept.length} of {QUESTS.length} sidequests mastered. Sidequests are optional practice: they give keepsakes, not XP, and are kept in this browser.</p>
-  {kept.length ? <ul className="keepsakes">{kept.map(q => <li key={q.id}><strong>{q.keepsake.name}</strong><span>{q.title} · {q.keepsake.about}</span></li>)}</ul>
-   : <p>No keepsakes yet. Talk to the people on the map: most have a task once you have finished a lesson in their region.</p>}
+  <h2 id="journal-title">Keepsake shelf</h2>
+  <p className="muted">{kept} of {QUESTS.length} keepsakes collected. Sidequests are optional practice: they give keepsakes, not XP, and the shelf is kept in this browser.</p>
+  <ul className="keepsakes">{QUESTS.map(q => { const has = !!journal[q.id], place = PLACES[Number(q.unit.split('.u')[1]) - 1];
+   return <li key={q.id} className={has ? 'has' : 'missing'}>
+    <span className="keepsake-icon" aria-hidden="true">{has ? (q.gift ? <img src={`/battle/${q.gift}.svg`} alt=""/> : q.keepsake.name.replace(/^(A |An |The )/, '').charAt(0)) : '?'}</span>
+    <span>{has ? <strong>{q.keepsake.name}</strong> : <strong>Not found yet</strong>}
+     <small>{has ? q.keepsake.about : `${NPCS[q.npc].name}, ${place}`}{q.gift ? ` · ${has ? `${COMPANIONS[q.gift].name} joined your team` : 'gifts a companion'}` : ''}</small></span></li>; })}</ul>
+  <h3>Gifted companions</h3>
+  <p className="muted">Some people trust you with a companion when you master their sidequest. Gifted companions join your team in the Practice Arena.</p>
+  <ul className="gifted">{gifts.map(q => { const c = COMPANIONS[q.gift!], has = !!journal[q.id]; return <li key={c.id} className={has ? 'has' : 'missing'}>
+   {has ? <img src={`/battle/${c.id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
+   <span>{has ? <strong>{c.name}</strong> : <strong>Not met yet</strong>}<small>{has ? `${ELEMENT_TEXT[c.element].name} · ${c.signature.name}. ${c.about}.` : `Master ${q.title} (${NPCS[q.npc].name})`}</small></span></li>; })}</ul>
  </section>;
 }

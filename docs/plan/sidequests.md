@@ -30,11 +30,17 @@ Each step names its style, so the variety is visible:
 5. **Story rules apply** (`story.md` section 6): lines at most 220 characters (tested), nobody is mocked, original names only.
 6. **Every answer checked.** `tests/sidequests.spec.ts` checks that each stored answer is right and no other choice is. The Python in every predict and trace step was run in CPython when written; rerun it after any edit.
 
-## 4. The cast added
+## 4. Gifted companions and the keepsake shelf
+
+Three harder sidequests give a companion as well as a keepsake: **Bristle** (Ember, a cinder hedgehog) from Tamsin's crash report, **Lumen** (Tide, an axolotl with a bubble lantern) from Wren's soggy save, and **Shard** (Storm, a stone guardian carved from the Keystone) from Corvane's first lesson. A gifted companion joins the Practice Arena team (`teamFor` in `battle-rules.ts`). Its signature reuses one of the four existing kinds, so the arena's promise that every right answer is one hit still holds (tested for every lead).
+
+The map's **Keepsake shelf** shows all 17 keepsakes. One not yet earned shows who gives it and where, and the shelf has a row for gifted companions.
+
+## 5. The cast added
 
 Story guides keep their roles (Moss, Oriel, Brindle, Sela, Tamsin, Dov, Ansel, Ren, Ilse, Corvane). New: **Hollis** the lamplighter (Firstlight), **Fen**, a forager lost in the Wheelwood, **Wren**, an archive diver in the Drowned Stacks, and **Marlo** the Wayfarer.
 
-## 5. Next
+## 6. Next
 
 - Save the journal on the server so it follows the learner between devices (with the companion friendship work).
 - A second quest per region, and Computer Science quests once CS has a map.

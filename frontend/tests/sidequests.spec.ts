@@ -1,6 +1,7 @@
 import {test, expect} from '@playwright/test';
 // Sidequest content and rules (app/sidequests.ts), checked as plain functions: no page, no server.
-import {NPCS, PEOPLE, QUESTS, STYLE_NAMES, choiceOrder, greeting, isRight, mastered, normalize, peopleIn, questStatus, scrambled} from '../app/sidequests';
+import {COMPANIONS, teamFor} from '../app/battle-rules';
+import {NPCS, PEOPLE, QUESTS, STYLE_NAMES, choiceOrder, giftsIn, greeting, isRight, mastered, normalize, peopleIn, questStatus, scrambled} from '../app/sidequests';
 
 const UNITS = ['py.u01', 'py.u02', 'py.u03', 'py.u04', 'py.u05', 'py.u06', 'py.u07', 'py.u08', 'py.u09', 'py.u10', 'py.u11', 'py.u12'];
 
@@ -79,4 +80,15 @@ test('typed answers ignore case, quotes and outer spaces; shuffles keep every it
  // The right answer is not always first.
  const s = QUESTS[0].steps[0];
  if (s.kind === 'choice') expect(new Set(Array.from({length: 20}, (_, seed) => choiceOrder(s, seed).indexOf(s.answer))).size).toBeGreaterThan(1);
+});
+
+test('gifted companions join only once their quest is mastered, and every gift names its own quest', () => {
+ const gifts = QUESTS.filter(q => q.gift);
+ expect(gifts.length).toBeGreaterThanOrEqual(3);
+ for (const q of gifts) expect(COMPANIONS[q.gift!].gift?.quest, q.id).toBe(q.title);
+ expect(giftsIn({})).toEqual([]);
+ expect(teamFor(14, giftsIn({}))).toEqual(['pip', 'wick', 'nori', 'quill']);
+ const journal = {'q.read-the-crash': {mastered: '2026-12-04'}};
+ expect(giftsIn(journal)).toEqual(['bristle']);
+ expect(teamFor(0, giftsIn(journal))).toEqual(['pip', 'wick', 'bristle']);
 });

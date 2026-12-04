@@ -9,6 +9,7 @@
 import {Fragment, useEffect, useRef, useState} from 'react';
 import CodeEditor from './code-editor';
 import {Battle, CHARGE_FULL, COMPANIONS, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
+import {giftsIn, readJournal} from './sidequests';
 import {CaseReport, Spell, Verdict, judge, spellFor} from './spells';
 
 type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
@@ -160,7 +161,7 @@ export default function Arena() {
  const [queue, setQueue] = useState<Card[]>([]), [retry, setRetry] = useState<Set<string>>(new Set()), [hits, setHits] = useState(0), [done, setDone] = useState<Result | null>(null), [choice, setChoice] = useState<number | null>(null);
  const [known, setKnown] = useState<Record<string, Result>>({}), [busy, setBusy] = useState(false);
  const [battle, setBattle] = useState<Battle | null>(null), [move, setMove] = useState<Move | null>(null), [story, setStory] = useState('');
- useEffect(() => { getSession().then(s => { setSession(s); setQueue(s.cards); setBattle(startBattle(s.cards.length, s.creature?.unit ?? '', teamFor(s.tamed.length))); if (s.creature) setStory(`The ${s.creature.name} steps into the ring.`); }).catch(e => setError((e as Error).message)); }, []);
+ useEffect(() => { getSession().then(s => { setSession(s); setQueue(s.cards); setBattle(startBattle(s.cards.length, s.creature?.unit ?? '', teamFor(s.tamed.length, giftsIn(readJournal())))); if (s.creature) setStory(`The ${s.creature.name} steps into the ring.`); }).catch(e => setError((e as Error).message)); }, []);
  if (error) return <p className="notice" role="alert">{error}</p>;
  if (!session || !battle) return <p role="status">Opening the arena…</p>;
  const card = queue[0], total = session.cards.length, creature = session.creature;
@@ -254,10 +255,10 @@ export default function Arena() {
   </div>}
   <section aria-labelledby="companions-title" className="collection companions">
    <h2 id="companions-title">Your companions</h2>
-   <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, and Quill at three.</p>
-   <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = c.joinsAt <= session.tamed.length; return <li key={id} className={has ? 'has' : 'missing'}>
+   <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, and Quill at three. Others are gifts from people on the map, for mastering their sidequests.</p>
+   <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = teamFor(session.tamed.length, giftsIn(readJournal())).includes(id); return <li key={id} className={has ? 'has' : 'missing'}>
     {has ? <img src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
-    <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : `Joins at ${c.joinsAt} tamed`}</small></span></li>; })}</ul>
+    <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : c.gift ? `A gift from ${c.gift.from}: master ${c.gift.quest}` : `Joins at ${c.joinsAt} tamed`}</small></span></li>; })}</ul>
   </section>
   <section aria-labelledby="collection-title" className="collection">
    <h2 id="collection-title">Your collection</h2>

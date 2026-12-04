@@ -77,8 +77,8 @@ test('people talk, a sidequest is mastered only when every step is right, and it
  await page.goto('/world');
  // Pip starts at the Shoals, where a lesson is finished, so Oriel and Marlo have tasks.
  await expect(page.getByRole('button', {name: /^Unit 2, Tallywater Shoals: .*sidequests are waiting/})).toBeVisible();
- await expect(page.getByRole('heading', {name: 'Quest journal'})).toBeVisible();
- await expect(page.getByText('0 of 17 sidequests mastered', {exact: false})).toBeVisible();
+ await expect(page.getByRole('heading', {name: 'Keepsake shelf'})).toBeVisible();
+ await expect(page.getByText('0 of 17 keepsakes collected', {exact: false})).toBeVisible();
  await page.getByRole('button', {name: /^Talk to Oriel/}).click();
  await expect(page.getByRole('group', {name: 'Talking with Oriel'})).toContainText('You count. Good.');
  await page.getByRole('button', {name: 'Take on: Three stubborn stones'}).click();
@@ -96,7 +96,7 @@ test('people talk, a sidequest is mastered only when every step is right, and it
  await page.getByRole('button', {name: 'Try again'}).click();
  for (let i = 0; i < 3; i++) { await answerStep(page, 'q.counting-stones', i); await page.getByRole('button', {name: i < 2 ? 'Next step' : 'See how you did'}).click(); }
  await expect(page.getByText('Keepsake: A stone that counts true')).toBeVisible();
- await expect(page.getByText('1 of 17 sidequests mastered', {exact: false})).toBeVisible();
+ await expect(page.getByText('1 of 17 keepsakes collected', {exact: false})).toBeVisible();
  // Kept after a reload, and Oriel remembers.
  await page.reload();
  await expect(page.locator('.keepsakes')).toContainText('A stone that counts true');
@@ -147,4 +147,15 @@ test.describe('axe', () => {
    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
  }
+});
+
+test('a gifted companion: Tamsin’s quest mastered puts Bristle on the shelf, and the arena team is built with it', async ({page}) => {
+ await page.addInitScript(() => localStorage.setItem('pa.sidequests.v1', JSON.stringify({'q.read-the-crash': {mastered: '2026-12-04'}})));
+ await mockWorld(page, U1_AND_SHOALS);
+ await page.goto('/world');
+ const gifted = page.locator('.gifted li.has');
+ await expect(gifted).toHaveCount(1);
+ await expect(gifted).toContainText('Bristle');
+ await expect(page.locator('.keepsakes li.has')).toContainText('Bristle joined your team');
+ await expect(page.locator('.gifted li.missing')).toHaveCount(2);
 });
