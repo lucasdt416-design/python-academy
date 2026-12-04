@@ -1008,6 +1008,12 @@ Each handoff holds its own decisions, bugs and tests.
 | History scan (53) | The repository went public with no secret in its history. What is public: authors' Gmail addresses in commit metadata, and Render resource IDs, which are not credentials. A scanner can run from a checked release archive without adding a dependency |
 | Docs sync (54) | SITE-03 rescoped to what the redesign left; SITE-02 left as questions |
 
+## People and sidequests (handoff 69)
+
+| Stage | What was learned |
+| --- | --- |
+| People and sidequests (69) | **Sidequests practise, they do not award XP:** a keepsake is given once, the first time all three steps are right in one go, and kept in the browser only, so nothing on the server changes. Each step names its way of learning, and Marlo the Wayfarer shows JavaScript, SQL and Git next to Python the learner already knows. Every Python answer was run in CPython before shipping. A test that picked a choice by partial text clicked "high, then middle" instead of "high"; choices are now picked by exact name |
+
 ## Open, awaiting the owner
 
 Nothing in this table is decided. Each recommendation is the implementer's or the planning chat's, **recommended, not yet confirmed**. The master run's Part 2 boxes were all empty on 2026-11-02 and still were on 2026-11-09, so none of these was answered there.
@@ -1054,6 +1060,8 @@ Nothing in this table is decided. Each recommendation is the implementer's or th
 | Commit emails: use GitHub's no-reply address for future commits | Handoff 53 | Yes |
 | Keep the Render resource IDs in `DEPLOYMENT.md` | Handoff 53 | Keep; they are not credentials |
 | Add a gitleaks scan to CI (a new pinned action or binary, so it needs a yes) | Handoff 53 | Yes, pinned by commit, scanning new commits only |
+| Sidequests: keep the journal in the browser, or save it on the server so it follows the learner? | Handoff 69 | Browser for now; server storage with the companion friendship work |
+| Sidequests: should mastering one give XP? | Handoff 69 | No: keepsakes only, so XP keeps measuring lessons |
 
 ---
 
