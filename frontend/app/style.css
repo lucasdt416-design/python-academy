@@ -611,7 +611,12 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .arena-head{display:grid;grid-template-columns:1fr 200px;gap:24px;align-items:center}
 .arena-creature .meter{width:100%}
 .creature{display:block;width:100%;height:auto}
-.creature-shadow{fill:var(--line)}
+.creature img{display:block;width:100%;height:auto}
+/* Hushed: an untamed creature is greyed out, and its colour comes back as hits land (arena.tsx). */
+.creature.hush-4 img{filter:grayscale(.85) contrast(.9)}
+.creature.hush-3 img{filter:grayscale(.65) contrast(.93)}
+.creature.hush-2 img{filter:grayscale(.45) contrast(.96)}
+.creature.hush-1 img{filter:grayscale(.25)}
 .creature-unknown{display:flex;align-items:center;justify-content:center;width:64px;height:54px;font-family:var(--serif);font-size:28px;color:var(--muted)}
 .arena-card{margin:20px 0;padding:20px 0;border-top:1px solid var(--line)}
 .arena-card h2{font-size:22px}
@@ -649,7 +654,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .battle-pip{width:min(220px,100%);height:auto;align-self:center}
 .battle-pip.haloed{filter:drop-shadow(0 0 10px #f6dc9c) drop-shadow(0 0 4px #ffffff)}
 .battle-foe{width:min(230px,100%);align-self:center}
-.battle-foe .creature-shadow{fill:rgba(23,35,31,.25)}
 .battle-intent{align-self:start;max-width:190px;text-align:center;padding:10px 12px;background:rgba(23,35,31,.86);color:var(--white);border-radius:12px;display:flex;flex-direction:column;gap:2px}
 .battle-intent small{color:#d9e6dd;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .battle-intent span{font-size:14px;color:#e8efe9}
@@ -690,6 +694,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
  .tile,.btn,.row,.course-card{transition:border-color .15s,background-color .15s,box-shadow .15s}
  .creature-hit{animation:creature-hit .5s ease-out;transform-box:fill-box;transform-origin:center}
  .creature.tamed{animation:creature-tame .8s ease-out}
+ .creature img{transition:filter .6s ease-out}
  .battle-pip{transition:filter .3s}
  .scene-art.live .pop,.scene-art.live .drop,.scene-art.live .slide,.scene-art.live .type,.scene-art.live .grow,.scene-art.live .dart{animation:.45s ease-out both;transform-box:fill-box}
  .scene-art.live .pop{animation-name:scene-pop;transform-origin:center bottom}

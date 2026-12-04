@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Archwarden, a great walking arch of stone blocks whose crackling keystone is its single eye, holding the whole thing together">
+<ellipse cx="160" cy="292" rx="118" ry="12" fill="#152f3b" opacity=".2"/>
+<!-- The arch: two pillars for legs, blocks for the curve. -->
+<g fill="#7d86a8" stroke="#22244f" stroke-width="6" stroke-linejoin="round">
+<path d="M52 284V196h50v88Z"/><path d="M218 284V196h50v88Z"/>
+<path d="M52 196l2-46 48 8-2 38Z"/><path d="M268 196l-2-46-48 8 2 38Z"/>
+<path d="M54 150l14-44 44 18-10 34Z"/><path d="M266 150l-14-44-44 18 10 34Z"/>
+<path d="M68 106l30-32 32 34-18 16Z"/><path d="M252 106l-30-32-32 34 18 16Z"/>
+</g>
+<path d="M60 210h34M226 210h34M60 240h34M226 240h34" stroke="#a9b2d4" stroke-width="5" stroke-linecap="round"/>
+<path d="M44 284h66M210 284h66" stroke="#22244f" stroke-width="8" stroke-linecap="round"/>
+<!-- The keystone: its eye and heart, crackling. -->
+<path d="M126 52h68l-10 66h-48Z" fill="#454d9a" stroke="#22244f" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="160" cy="84" rx="20" ry="16" fill="#fffaf0" stroke="#22244f" stroke-width="4"/>
+<circle cx="160" cy="86" r="10" fill="#ffe066" stroke="#22244f" stroke-width="3"/><ellipse cx="160" cy="86" rx="3" ry="8" fill="#22244f"/>
+<path d="M140 64q20-10 40 0" fill="none" stroke="#22244f" stroke-width="5" stroke-linecap="round"/>
+<path d="M118 40l-12-16 14 2-6-14M202 40l12-16-14 2 6-14M160 30V8" fill="none" stroke="#ffe066" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Rubble arms, hanging from the shoulders by crackling threads. -->
+<path d="M98 122l-26 46M222 122l26 46" stroke="#ffe066" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>
+<path d="M56 166l24-4 10 20-12 20-24-4-6-18Z" fill="#5d6588" stroke="#22244f" stroke-width="5" stroke-linejoin="round"/>
+<path d="M264 166l-24-4-10 20 12 20 24-4 6-18Z" fill="#5d6588" stroke="#22244f" stroke-width="5" stroke-linejoin="round"/>
+<!-- Under the arch: a path leads through. -->
+<path d="M160 284c-10-30 10-50 0-90" fill="none" stroke="#c9d4ff" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/>
+<path d="M76 92l8-4M244 92l-8-4" stroke="#6fae52" stroke-width="6" stroke-linecap="round"/>
+</svg>
