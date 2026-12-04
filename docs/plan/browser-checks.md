@@ -48,7 +48,7 @@ A challenge opts in with `"validator": {"id": "browser-tests", "version": 1}` an
 
 Also enforced: the validator is `browser-tests` **exactly when** a `check` is present, unknown fields are rejected, and every limit above is checked when the API starts. A mistake stops the deploy instead of reaching learners.
 
-**Constructs** (found by parsing): `for` (including comprehensions), `while`, `if`, `elif`, `def`, `return`, `import`, `f-string`, `list`, `dict`, `comparison`, and the calls `input()`, `print()`, `int()`, `float()`, `str()`, `range()`, `len()`, `eval()`, `exec()`, `open()`. Adding one is a small change in `content.py` (`CONSTRUCTS`) and `browser_checks.py` (`constructs`).
+**Constructs** (found by parsing): `for` (including comprehensions), `while`, `if`, `elif`, `def`, `return`, `class`, `import`, `f-string`, `list`, `dict`, `comparison`, and the calls `input()`, `print()`, `int()`, `float()`, `str()`, `range()`, `len()`, `eval()`, `exec()`, `open()`. Adding one is a small change in `content.py` (`CONSTRUCTS`) and `browser_checks.py` (`constructs`).
 
 **Output comparison:** line by line, ignoring Windows line endings, spaces at the end of a line, and blank lines at the end. Everything else must match exactly.
 

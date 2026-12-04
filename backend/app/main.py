@@ -1,4 +1,4 @@
-from . import browser_checks, content, migrate, sessions
+from . import bosses, browser_checks, content, migrate, sessions
 from . import awards
 from . import admin
 from . import profiles
@@ -41,6 +41,8 @@ LESSONS = content.legacy_lessons(CATALOG, CONTENT)
 UNIT_LESSONS = content.unit_lessons(CATALOG, CONTENT)
 LESSON_ORDER = content.lesson_order(CATALOG)
 CATALOG_VIEW = content.catalog_view(CATALOG, CONTENT)
+BOSSES = bosses.load(CATALOG, CONTENT)
+UNITS = {unit.id: unit for course in CATALOG.courses for unit in course.units}
 
 def check_opening(code, output):
     return check_story('hello', code, output, [])
@@ -450,6 +452,78 @@ def check_preview(data: Submission):
     result, feedback, rule = judge(data.lesson_id, data.code, data.output, data.inputs)
     # rule: the named check rule that decided the result, so the page can offer the hint tagged for it.
     return {'passed': result == 'passed', 'result': result, 'feedback': feedback, 'rule': rule, 'assessment': 'browser_practice'}
+
+class BossRun(BaseModel):
+    phase_id: str = Field(max_length=40)
+    code: str = Field(max_length=20000)
+    runs: list[browser_checks.CaseRun] = Field(max_length=10)
+
+
+class BossSeal(BaseModel):
+    phases: list[BossRun] = Field(min_length=1, max_length=3)
+
+
+def find_boss(boss_id):
+    if boss_id not in BOSSES:
+        raise HTTPException(404, 'There is no boss here')
+    return BOSSES[boss_id]
+
+
+def boss_states(request):
+    """Each boss's state for whoever is asking: sealed, ready (every lesson of its unit done) or locked.
+    Without a learner account it is preview: anyone may fight, and nothing is kept."""
+    uid = sessions.user_id(request)
+    with Session(engine) as db:
+        u = db.get(User, uid) if uid is not None else None
+        if not u or u.role != 'student':
+            return {boss_id: 'preview' for boss_id in BOSSES}
+        done = set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER))
+        held = bosses.sealed(db, u.id)
+    return {boss_id: 'sealed' if boss.seal.id in held else 'ready' if bosses.ready(UNITS[boss.unit], done) else 'locked'
+            for boss_id, boss in BOSSES.items()}
+
+
+@app.get('/api/bosses')
+def boss_list(request: Request):
+    states = boss_states(request)
+    return {'bosses': [{**bosses.summary(boss), 'state': states[boss.id]} for boss in BOSSES.values()]}
+
+
+@app.get('/api/bosses/{boss_id}')
+def boss_plan(boss_id: str, request: Request):
+    boss = find_boss(boss_id)
+    return {**bosses.plan(boss), 'state': boss_states(request)[boss_id]}
+
+
+@app.post('/api/bosses/{boss_id}/check', dependencies=[Depends(limit('check'))])
+def boss_check(boss_id: str, data: BossRun):
+    """Judge one phase. Nothing is saved: a phase on its own earns nothing."""
+    boss = find_boss(boss_id)
+    phase = boss.phase(data.phase_id)
+    if not phase:
+        raise HTTPException(404, 'This boss has no such phase')
+    return bosses.judge(boss, phase, data.code, data.runs)
+
+
+@app.post('/api/bosses/{boss_id}/seal', dependencies=[Depends(limit('attempts'))])
+def boss_seal(boss_id: str, data: BossSeal, request: Request):
+    """Claim the seal: every phase is judged again here, from the programs that beat it."""
+    boss = find_boss(boss_id)
+    with Session(engine) as db:
+        u = current(request, db, 'student')
+        if [run.phase_id for run in data.phases] != [phase.id for phase in boss.phases]:
+            raise HTTPException(400, 'Send one program for each phase, in order')
+        done = set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER))
+        if not bosses.ready(UNITS[boss.unit], done):
+            raise HTTPException(403, 'Finish every lesson of this unit first: the seal is for the whole unit')
+        results = [bosses.judge(boss, boss.phase(run.phase_id), run.code, run.runs) for run in data.phases]
+        if not all(result['passed'] for result in results):
+            return {'sealed': False, 'new': False, 'results': results}
+        new = bosses.award_seal(db, u.id, boss)
+        audit(db, u, 'boss_sealed' if new else 'boss_won_again', boss.id)
+        db.commit()
+        return {'sealed': True, 'new': new, 'seal': {'id': boss.seal.id, 'title': boss.seal.title}, 'results': results}
+
 
 class InsightRequest(BaseModel):
     lesson_id: str = Field(max_length=80)

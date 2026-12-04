@@ -132,7 +132,7 @@ CALL_LIMIT = 2_000
 # Constructs a check can require or forbid, found by parsing the code, never by running it.
 CONSTRUCTS = {
     'for': 'a for loop', 'while': 'a while loop', 'if': 'an if statement', 'elif': 'elif',
-    'def': 'a function definition (def)', 'return': 'return', 'import': 'import',
+    'def': 'a function definition (def)', 'return': 'return', 'class': 'a class', 'import': 'import',
     'f-string': 'an f-string', 'list': 'a list', 'dict': 'a dictionary', 'comparison': 'a comparison',
     'input()': 'input()', 'print()': 'print()', 'int()': 'int()', 'float()': 'float()', 'str()': 'str()',
     'range()': 'range()', 'len()': 'len()', 'eval()': 'eval()', 'exec()': 'exec()', 'open()': 'open()',
