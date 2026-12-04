@@ -1008,6 +1008,12 @@ Each handoff holds its own decisions, bugs and tests.
 | History scan (53) | The repository went public with no secret in its history. What is public: authors' Gmail addresses in commit metadata, and Render resource IDs, which are not credentials. A scanner can run from a checked release archive without adding a dependency |
 | Docs sync (54) | SITE-03 rescoped to what the redesign left; SITE-02 left as questions |
 
+## The story (handoff 66)
+
+| Stage | What was learned |
+| --- | --- |
+| Story and villain (66) | **The story lives around lessons, not in them:** `frontend/app/story.ts`, so no challenge version or API fixture changes. The villain's mistake (one person, no tests) is what the course teaches against, so the story never argues with a lesson. A scene that opens by itself must not take focus. The unit 1 snapshot test now reads the lesson without the story strip, which has its own tests |
+
 ## Open, awaiting the owner
 
 Nothing in this table is decided. Each recommendation is the implementer's or the planning chat's, **recommended, not yet confirmed**. The master run's Part 2 boxes were all empty on 2026-11-02 and still were on 2026-11-09, so none of these was answered there.
@@ -1054,6 +1060,8 @@ Nothing in this table is decided. Each recommendation is the implementer's or th
 | Commit emails: use GitHub's no-reply address for future commits | Handoff 53 | Yes |
 | Keep the Render resource IDs in `DEPLOYMENT.md` | Handoff 53 | Keep; they are not credentials |
 | Add a gitleaks scan to CI (a new pinned action or binary, so it needs a yes) | Handoff 53 | Yes, pinned by commit, scanning new commits only |
+| Story: Corvane asks to learn at the end, rather than being defeated | Handoff 66 | Keep |
+| Story for Computer Science | Handoff 66 | Decide when CS has three units |
 
 ---
 
