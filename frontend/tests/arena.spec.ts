@@ -9,7 +9,8 @@ import goals from '../../backend/tests/fixtures/goals_v1.json';
 type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]};
 const RESULTS = recorded.results as unknown as Record<string, {right: Result; wrong: Result; answer: number | null; lines: string[] | null}>;
 
-async function mockApi(page: Page, {role = 'student' as string | null, session = recorded.session as unknown, insights = [] as unknown[]} = {}) {
+async function mockApi(page: Page, {role = 'student' as string | null, session = recorded.session as unknown, insights = [] as unknown[], starter = 'wick' as string | null} = {}) {
+ if (starter) await page.addInitScript(id => localStorage.setItem('arena.starter', id), starter);
  const posted: {path: string; body: Record<string, unknown>}[] = [];
  await page.route('**/api/**', async route => {
   const req = route.request(), where = new URL(req.url()).pathname;
@@ -196,6 +197,20 @@ test('Spellcraft: a spell that does not pass costs no turn and says which case i
  await expect(moves(page).getByRole('button', {name: /^Thorn Halo/})).toBeEnabled();
  // Nothing about a spell goes to the API.
  expect(posted).toEqual([]);
+});
+
+test('before the first battle, the learner picks a starter; it joins Pip and is kept', async ({page}) => {
+ await mockApi(page, {starter: null});
+ await page.goto('/practice');
+ await expect(page.getByRole('heading', {level: 1, name: 'Choose your starter'})).toBeVisible();
+ await expect(page.getByRole('button', {name: /^Choose /})).toHaveCount(3);
+ await page.getByRole('button', {name: 'Choose Nori'}).click();
+ await expect(page.getByRole('heading', {level: 1, name: 'Tame the Packrat'})).toBeVisible();
+ await expect(page.getByRole('group', {name: 'Your team'}).getByText('Nori', {exact: true})).toBeVisible();
+ await expect(page.getByRole('group', {name: 'Your team'}).getByText('Wick', {exact: true})).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByRole('heading', {level: 1, name: 'Tame the Packrat'})).toBeVisible();
+ expect(await page.evaluate(() => localStorage.getItem('arena.starter'))).toBe('nori');
 });
 
 test('before any lesson is finished, the arena says how to unlock it', async ({page}) => {

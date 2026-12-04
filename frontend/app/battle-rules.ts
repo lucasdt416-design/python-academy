@@ -29,20 +29,29 @@ export const MATCHUP_RULE = 'Grove beats Tide, Tide beats Ember, Ember beats Gro
 
 export type Signature = 'halo' | 'mend' | 'pin' | 'veil';
 export type CompanionId = 'pip' | 'wick' | 'nori' | 'quill';
-export type Companion = {id: CompanionId; name: string; element: Element; hp: number; about: string; signature: {kind: Signature; name: string; detail: string}; joinsAt: number};
+export type Companion = {id: CompanionId; name: string; element: Element; hp: number; about: string; signature: {kind: Signature; name: string; detail: string}};
 export const COMPANIONS: Record<CompanionId, Companion> = {
- pip: {id: 'pip', name: 'Pip', element: 'grove', hp: 100, about: 'a jade orchid drake', joinsAt: 0,
+ pip: {id: 'pip', name: 'Pip', element: 'grove', hp: 100, about: 'a jade orchid drake',
   signature: {kind: 'halo', name: 'Thorn Halo', detail: 'A hit, and a halo blocks the next attack.'}},
- wick: {id: 'wick', name: 'Wick', element: 'ember', hp: 95, about: 'a walking clay kiln with a candle flame', joinsAt: 0,
+ wick: {id: 'wick', name: 'Wick', element: 'ember', hp: 95, about: 'a walking clay kiln with a candle flame',
   signature: {kind: 'veil', name: 'Kiln Veil', detail: 'A hit, and the next two attacks are halved.'}},
- nori: {id: 'nori', name: 'Nori', element: 'tide', hp: 110, about: 'a moon jelly turtle with a glass shell', joinsAt: 1,
+ nori: {id: 'nori', name: 'Nori', element: 'tide', hp: 110, about: 'a moon jelly turtle with a glass shell',
   signature: {kind: 'mend', name: 'Pearl Mend', detail: `A hit, and Nori's team heals ${MEND} each.`}},
- quill: {id: 'quill', name: 'Quill', element: 'storm', hp: 90, about: 'a storm owl hatchling', joinsAt: 3,
+ quill: {id: 'quill', name: 'Quill', element: 'storm', hp: 90, about: 'a storm owl hatchling',
   signature: {kind: 'pin', name: 'Lightning Pin', detail: 'A hit, and the foe loses its next attack.'}},
 };
 export const COMPANION_ORDER: CompanionId[] = ['pip', 'wick', 'nori', 'quill'];
-/** Companions join as creatures are tamed: Pip and Wick from the start, Nori after one, Quill after three. */
-export const teamFor = (tamed: number): CompanionId[] => COMPANION_ORDER.filter(id => COMPANIONS[id].joinsAt <= tamed);
+/** The three a learner picks one of, before the first battle. Pip, the guide, always comes along. */
+export const STARTERS: CompanionId[] = ['wick', 'nori', 'quill'];
+/** Joining order for a learner: Pip and the chosen starter, then the other two in the usual order. */
+export function joinOrder(starter: CompanionId | null): CompanionId[] {
+ const first = starter && STARTERS.includes(starter) ? starter : 'wick';
+ return ['pip', first, ...STARTERS.filter(id => id !== first)];
+}
+/** How many creatures must be tamed before each place in joinOrder joins: two from the start, then one
+ * more at the first tamed creature and one more at the second. */
+export const JOINS_AT = [0, 0, 1, 2];
+export const teamFor = (tamed: number, starter: CompanionId | null = null): CompanionId[] => joinOrder(starter).filter((_, i) => JOINS_AT[i] <= tamed);
 
 // Each unit's creature has an element, so a matchup can be planned.
 export const CREATURE_ELEMENT: Record<string, Element> = {

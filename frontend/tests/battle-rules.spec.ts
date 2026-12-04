@@ -114,7 +114,11 @@ test('turns never change the battle passed in; cards running out lets the foe ge
  expect(new Set(UNITS.map(u => patternFor(u).join())).size).toBeGreaterThan(1);
  expect(teamFor(0)).toEqual(['pip', 'wick']);
  expect(teamFor(1)).toEqual(['pip', 'wick', 'nori']);
- expect(teamFor(14)).toEqual(['pip', 'wick', 'nori', 'quill']);
+ expect(teamFor(2)).toEqual(['pip', 'wick', 'nori', 'quill']);
+ // A chosen starter comes first after Pip; the others follow at one and two tamed.
+ expect(teamFor(0, 'quill')).toEqual(['pip', 'quill']);
+ expect(teamFor(1, 'nori')).toEqual(['pip', 'nori', 'wick']);
+ expect(teamFor(2, 'nori')).toEqual(['pip', 'nori', 'wick', 'quill']);
 });
 
 test('spells: the right one for the unit, and judged by output or by returned value', () => {
