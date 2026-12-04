@@ -661,6 +661,25 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .battle-move{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:64px}
 .battle-move small{color:inherit;opacity:.85}
 .battle-move.move-signature:not(:disabled){border-color:var(--amber);background:var(--amber-light);color:var(--ink)}
+.battle-fit{margin-top:4px;font-size:13px;font-weight:700;border-radius:999px;padding:1px 8px}
+.battle-fit.strong{background:#cdeedd;color:#14402c}
+.battle-fit.weak{background:#fbe0d4;color:#6b2a14}
+.battle-move.move-spell:not(:disabled){border-color:var(--slate);background:var(--predict-bg);color:var(--ink)}
+.battle-team{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
+.battle-team p{margin:0 0 6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.battle-team ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.battle-team li{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--white)}
+.battle-team li.active{border-color:var(--moss2);background:var(--mint)}
+.battle-team li.out{opacity:.6}
+.battle-team li>span:nth-child(2){flex:1}
+.battle-team img{width:44px;height:44px}
+.companions li img{width:84px;height:84px}
+.spellcraft{margin-bottom:28px}
+.spellcraft ol{margin:0 0 10px}
+.spellcraft .actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.spell-cases{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.spell-cases li.ok{color:#14402c}
+.spell-cases li.off{color:#6b2a14}
 @media(max-width:620px){.battle-stage{grid-template-columns:1fr 1fr;min-height:0;padding:12px 10px 64px}.battle-name{flex-direction:column;gap:0;font-size:15px}.battle-intent{grid-column:1/-1;grid-row:1;max-width:none}.battle-moves{grid-template-columns:1fr}}
 
 /* ---------- Motion: only for people who have not asked for less ---------- */

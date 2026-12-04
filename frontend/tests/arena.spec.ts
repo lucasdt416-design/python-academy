@@ -49,7 +49,7 @@ const cards = recorded.session.cards;
 const card = (page: Page) => page.getByRole('article');
 const option = (i: number, n: number) => (cards[i] as unknown as {options: string[]}).options[n];
 const KINDS: Record<string, string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug'};
-const moves = (page: Page) => page.getByRole('group', {name: "Choose Pip's move"});
+const moves = (page: Page) => page.getByRole('group', {name: 'Choose your move'});
 async function strike(page: Page) { await moves(page).getByRole('button', {name: /^Strike/}).click(); }
 async function answerRight(page: Page, i: number) {
  await strike(page);
@@ -142,12 +142,60 @@ test('the battle: the next move is shown, Ward needs no question, and two hits i
  // Two right answers in a row (a ward does not break the run): Thorn Halo is ready.
  await signature.click();
  await card(page).getByRole('button', {name: option(2, RESULTS[cards[2].id].answer!), exact: true}).click();
- await expect(story).toHaveText('Thorn Halo lands: 20 damage, and a halo surrounds Pip. The Packrat catches its breath.');
+ await expect(story).toHaveText('Thorn Halo lands: 20 damage. A halo blocks the next attack. The Packrat catches its breath.');
  await page.getByRole('button', {name: 'Next turn'}).click();
  await expect(signature).toBeDisabled();
  await answerRight(page, 3);
  await expect(story).toHaveText('Pip lands a hit: 20 damage. The halo blocks the Packrat’s quick hit.');
  await expect(pip(84)).toBeVisible();
+});
+
+test('swapping: Wick is Ember, strong against the Grove Packrat, and steps in for the next blow', async ({page}) => {
+ await mockApi(page);
+ await page.goto('/practice');
+ const team = page.getByRole('group', {name: 'Your team'}), story = page.locator('.battle-story');
+ await expect(team.getByText('✷ Ember · 95 / 95 HP · strong here')).toBeVisible();
+ await team.getByRole('button', {name: 'Swap to Wick'}).click();
+ await expect(story).toHaveText('Pip steps back and Wick steps in. The Packrat catches its breath.');
+ await expect(page.getByRole('img', {name: /^Wick, a walking clay kiln/})).toBeVisible();
+ await expect(page.getByLabel('Next move of the Packrat')).toContainText('Wick is strong here');
+ // A strong matchup: one right answer fills the charge, and the quick hit lands softer (10 becomes 8).
+ await answerRight(page, 0);
+ await expect(story).toHaveText('Wick lands a hit: 20 damage. It’s strong against the Packrat: extra charge. The Packrat’s quick hit: 8 taken.');
+ await page.getByRole('button', {name: 'Next turn'}).click();
+ await expect(moves(page).getByRole('button', {name: /^Kiln Veil/})).toBeEnabled();
+});
+
+// A stand-in for public/python-worker.js that answers each case from a table, so the page's side of
+// Spellcraft is tested without loading Python. The real worker runs these spells in spellcraft.spec.ts.
+function fakeWorker(outputs: string[]) {
+ return `self.onmessage = ({data}) => { const outs = ${JSON.stringify(outputs)}; self.postMessage({type: 'ready'});
+  data.cases.forEach((c, i) => { self.postMessage({type: 'start', id: c.id}); self.postMessage({type: 'case', id: c.id, status: 'ok', output: outs[i] ?? ''}); });
+  self.postMessage({type: 'done'}); };`;
+}
+
+test('Spellcraft: a spell that does not pass costs no turn and says which case is off; one that passes heals and charges', async ({page}) => {
+ const posted = await mockApi(page);
+ let outputs = ['12', '7', '0'];
+ await page.route('**/python-worker.js', route => route.fulfill({contentType: 'text/javascript', body: fakeWorker(outputs)}));
+ await page.goto('/practice');
+ // The Packrat is unit 4, so the spell uses a loop.
+ await moves(page).getByRole('button', {name: /^Spellcraft/}).click();
+ const spell = page.getByRole('article', {name: 'Rising tide'});
+ await expect(spell).toContainText('It is cast when it passes: 3 waves; 5 waves; 1 wave.');
+ await spell.getByLabel('Your spell, in Python').fill('waves = int(input())\nprint(sum(range(1, waves + 1)))');
+ outputs = ['6', '14', '1'];
+ await spell.getByRole('button', {name: 'Cast the spell'}).click();
+ await expect(spell.getByRole('status')).toContainText('Not yet. No turn was spent.');
+ await expect(spell.getByRole('status')).toContainText('Printed 14, but the spell needs 15.');
+ await expect(page.locator('.battle-story')).toHaveText('The Packrat steps into the ring.');
+ outputs = ['6', '15', '1'];
+ await spell.getByRole('button', {name: 'Cast the spell'}).click();
+ await expect(page.locator('.battle-story')).toHaveText('The spell takes hold: the team heals 0 in all, and the charge is full. The Packrat catches its breath.');
+ await expect(moves(page).getByRole('button', {name: /^Spellcraft/})).toBeDisabled();
+ await expect(moves(page).getByRole('button', {name: /^Thorn Halo/})).toBeEnabled();
+ // Nothing about a spell goes to the API.
+ expect(posted).toEqual([]);
 });
 
 test('before any lesson is finished, the arena says how to unlock it', async ({page}) => {
@@ -156,6 +204,7 @@ test('before any lesson is finished, the arena says how to unlock it', async ({p
  await expect(page.getByText("Finish a lesson's challenge, and questions about it will appear here")).toBeVisible();
  await expect(page.getByRole('heading', {name: 'Your collection'})).toBeVisible();
  await expect(page.getByText('Not met yet')).toHaveCount(14);
+ await expect(page.getByRole('heading', {name: 'Your companions'})).toBeVisible();
 });
 
 test('signed out, the arena asks you to sign in; parents see no Practice link', async ({page}) => {

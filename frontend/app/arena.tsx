@@ -1,12 +1,15 @@
 'use client';
 // The Practice Arena (/practice): spaced review as a turn-based battle (rules: battle-rules.ts). Five
-// cards from lessons you have finished. Each turn Pip strikes, with a question whose right answer lands
-// the hit, or wards without one. The creature's next move is shown, so warding before a heavy blow is
-// the tactic. A wrong answer shows why and the card comes back once at the end, so every session can
+// cards from lessons you have finished. Each turn the companion in front strikes, with a question whose
+// right answer lands the hit, or wards, or swaps in a teammate whose element suits the creature. The
+// creature's next move is shown, so warding before a heavy blow is the tactic. Once a battle, Spellcraft
+// (spells.ts) asks for a short program instead of a question. A wrong answer shows why and the card comes back once at the end, so every session can
 // still be won. Nothing here changes XP or progress.
 // Cards and answers: backend/app/review.py.
-import {Fragment, useEffect, useState} from 'react';
-import {Battle, CHARGE_FULL, INTENT_TEXT, Move, PIP_HP, Report, canUse, intentOf, outOfCards, startBattle, takeTurn} from './battle-rules';
+import {Fragment, useEffect, useRef, useState} from 'react';
+import CodeEditor from './code-editor';
+import {Battle, CHARGE_FULL, COMPANIONS, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
+import {CaseReport, Spell, Verdict, judge, spellFor} from './spells';
 
 type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
 type Creature = {unit: string; name: string; about: string};
@@ -68,33 +71,48 @@ function OrderCard({card, done, onAnswer}: {card: Card; done: Result | null; onA
  </>;
 }
 
-const FIGHT_TEXT: Record<Move, {name: string; detail: string}> = {
+const MOVE_TEXT = {
  strike: {name: 'Strike', detail: 'Answer a question. Right lands a hit.'},
- signature: {name: 'Thorn Halo', detail: 'Answer a question. Right lands a hit and a halo blocks the next attack.'},
  ward: {name: 'Ward', detail: 'No question. Block most of this turn’s attack.'},
+ spell: {name: 'Spellcraft', detail: 'Once a battle: write a short program. If it passes, the team heals and the charge fills.'},
 };
+const moveName = (m: Move, b: Battle) => m === 'signature' ? activeOf(b).signature.name : m === 'swap' ? 'Swap' : MOVE_TEXT[m].name;
+const el = (e: Element) => `${ELEMENT_TEXT[e].mark} ${ELEMENT_TEXT[e].name}`;
 
 /** What happened this turn, in words: the screen reader hears the same story the picture shows. */
 function turnStory(r: Report, foe: string, down: boolean): string {
- const pip = r.move === 'ward' ? 'Pip wards.' : !r.right ? 'Pip’s spell misses.' : r.move === 'signature' ? `Thorn Halo lands: ${r.dealt} damage, and a halo surrounds Pip.` : `Pip lands a hit: ${r.dealt} damage.`;
- if (down) return `${pip} The ${foe} is down before it can move.`;
+ const who = COMPANIONS[r.actor].name, sig = COMPANIONS[r.actor].signature;
+ const fit = r.matchup === 'strong' && r.right ? ' It’s strong against the ' + foe + ': extra charge.' : '';
+ const own = r.move === 'ward' ? `${who} wards.`
+  : r.move === 'swap' ? `${who} steps back and ${COMPANIONS[r.swappedTo!].name} steps in.`
+  : r.move === 'spell' ? `The spell takes hold: the team heals ${r.healed} in all, and the charge is full.`
+  : !r.right ? `${who}’s spell misses.`
+  : r.move === 'signature' ? `${sig.name} lands: ${r.dealt} damage. ${sig.detail.replace(/^A hit, and /, '').replace(/^./, c => c.toUpperCase())}`
+  : `${who} lands a hit: ${r.dealt} damage.${fit}`;
+ if (down) return `${own} The ${foe} is down before it can move.`;
  const it = INTENT_TEXT[r.intent].name.toLowerCase();
- const foeLine = r.intent === 'rest' ? `The ${foe} catches its breath.` : r.halo ? `The halo blocks the ${foe}’s ${it}.` : r.blocked ? `The ${foe}’s ${it}: ${r.blocked} blocked, ${r.taken} taken.` : `The ${foe}’s ${it}: ${r.taken} taken.`;
- return `${pip} ${foeLine}`;
+ const foeLine = r.intent === 'rest' ? `The ${foe} catches its breath.`
+  : r.pinned ? `The ${foe} is pinned and loses its ${it}.`
+  : r.halo ? `The halo blocks the ${foe}’s ${it}.`
+  : r.blocked ? `The ${foe}’s ${it}: ${r.blocked} blocked, ${r.taken} taken.` : `The ${foe}’s ${it}: ${r.taken} taken.`;
+ const faint = r.fainted ? ` ${COMPANIONS[r.fainted].name} is knocked out.` : '';
+ return `${own} ${foeLine}${faint}`;
 }
 
 function Stage({battle, creature, story, won}: {battle: Battle; creature: Creature; story: string; won: boolean}) {
- const intent = INTENT_TEXT[intentOf(battle)];
+ const intent = INTENT_TEXT[intentOf(battle)], me = activeOf(battle), hp = battle.team[battle.active].hp, fit = matchup(battle);
+ const guards = [battle.halo && 'a thorn halo', battle.veil > 0 && `a kiln veil (${battle.veil} left)`].filter(Boolean).join(' and ');
  return <div className="battle-stage">
   <img className="battle-backdrop" src="/battle/stage-bloom.svg" alt=""/>
   <div className="battle-side pip-side">
-   <p className="battle-name">Pip <small>{battle.pip} / {PIP_HP} HP</small></p>
-   <progress className="meter hp" value={battle.pip} max={PIP_HP} aria-label={`Pip: ${battle.pip} of ${PIP_HP} health`}/>
-   <img className={'battle-pip' + (battle.halo ? ' haloed' : '')} src="/battle/pip.svg" alt={battle.halo ? 'Pip, your companion, inside a thorn halo' : 'Pip, your companion'}/>
+   <p className="battle-name">{me.name} <small>{el(me.element)} · {hp} / {me.hp} HP</small></p>
+   <progress className="meter hp" value={hp} max={me.hp} aria-label={`${me.name}: ${hp} of ${me.hp} health`}/>
+   <img key={me.id} className={'battle-pip' + (guards ? ' haloed' : '')} src={`/battle/${me.id}.svg`} alt={`${me.name}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
   </div>
-  {!battle.result && <div className="battle-intent" aria-label={`Next move of the ${creature.name}`}><small>its next move</small><strong>{intent.name}</strong><span>{intent.detail}</span></div>}
+  {!battle.result && <div className="battle-intent" aria-label={`Next move of the ${creature.name}`}><small>its next move</small><strong>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Pinned' : intent.name}</strong><span>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Lightning Pin stops its next attack.' : intent.detail}</span>
+   {fit && <span className={'battle-fit ' + fit}>{fit === 'strong' ? `${me.name} is strong here` : `${me.name} is weak here`}</span>}</div>}
   <div className="battle-side foe-side">
-   <p className="battle-name">{creature.name} <small>{battle.foe} / {battle.foeMax} HP</small></p>
+   <p className="battle-name">{creature.name} <small>{el(battle.foeElement)} · {battle.foe} / {battle.foeMax} HP</small></p>
    <progress className="meter hp foe" value={battle.foe} max={battle.foeMax || 1} aria-label={`${creature.name}: ${battle.foe} of ${battle.foeMax} health`}/>
    <div className="battle-foe"><CreaturePicture unit={creature.unit} hurt={battle.foeMax - battle.foe} tamed={won} label={`The ${creature.name}${won ? ', tamed' : ''}`}/></div>
   </div>
@@ -102,19 +120,55 @@ function Stage({battle, creature, story, won}: {battle: Battle; creature: Creatu
  </div>;
 }
 
+/** Spellcraft: the learner's own program, run in the browser like a lesson check, judged on the page. */
+function Spellcraft({spell, onCast, onBack}: {spell: Spell; onCast: () => void; onBack: () => void}) {
+ const [code, setCode] = useState(spell.starter), [busy, setBusy] = useState(false), [verdict, setVerdict] = useState<Verdict | null>(null), [hint, setHint] = useState(false);
+ const editor = useRef<HTMLTextAreaElement>(null);
+ async function cast() {
+  setBusy(true); setVerdict(null);
+  try {
+   const runner = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ '/check-runner.js' as string);
+   const reports: CaseReport[] = await runner.runCases(code, {cases: spell.cases, time_limit_ms: 3000, output_limit: 10000});
+   const v = judge(spell, reports);
+   setVerdict(v);
+   if (v.passed) onCast();
+  } catch { setVerdict({passed: false, unavailable: true, lines: []}); } finally { setBusy(false); }
+ }
+ return <article className="arena-card spellcraft" aria-labelledby="spell-title">
+  <p className="kicker">Spellcraft · once a battle · no turn is spent until it works</p>
+  <h2 id="spell-title">{spell.name}</h2>
+  <p>{spell.task}</p>
+  <ol>{spell.steps.map(step => <li key={step}>{step}</li>)}</ol>
+  <p className="muted" id="spell-cases">It is cast when it passes: {spell.cases.map(c => c.description).join('; ')}.</p>
+  <label htmlFor="code" className="visually-hidden">Your spell, in Python</label>
+  <CodeEditor code={code} onChange={setCode} disabled={busy} errorLine={null} describedBy="spell-cases" editor={editor}/>
+  <div className="actions">
+   <button type="button" className="primary" onClick={cast} disabled={busy}>{busy ? 'Running your spell…' : 'Cast the spell'}</button>
+   <button type="button" className="btn" onClick={() => setHint(true)} disabled={hint}>A hint</button>
+   <button type="button" className="btn" onClick={onBack} disabled={busy}>Back to moves</button>
+  </div>
+  {hint && <p className="hint"><strong>Hint.</strong> {spell.hint}</p>}
+  {verdict && <div className={'feedback arena-feedback ' + (verdict.passed ? 'right' : 'wrong')} role="status">
+   <p><strong>{verdict.passed ? 'The spell works!' : verdict.unavailable ? 'Python could not start.' : 'Not yet. No turn was spent.'}</strong>{verdict.unavailable ? ' Check your connection and try again.' : ''}</p>
+   {verdict.lines.length > 0 && <ul className="spell-cases">{verdict.lines.map(l => <li key={l.description} className={l.ok ? 'ok' : 'off'}><code>{l.description}</code> {l.ok ? '✓' : '✗'} {l.note}</li>)}</ul>}
+  </div>}
+ </article>;
+}
+
 export default function Arena() {
  const [session, setSession] = useState<Session | null>(null), [error, setError] = useState('');
  const [queue, setQueue] = useState<Card[]>([]), [retry, setRetry] = useState<Set<string>>(new Set()), [hits, setHits] = useState(0), [done, setDone] = useState<Result | null>(null), [choice, setChoice] = useState<number | null>(null);
  const [known, setKnown] = useState<Record<string, Result>>({}), [busy, setBusy] = useState(false);
  const [battle, setBattle] = useState<Battle | null>(null), [move, setMove] = useState<Move | null>(null), [story, setStory] = useState('');
- useEffect(() => { getSession().then(s => { setSession(s); setQueue(s.cards); setBattle(startBattle(s.cards.length, s.creature?.unit ?? '')); if (s.creature) setStory(`The ${s.creature.name} steps into the ring.`); }).catch(e => setError((e as Error).message)); }, []);
+ useEffect(() => { getSession().then(s => { setSession(s); setQueue(s.cards); setBattle(startBattle(s.cards.length, s.creature?.unit ?? '', teamFor(s.tamed.length))); if (s.creature) setStory(`The ${s.creature.name} steps into the ring.`); }).catch(e => setError((e as Error).message)); }, []);
  if (error) return <p className="notice" role="alert">{error}</p>;
  if (!session || !battle) return <p role="status">Opening the arena…</p>;
  const card = queue[0], total = session.cards.length, creature = session.creature;
  const won = battle.result === 'won';
- function play(m: Move, right: boolean | null) {
+ const spell = creature ? spellFor(creature.unit) : null;
+ function play(m: Move, right: boolean | null, swapTo?: number) {
   if (!battle || !creature) return;
-  const {battle: after, report} = takeTurn(battle, m, right);
+  const {battle: after, report} = takeTurn(battle, m, right, swapTo);
   setBattle(after);
   setStory(turnStory(report, creature.name, after.result === 'won'));
  }
@@ -151,6 +205,7 @@ export default function Arena() {
  }
  const over = !!battle.result;
  const lastTurn = over || queue.length <= 1 && !(done && !done.correct && !retry.has(card?.id ?? ''));
+ const sig = activeOf(battle).signature;
  return <section className="arena" aria-labelledby="arena-title">
   <div className="arena-head">
    <div><p className="kicker">practice arena</p><h1 id="arena-title">{creature ? `Tame the ${creature.name}` : 'The arena'}</h1>
@@ -160,13 +215,22 @@ export default function Arena() {
   {session.unlocked && total === 0 && <p className="notice">Nothing to review right now. Come back tomorrow.</p>}
   {session.ahead && total > 0 && <p className="muted">Nothing is due today, so these are early practice.</p>}
   {creature && total > 0 && <Stage battle={battle} creature={creature} story={story} won={won}/>}
-  {card && !over && !move && <div className="battle-moves" role="group" aria-label="Choose Pip's move">
-   <p className="battle-charge">Charge <span aria-hidden="true">{'◆'.repeat(battle.charge)}{'◇'.repeat(CHARGE_FULL - battle.charge)}</span><span className="visually-hidden">{battle.charge} of {CHARGE_FULL}</span> <small>Two right answers in a row ready Thorn Halo.</small></p>
-   {(['strike', 'signature', 'ward'] as Move[]).map(m => <button key={m} type="button" className={'battle-move move-' + m + (m === 'strike' ? ' primary' : '')} disabled={!canUse(battle, m)} onClick={() => m === 'ward' ? play('ward', null) : setMove(m)}>
-    <strong>{FIGHT_TEXT[m].name}</strong><small>{m === 'signature' && !canUse(battle, m) ? 'Needs full charge.' : FIGHT_TEXT[m].detail}</small></button>)}
+  {card && !over && !move && <div className="battle-moves" role="group" aria-label="Choose your move">
+   <p className="battle-charge">Charge <span aria-hidden="true">{'◆'.repeat(battle.charge)}{'◇'.repeat(CHARGE_FULL - battle.charge)}</span><span className="visually-hidden">{battle.charge} of {CHARGE_FULL}</span> <small>Two right answers in a row ready {sig.name}. {MATCHUP_RULE}</small></p>
+   <button type="button" className="battle-move move-strike primary" onClick={() => setMove('strike')}><strong>Strike</strong><small>{MOVE_TEXT.strike.detail}</small></button>
+   <button type="button" className="battle-move move-signature" disabled={!canUse(battle, 'signature')} onClick={() => setMove('signature')}><strong>{sig.name}</strong><small>{canUse(battle, 'signature') ? 'Answer a question. ' + sig.detail : 'Needs full charge.'}</small></button>
+   <button type="button" className="battle-move move-ward" onClick={() => play('ward', null)}><strong>Ward</strong><small>{MOVE_TEXT.ward.detail}</small></button>
+   {spell && <button type="button" className="battle-move move-spell" disabled={!canUse(battle, 'spell')} onClick={() => setMove('spell')}><strong>Spellcraft</strong><small>{canUse(battle, 'spell') ? MOVE_TEXT.spell.detail : 'Already cast this battle.'}</small></button>}
+   {battle.team.length > 1 && <div className="battle-team" role="group" aria-label="Your team"><p><strong>Team</strong> <small>Swapping takes your turn; the creature then attacks whoever steps in.</small></p>
+    <ul>{battle.team.map((f, i) => { const c = COMPANIONS[f.id], fit = matchup(battle, f.id); return <li key={f.id} className={i === battle.active ? 'active' : f.hp <= 0 ? 'out' : undefined}>
+     <img src={`/battle/${f.id}.svg`} alt=""/>
+     <span><strong>{c.name}</strong><small>{el(c.element)} · {f.hp} / {c.hp} HP{fit ? (fit === 'strong' ? ' · strong here' : ' · weak here') : ''}</small></span>
+     {i === battle.active ? <span className="muted">In front</span> : <button type="button" className="btn small" disabled={!canUse(battle, 'swap', i)} onClick={() => play('swap', null, i)}>{f.hp <= 0 ? 'Knocked out' : `Swap to ${c.name}`}</button>}
+    </li>; })}</ul></div>}
   </div>}
-  {card && move && <article className={'arena-card kind-' + card.kind} aria-labelledby="card-prompt">
-   <p className="kicker">{FIGHT_TEXT[move].name} · {KIND[card.kind]}{retry.has(card.id) ? ' · second try' : ''} · {Math.min(total, hits + (done?.correct ? 0 : 1))} of {total}</p>
+  {move === 'spell' && spell && !over && <Spellcraft spell={spell} onBack={() => setMove(null)} onCast={() => { play('spell', null); setMove(null); }}/>}
+  {card && move && move !== 'spell' && <article className={'arena-card kind-' + card.kind} aria-labelledby="card-prompt">
+   <p className="kicker">{moveName(move, battle)} · {KIND[card.kind]}{retry.has(card.id) ? ' · second try' : ''} · {Math.min(total, hits + (done?.correct ? 0 : 1))} of {total}</p>
    <h2 id="card-prompt">{card.prompt}</h2>
    {card.code && <pre className="example-code" tabIndex={0}><code>{card.kind === 'bug' ? card.code.split('\n').map((l, i) => <Fragment key={i}>{`${String(i + 1).padStart(2)}  ${l}`}{'\n'}</Fragment>) : card.code}</code></pre>}
    {card.kind === 'order' ? <OrderCard card={card} done={done} onAnswer={lines => answer({lines})}/> :
@@ -182,12 +246,19 @@ export default function Arena() {
    </div>}
   </article>}
   {over && <div className="arena-end" role="status">
-   <h2>{won ? `You tamed the ${creature?.name}!` : battle.result === 'fainted' ? 'Pip needs a rest.' : `The ${creature?.name} got away.`}</h2>
+   <h2>{won ? `You tamed the ${creature?.name}!` : battle.result === 'fainted' ? 'Your team needs a rest.' : `The ${creature?.name} got away.`}</h2>
    <p>{won ? 'Every question answered. These cards come back over the next days, a little further apart each time they are right.'
-    : battle.result === 'fainted' ? 'Nothing is lost: the questions you did not reach stay ready for next time, and the ones you missed come back tomorrow. Tip: Ward before a heavy blow.'
+    : battle.result === 'fainted' ? 'Nothing is lost: the questions you did not reach stay ready for next time, and the ones you missed come back tomorrow. Tip: Ward before a heavy blow, and swap in a companion that is strong against this creature.'
     : 'The cards you missed come back tomorrow.'}</p>
    <a className="btn" href="/practice">Another round</a>
   </div>}
+  <section aria-labelledby="companions-title" className="collection companions">
+   <h2 id="companions-title">Your companions</h2>
+   <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, and Quill at three.</p>
+   <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = c.joinsAt <= session.tamed.length; return <li key={id} className={has ? 'has' : 'missing'}>
+    {has ? <img src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
+    <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : `Joins at ${c.joinsAt} tamed`}</small></span></li>; })}</ul>
+  </section>
   <section aria-labelledby="collection-title" className="collection">
    <h2 id="collection-title">Your collection</h2>
    <p className="muted">A creature joins when its unit's questions have been answered right five times. It is a record of practice, not a grade.</p>
