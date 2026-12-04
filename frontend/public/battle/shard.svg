@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Shard, a small stone guardian carved from a sliver of the Keystone, with faceted grey-violet plates, a glowing gold rune in its chest, stubby legs and a crystal crest">
+<ellipse cx="160" cy="288" rx="84" ry="11" fill="#2b2a3c" opacity=".2"/>
+<!-- Crystal crest of three facets. -->
+<g stroke="#38345a" stroke-width="4" stroke-linejoin="round">
+<path d="m160 26 20 46-20 18-20-18Z" fill="#c7c2f0"/><path d="m120 48 22 30-6 24-24-24Z" fill="#a69fe0"/><path d="m200 48-22 30 6 24 24-24Z" fill="#a69fe0"/>
+</g>
+<path d="m160 32 10 34-10 10Z" fill="#ecebff"/>
+<!-- Faceted stone body. -->
+<path d="m92 120 40-30h56l40 30 12 64-20 58-46 26h-28l-46-26-20-58Z" fill="#7d7aa0" stroke="#38345a" stroke-width="5" stroke-linejoin="round"/>
+<path d="m92 120 40-30h56l40 30-36-6-40 4-36 10-24 36Z" fill="#9a97bd"/>
+<path d="m228 120 12 64-20 58-14-36 4-48Z" fill="#666389"/>
+<path d="m100 242 46 26h28l46-26-30 2-30 8-30-6Z" fill="#5d5a80"/>
+<path d="m132 90-12 36m80-36 12 36m-112 58 34-10m112 10-34-10" fill="none" stroke="#5d5a80" stroke-width="3"/>
+<!-- Glowing rune plate in the chest: the Keystone's light, still running. -->
+<path d="m160 176 30 22-30 34-30-34Z" fill="#2d2b48" stroke="#38345a" stroke-width="4" stroke-linejoin="round"/>
+<path d="m160 186 18 13-18 22-18-22Z" fill="#ffd76a"/>
+<path d="M160 190v26m-10-14h20" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/>
+<circle cx="160" cy="203" r="30" fill="#ffd76a" opacity=".12"/>
+<!-- Face: two bright gem eyes and a small calm mouth. -->
+<path d="m122 138 22-6 6 18-22 6Z" fill="#2d2b48"/><path d="m198 138-22-6-6 18 22 6Z" fill="#2d2b48"/>
+<path d="m130 140 10-2 2 8-10 2Z" fill="#8ff0ff"/><path d="m190 140-10-2-2 8 10 2Z" fill="#8ff0ff"/>
+<path d="m150 166 10 4 10-4" fill="none" stroke="#2d2b48" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Stubby arms and legs. -->
+<path d="m88 172-26 20 8 22 26-14Z" fill="#8c89b0" stroke="#38345a" stroke-width="4" stroke-linejoin="round"/>
+<path d="m232 172 26 20-8 22-26-14Z" fill="#8c89b0" stroke="#38345a" stroke-width="4" stroke-linejoin="round"/>
+<path d="m118 254-6 26h34l2-18Z" fill="#6e6b93" stroke="#38345a" stroke-width="4" stroke-linejoin="round"/>
+<path d="m202 254 6 26h-34l-2-18Z" fill="#6e6b93" stroke="#38345a" stroke-width="4" stroke-linejoin="round"/>
+<!-- Hum: little storm sparks around it. -->
+<path d="m54 108 10 4-8 8 12 4m192-56 8 6-10 6 10 6m-10 112 10 4-8 8 12 4" fill="none" stroke="#e8d36a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
