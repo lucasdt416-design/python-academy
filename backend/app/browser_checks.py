@@ -47,9 +47,13 @@ def applies(lesson):
 def plan(lesson):
     """What the browser needs to run the check. Hidden cases come without their expected output."""
     challenge = lesson.task('challenge')
+    return {'lesson_id': lesson.id, 'task_id': challenge.id, 'version': challenge.version, **check_plan(challenge.check)}
+
+
+def check_plan(check):
+    """The runnable part of a plan, for any check: a lesson challenge or a boss phase (bosses.py)."""
     return {
-        'lesson_id': lesson.id, 'task_id': challenge.id, 'version': challenge.version,
-        'time_limit_ms': challenge.check.time_limit_ms, 'output_limit': OUTPUT_LIMIT,
+        'time_limit_ms': check.time_limit_ms, 'output_limit': OUTPUT_LIMIT,
         'cases': [{'id': case.id, 'visibility': case.visibility, 'description': case.description, 'inputs': case.inputs,
                    **({'expected': case.expected} if case.visibility == 'visible' and case.expected is not None else {}),
                    **({'files': case.files} if case.files else {}),
@@ -58,7 +62,7 @@ def plan(lesson):
                    **({'test_should': case.test_should} if case.test_should and case.visibility == 'visible' else {}),
                    **({'call': case.call.model_dump()} if case.call else {}),
                    **({'returns': case.returns.model_dump()} if case.returns and case.visibility == 'visible' else {})}
-                  for case in challenge.check.cases],
+                  for case in check.cases],
     }
 
 
@@ -77,6 +81,8 @@ def constructs(tree):
             found.add('def')
         elif isinstance(node, ast.Return):
             found.add('return')
+        elif isinstance(node, ast.ClassDef):
+            found.add('class')
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             found.add('import')
         elif isinstance(node, ast.JoinedStr):
@@ -158,7 +164,11 @@ def outcome(result, feedback, cases=(), failed=None, rule=None):
 
 def judge(lesson, code, runs):
     """The result for the runs the browser reported. Never runs code."""
-    check = lesson.task('challenge').check
+    return judge_check(lesson.id, lesson.task('challenge').check, code, runs)
+
+
+def judge_check(owner_id, check, code, runs):
+    """judge() for any check. owner_id names the rule a failing case reports: <owner>.case.<case id>."""
     cases = {case.id: case for case in check.cases}
     runs = list(runs or [])
     if [run.id for run in runs] != list(cases) or any(run.status == 'unavailable' for run in runs):
@@ -221,7 +231,7 @@ def judge(lesson, code, runs):
     failed = {'id': case.id, 'visibility': case.visibility, 'description': case.description, 'reason': reason,
               'error_type': run.error_type, 'line': run.line}
     about = case.description
-    case_rule = f'{lesson.id}.case.{case.id}'
+    case_rule = f'{owner_id}.case.{case.id}'
     if reason == 'test_failed_correct':
         return outcome('needs_work', f'A test failed on {about}, which is correct. A good test passes when the code is right, so check what that assert expects.', statuses, failed, rule=case_rule)
     if reason == 'bug_missed':

@@ -1008,6 +1008,14 @@ Each handoff holds its own decisions, bugs and tests.
 | History scan (53) | The repository went public with no secret in its history. What is public: authors' Gmail addresses in commit metadata, and Render resource IDs, which are not credentials. A scanner can run from a checked release archive without adding a dependency |
 | Docs sync (54) | SITE-03 rescoped to what the redesign left; SITE-02 left as questions |
 
+## Unit bosses (handoff 68)
+
+Each handoff holds its own decisions, bugs and tests.
+
+| Stage | What was learned |
+| --- | --- |
+| Unit bosses (68) | **The program is the attack, and a boss has one hit per test case.** Every phase has a hidden case, so printing the visible answers cannot win. The seal is given once, for the whole unit, and the server judges every phase again before giving it. A hint ladder whose last rung was a full line of code passed the check in six phases; those rungs now describe the approach instead. A test that imported the app before the test environment was set used another session secret, so a signed-in learner looked signed out. **The companion is judged on first tries only**, 90% of the boss's cases, with a rematch a day later (or sooner, after 3 of the unit's review cards in the arena) rather than a lockout; first tries are account events, so no migration collides with #74's 0014 |
+
 ## Open, awaiting the owner
 
 Nothing in this table is decided. Each recommendation is the implementer's or the planning chat's, **recommended, not yet confirmed**. The master run's Part 2 boxes were all empty on 2026-11-02 and still were on 2026-11-09, so none of these was answered there.

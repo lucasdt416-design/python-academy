@@ -1,0 +1,1835 @@
+{
+ "course": "py",
+ "bosses": [
+  {
+   "id": "py.u01.boss",
+   "unit": "py.u01",
+   "version": 1,
+   "name": "The Snuffer",
+   "region": "Firstlight Village",
+   "about": "A Hushwarden that eats lamp light and leaves only grey.",
+   "intro": "The lamps of Firstlight Village go out one by one. Something hungry is swallowing the light. Light them again with your own words.",
+   "defeat": "The Snuffer coughs up every lamp it swallowed, and Firstlight Village glows again.",
+   "seal": {
+    "id": "py.u01.seal",
+    "version": 1,
+    "title": "Seal of Firstlight"
+   },
+   "phases": [
+    {
+     "id": "name-the-light",
+     "title": "Name the light",
+     "attack": "The Snuffer only flinches at a name it did not expect. Each case your program passes is one blow.",
+     "prompt": "Call out the hero by name.\n\n1. Read the hero's name with input().\n2. Print the name, then a space, then lights the lamp!\n\nFor the name Ada, your program prints: Ada lights the lamp!",
+     "starter": "name = input()\n",
+     "hints": [
+      "The name comes from input(), so it changes every case.",
+      "Join the name and the words with + and a space.",
+      "Inside print(), join name, then a space and the words. Keep the exclamation mark."
+     ],
+     "reference": "name = input()\nprint(name + ' lights the lamp!')\n",
+     "wrong": "print('Ada lights the lamp!')\n",
+     "check": {
+      "cases": [
+       {
+        "id": "ada",
+        "description": "the name Ada",
+        "inputs": [
+         "Ada"
+        ],
+        "visibility": "visible",
+        "expected": "Ada lights the lamp!\n"
+       },
+       {
+        "id": "bo",
+        "description": "the name Bo",
+        "inputs": [
+         "Bo"
+        ],
+        "visibility": "visible",
+        "expected": "Bo lights the lamp!\n"
+       },
+       {
+        "id": "other",
+        "description": "a name you have not seen",
+        "inputs": [
+         "Zephyrine"
+        ],
+        "visibility": "hidden",
+        "expected": "Zephyrine lights the lamp!\n"
+       }
+      ],
+      "require": [
+       "input()",
+       "print()"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "choose-the-flame",
+     "title": "Choose the flame",
+     "attack": "Only the word flame hurts it. Each case your program passes is one blow.",
+     "prompt": "The Snuffer hates one word.\n\n1. Read a word with input().\n2. If the word is flame, print The Snuffer recoils!\n3. Otherwise print The Snuffer swallows the word, then the word.\n\nFor the word mist, it prints: The Snuffer swallows the word mist",
+     "starter": "word = input()\n",
+     "hints": [
+      "Compare the word with == and choose with if and else.",
+      "The else line joins 'The Snuffer swallows the word ' and the word.",
+      "if word == 'flame': print('The Snuffer recoils!') else: print the other line."
+     ],
+     "reference": "word = input()\nif word == 'flame':\n    print('The Snuffer recoils!')\nelse:\n    print('The Snuffer swallows the word ' + word)\n",
+     "wrong": "word = input()\nprint('The Snuffer recoils!')\n",
+     "check": {
+      "cases": [
+       {
+        "id": "flame",
+        "description": "the word flame",
+        "inputs": [
+         "flame"
+        ],
+        "visibility": "visible",
+        "expected": "The Snuffer recoils!\n"
+       },
+       {
+        "id": "mist",
+        "description": "the word mist",
+        "inputs": [
+         "mist"
+        ],
+        "visibility": "visible",
+        "expected": "The Snuffer swallows the word mist\n"
+       },
+       {
+        "id": "other",
+        "description": "another word",
+        "inputs": [
+         "lantern"
+        ],
+        "visibility": "hidden",
+        "expected": "The Snuffer swallows the word lantern\n"
+       }
+      ],
+      "require": [
+       "if"
+      ],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u01.companion",
+    "version": 1,
+    "name": "Glimmer",
+    "element": "storm",
+    "about": "A lamp-moth that kept one spark lit inside the Snuffer the whole time."
+   }
+  },
+  {
+   "id": "py.u02.boss",
+   "unit": "py.u02",
+   "version": 1,
+   "name": "Miscount",
+   "region": "Tallywater Shoals",
+   "about": "A Hushwarden of tangled numbers that never adds up the same way twice.",
+   "intro": "The tide markers at Tallywater Shoals all show wrong numbers. Miscount is muddling them. Count true and it cannot hide.",
+   "defeat": "Every marker reads true again, and Miscount sinks into the shoals.",
+   "seal": {
+    "id": "py.u02.seal",
+    "version": 1,
+    "title": "Seal of Tallywater"
+   },
+   "phases": [
+    {
+     "id": "true-tally",
+     "title": "True tally",
+     "attack": "Your numbers are the blow. Each case your program passes lands one.",
+     "prompt": "Miscount guards a wall of shells. Your strike breaks power times two, plus the bonus.\n\n1. Read the power, then the bonus, with input().\n2. Turn both into whole numbers with int().\n3. Print power * 2 + bonus.",
+     "starter": "power = input()\nbonus = input()\n",
+     "hints": [
+      "input() gives text. int() turns it into a number you can multiply.",
+      "Convert first, then work it out: int(power) * 2 + int(bonus).",
+      "Convert each reply with int() before any arithmetic, then print power times two plus bonus."
+     ],
+     "reference": "power = int(input())\nbonus = int(input())\nprint(power * 2 + bonus)\n",
+     "wrong": "power = input()\nbonus = input()\nprint(power * 2 + bonus)\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "power 5 and bonus 3",
+        "inputs": [
+         "5",
+         "3"
+        ],
+        "visibility": "visible",
+        "expected": "13\n"
+       },
+       {
+        "id": "b",
+        "description": "power 0 and bonus 7",
+        "inputs": [
+         "0",
+         "7"
+        ],
+        "visibility": "visible",
+        "expected": "7\n"
+       },
+       {
+        "id": "c",
+        "description": "two larger numbers",
+        "inputs": [
+         "120",
+         "45"
+        ],
+        "visibility": "hidden",
+        "expected": "285\n"
+       }
+      ],
+      "require": [
+       "int()"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "read-the-tide",
+     "title": "Read the tide",
+     "attack": "Miscount hides behind the right depth. Each case your program passes is one blow.",
+     "prompt": "The tide is safe to cross at exactly 7.\n\n1. Read the depth and turn it into a whole number.\n2. Below 7, print Too shallow.\n3. Above 7, print Too deep.\n4. At exactly 7, print Miscount is caught!",
+     "starter": "depth = int(input())\n",
+     "hints": [
+      "Three answers means if, elif and else.",
+      "Check < 7 first, then > 7. What is left must be 7.",
+      "if depth < 7: ... elif depth > 7: ... else: print('Miscount is caught!')"
+     ],
+     "reference": "depth = int(input())\nif depth < 7:\n    print('Too shallow')\nelif depth > 7:\n    print('Too deep')\nelse:\n    print('Miscount is caught!')\n",
+     "wrong": "depth = int(input())\nif depth < 7:\n    print('Too shallow')\nelse:\n    print('Too deep')\n",
+     "check": {
+      "cases": [
+       {
+        "id": "low",
+        "description": "a depth of 3",
+        "inputs": [
+         "3"
+        ],
+        "visibility": "visible",
+        "expected": "Too shallow\n"
+       },
+       {
+        "id": "high",
+        "description": "a depth of 12",
+        "inputs": [
+         "12"
+        ],
+        "visibility": "visible",
+        "expected": "Too deep\n"
+       },
+       {
+        "id": "exact",
+        "description": "the safe depth",
+        "inputs": [
+         "7"
+        ],
+        "visibility": "hidden",
+        "expected": "Miscount is caught!\n"
+       }
+      ],
+      "require": [
+       "elif"
+      ],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u02.companion",
+    "version": 1,
+    "name": "Tally",
+    "element": "tide",
+    "about": "A pebble crab that counts every step, and never the same number twice by mistake."
+   }
+  },
+  {
+   "id": "py.u03.boss",
+   "unit": "py.u03",
+   "version": 1,
+   "name": "The Endless Wheel",
+   "region": "The Wheelwood",
+   "about": "A Hushwarden made of a loop that forgot how to stop.",
+   "intro": "In the Wheelwood a great wheel spins and never stops, and the trees spin with it. Its heads only fall to blows counted exactly.",
+   "defeat": "You counted every turn, and the Wheel finally stops. The Wheelwood is still.",
+   "seal": {
+    "id": "py.u03.seal",
+    "version": 1,
+    "title": "Seal of the Wheelwood"
+   },
+   "phases": [
+    {
+     "id": "one-per-head",
+     "title": "One strike per head",
+     "attack": "Each line your program prints is one strike. Print exactly as many as there are heads.",
+     "prompt": "The Wheel grows a head for every spoke.\n\n1. Read the number of heads and turn it into a whole number.\n2. Print strike once for each head, one per line.\n3. With 0 heads, print nothing.",
+     "starter": "heads = int(input())\n",
+     "hints": [
+      "You cannot know how many lines to write ahead of time: that is a job for a loop.",
+      "range(heads) runs the loop body heads times.",
+      "Write a for loop over range(heads), with the print inside it, indented."
+     ],
+     "reference": "heads = int(input())\nfor n in range(heads):\n    print('strike')\n",
+     "wrong": "heads = int(input())\nfor n in range(3):\n    print('strike')\n",
+     "check": {
+      "cases": [
+       {
+        "id": "three",
+        "description": "3 heads",
+        "inputs": [
+         "3"
+        ],
+        "visibility": "visible",
+        "expected": "strike\nstrike\nstrike\n"
+       },
+       {
+        "id": "one",
+        "description": "1 head",
+        "inputs": [
+         "1"
+        ],
+        "visibility": "visible",
+        "expected": "strike\n"
+       },
+       {
+        "id": "none",
+        "description": "no heads at all",
+        "inputs": [
+         "0"
+        ],
+        "visibility": "visible",
+        "expected": ""
+       },
+       {
+        "id": "many",
+        "description": "a larger number of heads",
+        "inputs": [
+         "8"
+        ],
+        "visibility": "hidden",
+        "expected": "strike\nstrike\nstrike\nstrike\nstrike\nstrike\nstrike\nstrike\n"
+       }
+      ],
+      "require": [
+       "for"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "growing-blows",
+     "title": "Growing blows",
+     "attack": "Each line is a blow, and each blow is one stronger than the last. Your total is the finishing strike.",
+     "prompt": "Hit harder each time: 1, then 2, then 3.\n\n1. Read the number of blows.\n2. For each blow, print hit and its strength, like hit 1.\n3. After the loop, print total and the sum of all blows, like total 6.",
+     "starter": "blows = int(input())\ntotal = 0\n",
+     "hints": [
+      "range(1, blows + 1) counts 1, 2, 3 … up to blows.",
+      "Inside the loop, print the blow and add it to total.",
+      "for n in range(1, blows + 1): print('hit', n) and total = total + n. print('total', total) after the loop."
+     ],
+     "reference": "blows = int(input())\ntotal = 0\nfor n in range(1, blows + 1):\n    print('hit', n)\n    total = total + n\nprint('total', total)\n",
+     "wrong": "blows = int(input())\ntotal = 0\nfor n in range(blows):\n    print('hit', n)\n    total = total + n\nprint('total', total)\n",
+     "check": {
+      "cases": [
+       {
+        "id": "three",
+        "description": "3 blows",
+        "inputs": [
+         "3"
+        ],
+        "visibility": "visible",
+        "expected": "hit 1\nhit 2\nhit 3\ntotal 6\n"
+       },
+       {
+        "id": "one",
+        "description": "1 blow",
+        "inputs": [
+         "1"
+        ],
+        "visibility": "visible",
+        "expected": "hit 1\ntotal 1\n"
+       },
+       {
+        "id": "more",
+        "description": "a longer fight",
+        "inputs": [
+         "6"
+        ],
+        "visibility": "hidden",
+        "expected": "hit 1\nhit 2\nhit 3\nhit 4\nhit 5\nhit 6\ntotal 21\n"
+       }
+      ],
+      "require": [
+       "for"
+      ],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u03.companion",
+    "version": 1,
+    "name": "Spindle",
+    "element": "grove",
+    "about": "A seed that spins on its stem, and always knows when to stop."
+   }
+  },
+  {
+   "id": "py.u04.boss",
+   "unit": "py.u04",
+   "version": 1,
+   "name": "The Hoarder Below",
+   "region": "Hoardhollow Keep",
+   "about": "A Hushwarden that keeps everything and can never find anything.",
+   "intro": "Under Hoardhollow Keep, the Hoarder sits on piles of things it cannot name. Sort its hoard and it loses its grip.",
+   "defeat": "Every item is in its place, and the Hoarder crumbles into its own piles.",
+   "seal": {
+    "id": "py.u04.seal",
+    "version": 1,
+    "title": "Seal of Hoardhollow"
+   },
+   "phases": [
+    {
+     "id": "first-and-last",
+     "title": "First and last",
+     "attack": "Name the ends of its pile. Each case your program passes is one blow.",
+     "prompt": "The Hoarder hides its oldest and newest things.\n\n1. Read three items, one input() each, into a list.\n2. Print the first item in the list.\n3. Print the last item in the list.",
+     "starter": "pile = []\n",
+     "hints": [
+      "Add each item with pile.append(input()).",
+      "pile[0] is the first item. pile[-1] is the last.",
+      "Append three times, then print(pile[0]) and print(pile[-1])."
+     ],
+     "reference": "pile = []\npile.append(input())\npile.append(input())\npile.append(input())\nprint(pile[0])\nprint(pile[-1])\n",
+     "wrong": "pile = []\npile.append(input())\npile.append(input())\npile.append(input())\nprint(pile[0])\nprint(pile[1])\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "a lamp, a key and a coin",
+        "inputs": [
+         "lamp",
+         "key",
+         "coin"
+        ],
+        "visibility": "visible",
+        "expected": "lamp\ncoin\n"
+       },
+       {
+        "id": "b",
+        "description": "a rope, a map and a shell",
+        "inputs": [
+         "rope",
+         "map",
+         "shell"
+        ],
+        "visibility": "visible",
+        "expected": "rope\nshell\n"
+       },
+       {
+        "id": "c",
+        "description": "three other items",
+        "inputs": [
+         "quill",
+         "bell",
+         "stone"
+        ],
+        "visibility": "hidden",
+        "expected": "quill\nstone\n"
+       }
+      ],
+      "require": [
+       "list"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "count-the-hoard",
+     "title": "Count the hoard",
+     "attack": "Each line you print pins down one kind of treasure. Each case your program passes is one blow.",
+     "prompt": "Count what the Hoarder keeps.\n\n1. Read how many items, then each item with input().\n2. Count each item in a dictionary.\n3. Print each item and its count, like coin 2, in the order each item first appears.",
+     "starter": "count = int(input())\nhoard = {}\n",
+     "hints": [
+      "A dictionary maps each item to how many you have seen.",
+      "hoard.get(item, 0) + 1 gives the new count, even the first time.",
+      "Loop count times: read an item, update hoard[item]. Then for item in hoard: print(item, hoard[item])."
+     ],
+     "reference": "count = int(input())\nhoard = {}\nfor n in range(count):\n    item = input()\n    hoard[item] = hoard.get(item, 0) + 1\nfor item in hoard:\n    print(item, hoard[item])\n",
+     "wrong": "count = int(input())\nhoard = {}\nfor n in range(count):\n    item = input()\n    hoard[item] = 1\nfor item in hoard:\n    print(item, hoard[item])\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "coin, gem, coin",
+        "inputs": [
+         "3",
+         "coin",
+         "gem",
+         "coin"
+        ],
+        "visibility": "visible",
+        "expected": "coin 2\ngem 1\n"
+       },
+       {
+        "id": "b",
+        "description": "a single key",
+        "inputs": [
+         "1",
+         "key"
+        ],
+        "visibility": "visible",
+        "expected": "key 1\n"
+       },
+       {
+        "id": "c",
+        "description": "a bigger hoard with repeats",
+        "inputs": [
+         "5",
+         "ring",
+         "ring",
+         "bone",
+         "ring",
+         "bone"
+        ],
+        "visibility": "hidden",
+        "expected": "ring 3\nbone 2\n"
+       }
+      ],
+      "require": [
+       "dict",
+       "for"
+      ],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u04.companion",
+    "version": 1,
+    "name": "Cubby",
+    "element": "grove",
+    "about": "A small mole with a drawer for everything, and a label on every drawer."
+   }
+  },
+  {
+   "id": "py.u05.boss",
+   "unit": "py.u05",
+   "version": 1,
+   "name": "The Unanswered",
+   "region": "Callwing Cliffs",
+   "about": "A Hushwarden bell that will not ring until it is called.",
+   "intro": "A silent bell hangs over Callwing Cliffs. It answers only to functions that give something back.",
+   "defeat": "The bell rings at last, and the Unanswered is answered.",
+   "seal": {
+    "id": "py.u05.seal",
+    "version": 1,
+    "title": "Seal of Callwing"
+   },
+   "phases": [
+    {
+     "id": "a-blow-that-returns",
+     "title": "A blow that returns",
+     "attack": "The bell calls your function. Each value it returns right is one blow.",
+     "prompt": "Write a function damage(power, armor).\n\n1. Start with def damage(power, armor):\n2. The damage is power minus armor.\n3. It never goes below 0: return 0 instead.\n4. return the number. Do not print it.",
+     "starter": "def damage(power, armor):\n    ...\n",
+     "hints": [
+      "return hands the number back to whoever called the function.",
+      "Work out power - armor, then check if it is below 0.",
+      "result = power - armor; if result < 0: return 0; return result"
+     ],
+     "reference": "def damage(power, armor):\n    result = power - armor\n    if result < 0:\n        return 0\n    return result\n",
+     "wrong": "def damage(power, armor):\n    return power - armor\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "damage(10, 3)",
+        "inputs": [],
+        "visibility": "visible",
+        "call": {
+         "function": "damage",
+         "args": [
+          10,
+          3
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": 7
+        }
+       },
+       {
+        "id": "b",
+        "description": "damage(4, 4)",
+        "inputs": [],
+        "visibility": "visible",
+        "call": {
+         "function": "damage",
+         "args": [
+          4,
+          4
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": 0
+        }
+       },
+       {
+        "id": "c",
+        "description": "armor stronger than the blow",
+        "inputs": [],
+        "visibility": "hidden",
+        "call": {
+         "function": "damage",
+         "args": [
+          2,
+          9
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": 0
+        }
+       }
+      ],
+      "require": [
+       "def",
+       "return"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "combo",
+     "title": "The combo",
+     "attack": "The bell calls combo with a list of blows. Each value it returns right is one blow.",
+     "prompt": "Write a function combo(blows) that is given a list of numbers.\n\n1. Add the blows up.\n2. A blow of 10 or more counts twice.\n3. return the total. An empty list returns 0.",
+     "starter": "def combo(blows):\n    ...\n",
+     "hints": [
+      "Start a total at 0 and loop over the list.",
+      "Inside the loop, add the blow, or add it twice when it is 10 or more.",
+      "for blow in blows: if blow >= 10: total += blow * 2 else: total += blow. return total."
+     ],
+     "reference": "def combo(blows):\n    total = 0\n    for blow in blows:\n        if blow >= 10:\n            total = total + blow * 2\n        else:\n            total = total + blow\n    return total\n",
+     "wrong": "def combo(blows):\n    total = 0\n    for blow in blows:\n        if blow > 10:\n            total = total + blow * 2\n        else:\n            total = total + blow\n    return total\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "combo([3, 12])",
+        "inputs": [],
+        "visibility": "visible",
+        "call": {
+         "function": "combo",
+         "args": [
+          [
+           3,
+           12
+          ]
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": 27
+        }
+       },
+       {
+        "id": "b",
+        "description": "combo([])",
+        "inputs": [],
+        "visibility": "visible",
+        "call": {
+         "function": "combo",
+         "args": [
+          []
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": 0
+        }
+       },
+       {
+        "id": "c",
+        "description": "a list with a blow of exactly ten",
+        "inputs": [],
+        "visibility": "hidden",
+        "call": {
+         "function": "combo",
+         "args": [
+          [
+           10,
+           1,
+           2
+          ]
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": 23
+        }
+       }
+      ],
+      "require": [
+       "def",
+       "return",
+       "for"
+      ],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u05.companion",
+    "version": 1,
+    "name": "Chime",
+    "element": "storm",
+    "about": "A bell-bird that rings back the moment it is called."
+   }
+  },
+  {
+   "id": "py.u06.boss",
+   "unit": "py.u06",
+   "version": 1,
+   "name": "The Cinder Glitch",
+   "region": "Cinderbridge Market",
+   "about": "A Hushwarden that crashes every stall it touches.",
+   "intro": "At Cinderbridge Market, the Cinder Glitch feeds stalls bad values until they crash. A program that does not crash cannot be burned.",
+   "defeat": "Nothing you wrote crashed, and the Glitch burns out.",
+   "seal": {
+    "id": "py.u06.seal",
+    "version": 1,
+    "title": "Seal of Cinderbridge"
+   },
+   "phases": [
+    {
+     "id": "catch-the-spark",
+     "title": "Catch the spark",
+     "attack": "It throws bad values at you. Each case your program survives is one blow.",
+     "prompt": "Double the coins, but do not crash.\n\n1. Read some coins with input().\n2. Try to turn them into a whole number with int() and print double.\n3. If that raises ValueError, print Not a number instead.",
+     "starter": "coins = input()\n",
+     "hints": [
+      "int() raises ValueError on text like ten.",
+      "Put the int() and the print inside try:, and the other print under except ValueError:.",
+      "try: print(int(coins) * 2) except ValueError: print('Not a number')"
+     ],
+     "reference": "coins = input()\ntry:\n    print(int(coins) * 2)\nexcept ValueError:\n    print('Not a number')\n",
+     "wrong": "coins = input()\nprint(int(coins) * 2)\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "the coins 21",
+        "inputs": [
+         "21"
+        ],
+        "visibility": "visible",
+        "expected": "42\n"
+       },
+       {
+        "id": "b",
+        "description": "the word ten",
+        "inputs": [
+         "ten"
+        ],
+        "visibility": "visible",
+        "expected": "Not a number\n"
+       },
+       {
+        "id": "c",
+        "description": "another number",
+        "inputs": [
+         "400"
+        ],
+        "visibility": "hidden",
+        "expected": "800\n"
+       },
+       {
+        "id": "d",
+        "description": "another word that is no amount",
+        "inputs": [
+         "lots"
+        ],
+        "visibility": "hidden",
+        "expected": "Not a number\n"
+       }
+      ],
+      "require": [
+       "int()"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "fair-share",
+     "title": "A fair share",
+     "attack": "The Glitch empties the crowd to crash you. Each case you survive is one blow.",
+     "prompt": "Share the gold.\n\n1. Read the gold, then the number of people, as whole numbers.\n2. Print each person's share with //.\n3. If there are no people, print No one to share with.\n4. If either is not a number, print Not a number.",
+     "starter": "try:\n    gold = int(input())\n    people = int(input())\n",
+     "hints": [
+      "Dividing by 0 raises ZeroDivisionError.",
+      "One try: can have two except blocks, one for each error.",
+      "except ZeroDivisionError: print('No one to share with') and except ValueError: print('Not a number')"
+     ],
+     "reference": "try:\n    gold = int(input())\n    people = int(input())\n    print(gold // people)\nexcept ZeroDivisionError:\n    print('No one to share with')\nexcept ValueError:\n    print('Not a number')\n",
+     "wrong": "try:\n    gold = int(input())\n    people = int(input())\n    print(gold // people)\nexcept ValueError:\n    print('Not a number')\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "10 gold for 3 people",
+        "inputs": [
+         "10",
+         "3"
+        ],
+        "visibility": "visible",
+        "expected": "3\n"
+       },
+       {
+        "id": "b",
+        "description": "gold and nobody to share it",
+        "inputs": [
+         "9",
+         "0"
+        ],
+        "visibility": "visible",
+        "expected": "No one to share with\n"
+       },
+       {
+        "id": "c",
+        "description": "a word instead of the gold",
+        "inputs": [
+         "heaps",
+         "2"
+        ],
+        "visibility": "visible",
+        "expected": "Not a number\n"
+       },
+       {
+        "id": "d",
+        "description": "another share",
+        "inputs": [
+         "100",
+         "7"
+        ],
+        "visibility": "hidden",
+        "expected": "14\n"
+       }
+      ],
+      "require": [],
+      "forbid": []
+     }
+    },
+    {
+     "id": "the-long-queue",
+     "title": "The long queue",
+     "attack": "The Glitch sends a whole line of customers. Each case you survive is one blow.",
+     "prompt": "Add up the coins in a queue of replies.\n\n1. Read replies with input() until the reply is end.\n2. Add up every reply that is a whole number.\n3. Count the replies that are not.\n4. Print total, then the sum, and skipped, then the count, like total 7 and skipped 1.",
+     "starter": "total = 0\nskipped = 0\nreply = input()\n",
+     "hints": [
+      "A while loop can run until reply is end.",
+      "Inside the loop, put int() in a try:, and count a skip under except ValueError:.",
+      "Read the next reply at the bottom of the loop, or it never ends."
+     ],
+     "reference": "total = 0\nskipped = 0\nreply = input()\nwhile reply != 'end':\n    try:\n        total = total + int(reply)\n    except ValueError:\n        skipped = skipped + 1\n    reply = input()\nprint('total', total)\nprint('skipped', skipped)\n",
+     "wrong": "total = 0\nskipped = 0\nreply = input()\nwhile reply != 'end':\n    try:\n        total = total + int(reply)\n    except ValueError:\n        pass\n    reply = input()\nprint('total', total)\nprint('skipped', skipped)\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "3, a word, then 4",
+        "inputs": [
+         "3",
+         "oops",
+         "4",
+         "end"
+        ],
+        "visibility": "visible",
+        "expected": "total 7\nskipped 1\n"
+       },
+       {
+        "id": "b",
+        "description": "an empty queue",
+        "inputs": [
+         "end"
+        ],
+        "visibility": "visible",
+        "expected": "total 0\nskipped 0\n"
+       },
+       {
+        "id": "c",
+        "description": "a longer queue",
+        "inputs": [
+         "10",
+         "x",
+         "y",
+         "5",
+         "-2",
+         "end"
+        ],
+        "visibility": "hidden",
+        "expected": "total 13\nskipped 2\n"
+       }
+      ],
+      "require": [
+       "while"
+      ],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u06.companion",
+    "version": 1,
+    "name": "Soot",
+    "element": "ember",
+    "about": "A coal kitten that catches stray sparks before they start a fire."
+   }
+  },
+  {
+   "id": "py.u07.boss",
+   "unit": "py.u07",
+   "version": 1,
+   "name": "Rustmaw",
+   "region": "Gearwharf Harbor",
+   "about": "A Hushwarden of jammed gears that grinds up tools it does not know.",
+   "intro": "Rustmaw has jammed every crane in Gearwharf Harbor. Only borrowed tools, imported and used well, can loosen its jaw.",
+   "defeat": "Rustmaw's jaw swings open, and the cranes of Gearwharf move again.",
+   "seal": {
+    "id": "py.u07.seal",
+    "version": 1,
+    "title": "Seal of Gearwharf"
+   },
+   "phases": [
+    {
+     "id": "measure-the-jaw",
+     "title": "Measure the jaw",
+     "attack": "Your measurement is the blow. Each case your program passes lands one.",
+     "prompt": "Measure across Rustmaw's jaw.\n\n1. import math.\n2. Read x, then y, as whole numbers.\n3. Print the straight-line distance, math.sqrt(x * x + y * y), rounded to 2 places with round().",
+     "starter": "import math\n",
+     "hints": [
+      "The math module has sqrt for square roots.",
+      "round(value, 2) keeps two places after the point.",
+      "print(round(math.sqrt(x * x + y * y), 2))"
+     ],
+     "reference": "import math\nx = int(input())\ny = int(input())\nprint(round(math.sqrt(x * x + y * y), 2))\n",
+     "wrong": "import math\nx = int(input())\ny = int(input())\nprint(round(math.sqrt(x + y), 2))\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "x 3 and y 4",
+        "inputs": [
+         "3",
+         "4"
+        ],
+        "visibility": "visible",
+        "expected": "5.0\n"
+       },
+       {
+        "id": "b",
+        "description": "x 1 and y 1",
+        "inputs": [
+         "1",
+         "1"
+        ],
+        "visibility": "visible",
+        "expected": "1.41\n"
+       },
+       {
+        "id": "c",
+        "description": "two other numbers",
+        "inputs": [
+         "6",
+         "9"
+        ],
+        "visibility": "hidden",
+        "expected": "10.82\n"
+       }
+      ],
+      "require": [
+       "import"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "dice-of-gears",
+     "title": "Dice of gears",
+     "attack": "Each roll you print is one gear thrown into its teeth.",
+     "prompt": "Roll the gear dice.\n\n1. import random.\n2. Read how many rolls.\n3. For each roll, print random.randint(1, 6).\n\nThe check seeds random, so the same program always rolls the same numbers.",
+     "starter": "import random\nrolls = int(input())\n",
+     "hints": [
+      "random.randint(1, 6) gives a whole number from 1 to 6.",
+      "Use a for loop with range(rolls).",
+      "Put one print of random.randint(1, 6) inside a for loop that runs rolls times."
+     ],
+     "reference": "import random\nrolls = int(input())\nfor n in range(rolls):\n    print(random.randint(1, 6))\n",
+     "wrong": "import random\nrolls = int(input())\nfor n in range(rolls):\n    print(random.randint(0, 6))\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "3 rolls",
+        "inputs": [
+         "3"
+        ],
+        "visibility": "visible",
+        "seed": 7,
+        "expected": "3\n2\n4\n"
+       },
+       {
+        "id": "b",
+        "description": "1 roll",
+        "inputs": [
+         "1"
+        ],
+        "visibility": "visible",
+        "seed": 42,
+        "expected": "6\n"
+       },
+       {
+        "id": "c",
+        "description": "more rolls",
+        "inputs": [
+         "5"
+        ],
+        "visibility": "hidden",
+        "seed": 2026,
+        "expected": "1\n3\n5\n5\n6\n"
+       }
+      ],
+      "require": [
+       "import",
+       "for"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "the-tide-clock",
+     "title": "The tide clock",
+     "attack": "Rustmaw jams the clock. Each date you set right is one blow.",
+     "prompt": "Set the harbour clock forward.\n\n1. import datetime.\n2. Read a date like 2026-12-04, then a number of days.\n3. Print the date that many days later, in the same form.",
+     "starter": "import datetime\n",
+     "hints": [
+      "datetime.date.fromisoformat turns 2026-12-04 into a date.",
+      "datetime.timedelta(days=n) is a gap you can add to a date.",
+      "Add the gap to the date, then print the new date as it is: it prints in the same form."
+     ],
+     "reference": "import datetime\nday = datetime.date.fromisoformat(input())\ngap = int(input())\nprint(day + datetime.timedelta(days=gap))\n",
+     "wrong": "import datetime\nday = datetime.date.fromisoformat(input())\ngap = int(input())\nprint(day + datetime.timedelta(days=gap - 1))\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "2026-12-04 plus 3 days",
+        "inputs": [
+         "2026-12-04",
+         "3"
+        ],
+        "visibility": "visible",
+        "expected": "2026-12-07\n"
+       },
+       {
+        "id": "b",
+        "description": "across the end of a year",
+        "inputs": [
+         "2026-12-30",
+         "5"
+        ],
+        "visibility": "visible",
+        "expected": "2027-01-04\n"
+       },
+       {
+        "id": "c",
+        "description": "across a leap day",
+        "inputs": [
+         "2028-02-27",
+         "3"
+        ],
+        "visibility": "hidden",
+        "expected": "2028-03-01\n"
+       }
+      ],
+      "require": [
+       "import"
+      ],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u07.companion",
+    "version": 1,
+    "name": "Sprocket",
+    "element": "tide",
+    "about": "A harbour otter with a gear for a tail, good with borrowed tools."
+   }
+  },
+  {
+   "id": "py.u08.boss",
+   "unit": "py.u08",
+   "version": 1,
+   "name": "The Unchecked",
+   "region": "Ferrymoor",
+   "about": "A Hushwarden that copies any program and hides one bug in the copy.",
+   "intro": "Two ferries leave Ferrymoor, and one of them is the Unchecked in disguise. Only a good test can tell the true ferry from the copy.",
+   "defeat": "Your tests found every copy, and the Unchecked has nowhere left to hide.",
+   "seal": {
+    "id": "py.u08.seal",
+    "version": 1,
+    "title": "Seal of Ferrymoor"
+   },
+   "phases": [
+    {
+     "id": "unmask-the-copy",
+     "title": "Unmask the copy",
+     "attack": "Your tests are the blow. Each copy they catch, and the true ferry they pass, is one hit.",
+     "prompt": "A true ferry has is_strong(power): True when power is 10 or more. The copies get it slightly wrong.\n\n1. Write assert lines that call is_strong.\n2. Your tests must pass on the true one.\n3. They must fail on every copy. Test the edge.",
+     "starter": "assert is_strong(15) == True\n",
+     "hints": [
+      "The true one is loaded first; your asserts call it.",
+      "A copy might use > instead of >=. Which number shows the difference?",
+      "Test 10 (the edge), a number below it, and one above it."
+     ],
+     "reference": "assert is_strong(15) == True\nassert is_strong(10) == True\nassert is_strong(9) == False\n",
+     "wrong": "assert is_strong(15) == True\n",
+     "check": {
+      "cases": [
+       {
+        "id": "true",
+        "description": "the true ferry",
+        "inputs": [],
+        "visibility": "visible",
+        "reference": "def is_strong(power):\n    return power >= 10\n",
+        "test_should": "pass"
+       },
+       {
+        "id": "edge",
+        "description": "a copy that gets the edge wrong",
+        "inputs": [],
+        "visibility": "visible",
+        "reference": "def is_strong(power):\n    return power > 10\n",
+        "test_should": "fail"
+       },
+       {
+        "id": "always",
+        "description": "a copy that always says yes",
+        "inputs": [],
+        "visibility": "hidden",
+        "reference": "def is_strong(power):\n    return True\n",
+        "test_should": "fail"
+       }
+      ],
+      "require": [],
+      "forbid": []
+     }
+    },
+    {
+     "id": "grade-the-blow",
+     "title": "Grade the blow",
+     "attack": "The Unchecked tests your function at every edge. Each value right is one blow.",
+     "prompt": "Write grade(score).\n\n1. Below 50, return miss.\n2. From 50 to 89, return hit.\n3. 90 or more, return critical.",
+     "starter": "def grade(score):\n    ...\n",
+     "hints": [
+      "Two edges, 50 and 90: each one belongs to the higher grade.",
+      "Check the biggest first: if score >= 90.",
+      "if score >= 90: return 'critical'; elif score >= 50: return 'hit'; else: return 'miss'"
+     ],
+     "reference": "def grade(score):\n    if score >= 90:\n        return 'critical'\n    elif score >= 50:\n        return 'hit'\n    else:\n        return 'miss'\n",
+     "wrong": "def grade(score):\n    if score > 90:\n        return 'critical'\n    elif score > 50:\n        return 'hit'\n    else:\n        return 'miss'\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "grade(20)",
+        "inputs": [],
+        "visibility": "visible",
+        "call": {
+         "function": "grade",
+         "args": [
+          20
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": "miss"
+        }
+       },
+       {
+        "id": "b",
+        "description": "grade(70)",
+        "inputs": [],
+        "visibility": "visible",
+        "call": {
+         "function": "grade",
+         "args": [
+          70
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": "hit"
+        }
+       },
+       {
+        "id": "c",
+        "description": "grade(95)",
+        "inputs": [],
+        "visibility": "visible",
+        "call": {
+         "function": "grade",
+         "args": [
+          95
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": "critical"
+        }
+       },
+       {
+        "id": "d",
+        "description": "the lower edge",
+        "inputs": [],
+        "visibility": "hidden",
+        "call": {
+         "function": "grade",
+         "args": [
+          50
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": "hit"
+        }
+       },
+       {
+        "id": "e",
+        "description": "the upper edge",
+        "inputs": [],
+        "visibility": "hidden",
+        "call": {
+         "function": "grade",
+         "args": [
+          90
+         ],
+         "kwargs": {}
+        },
+        "returns": {
+         "value": "critical"
+        }
+       }
+      ],
+      "require": [
+       "def",
+       "return"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "test-the-share",
+     "title": "Test the share",
+     "attack": "The Unchecked copies the share function. Each copy your tests catch is one blow.",
+     "prompt": "The true share(gold, people) returns gold // people, and 0 when people is 0.\n\n1. Write assert lines that call share.\n2. They must pass on the true one.\n3. They must fail on every copy. Think about 0 people, and about remainders.",
+     "starter": "assert share(10, 2) == 5\n",
+     "hints": [
+      "A copy might crash when nobody is there to share with.",
+      "Another copy might use / and give a fraction.",
+      "Test a share with a remainder, like 7 gold for 2, and a share for 0 people."
+     ],
+     "reference": "assert share(10, 2) == 5\nassert share(7, 2) == 3\nassert share(9, 0) == 0\n",
+     "wrong": "assert share(10, 2) == 5\n",
+     "check": {
+      "cases": [
+       {
+        "id": "true",
+        "description": "the true share",
+        "inputs": [],
+        "visibility": "visible",
+        "reference": "def share(gold, people):\n    if people == 0:\n        return 0\n    return gold // people\n",
+        "test_should": "pass"
+       },
+       {
+        "id": "zero",
+        "description": "a copy that forgets nobody",
+        "inputs": [],
+        "visibility": "visible",
+        "reference": "def share(gold, people):\n    return gold // people\n",
+        "test_should": "fail"
+       },
+       {
+        "id": "slash",
+        "description": "a copy that splits coins",
+        "inputs": [],
+        "visibility": "hidden",
+        "reference": "def share(gold, people):\n    if people == 0:\n        return 0\n    return gold / people\n",
+        "test_should": "fail"
+       }
+      ],
+      "require": [],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u08.companion",
+    "version": 1,
+    "name": "Proof",
+    "element": "grove",
+    "about": "A small owl that looks at everything twice, then once more at the edges."
+   }
+  },
+  {
+   "id": "py.u09.boss",
+   "unit": "py.u09",
+   "version": 1,
+   "name": "The Drowned Ledger",
+   "region": "The Drowned Stacks",
+   "about": "A Hushwarden of soaked pages that loses whatever was written.",
+   "intro": "In the Drowned Stacks the Ledger soaks every save until it is lost. Read what is still there, and it cannot drown it.",
+   "defeat": "Every save is read and kept, and the Ledger dries to dust.",
+   "seal": {
+    "id": "py.u09.seal",
+    "version": 1,
+    "title": "Seal of the Stacks"
+   },
+   "phases": [
+    {
+     "id": "read-the-log",
+     "title": "Read the log",
+     "attack": "Each line you read back is a page pulled from the water. Each case your program passes is one blow.",
+     "prompt": "The file log.txt has one hero's name per line.\n\n1. Open log.txt and read its lines.\n2. Print Heroes: and how many there are, like Heroes: 3.\n3. Then print the first name.",
+     "starter": "with open('log.txt') as file:\n    lines = file.read().splitlines()\n",
+     "hints": [
+      "splitlines() gives a list with one line per item.",
+      "len(lines) is how many heroes.",
+      "print('Heroes:', len(lines)) then print(lines[0])"
+     ],
+     "reference": "with open('log.txt') as file:\n    lines = file.read().splitlines()\nprint('Heroes:', len(lines))\nprint(lines[0])\n",
+     "wrong": "print('Heroes:', 3)\nprint('Ada')\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "a log of 3 heroes",
+        "inputs": [],
+        "visibility": "visible",
+        "files": {
+         "log.txt": "Ada\nBo\nCai\n"
+        },
+        "expected": "Heroes: 3\nAda\n"
+       },
+       {
+        "id": "b",
+        "description": "a log of 1 hero",
+        "inputs": [],
+        "visibility": "visible",
+        "files": {
+         "log.txt": "Pip\n"
+        },
+        "expected": "Heroes: 1\nPip\n"
+       },
+       {
+        "id": "c",
+        "description": "a longer log",
+        "inputs": [],
+        "visibility": "hidden",
+        "files": {
+         "log.txt": "Mira\nTam\nOz\nVe\nKit\n"
+        },
+        "expected": "Heroes: 5\nMira\n"
+       }
+      ],
+      "require": [
+       "open()"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "the-damaged-save",
+     "title": "The damaged save",
+     "attack": "The Ledger hides the save. Each case your program handles is one blow.",
+     "prompt": "Load save.json.\n\n1. import json, and load save.json.\n2. Print the name, then has, the gold, gold: like Ada has 12 gold.\n3. If there is no save.json, print No save found.",
+     "starter": "import json\n",
+     "hints": [
+      "json.load(file) turns the file into a dictionary.",
+      "Opening a file that is not there raises FileNotFoundError.",
+      "try: with open('save.json') as file: save = json.load(file) ... except FileNotFoundError: print('No save found')"
+     ],
+     "reference": "import json\ntry:\n    with open('save.json') as file:\n        save = json.load(file)\n    print(save['name'], 'has', save['gold'], 'gold')\nexcept FileNotFoundError:\n    print('No save found')\n",
+     "wrong": "import json\nwith open('save.json') as file:\n    save = json.load(file)\nprint(save['name'], 'has', save['gold'], 'gold')\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "a save for Ada",
+        "inputs": [],
+        "visibility": "visible",
+        "files": {
+         "save.json": "{\"name\": \"Ada\", \"gold\": 12}"
+        },
+        "expected": "Ada has 12 gold\n"
+       },
+       {
+        "id": "b",
+        "description": "no save file at all",
+        "inputs": [],
+        "visibility": "visible",
+        "expected": "No save found\n"
+       },
+       {
+        "id": "c",
+        "description": "another save",
+        "inputs": [],
+        "visibility": "hidden",
+        "files": {
+         "save.json": "{\"name\": \"Oriel\", \"gold\": 305}"
+        },
+        "expected": "Oriel has 305 gold\n"
+       }
+      ],
+      "require": [
+       "import"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "the-score-table",
+     "title": "The score table",
+     "attack": "The Ledger smears the table. Each case where you find the leader is one blow.",
+     "prompt": "The file scores.csv has a header row, name,score, then one row per hero.\n\n1. import csv and read scores.csv with csv.DictReader.\n2. Find the hero with the highest score.\n3. Print their name and score, like Ada 30.",
+     "starter": "import csv\n",
+     "hints": [
+      "DictReader gives each row as a dictionary: row['name'], row['score'].",
+      "Scores are text in a file: compare them with int().",
+      "Keep the best row so far, and swap it when a row scores higher."
+     ],
+     "reference": "import csv\nbest = None\nwith open('scores.csv') as file:\n    for row in csv.DictReader(file):\n        if best is None or int(row['score']) > int(best['score']):\n            best = row\nprint(best['name'], best['score'])\n",
+     "wrong": "import csv\nbest = None\nwith open('scores.csv') as file:\n    for row in csv.DictReader(file):\n        if best is None or row['score'] > best['score']:\n            best = row\nprint(best['name'], best['score'])\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "three heroes",
+        "inputs": [],
+        "visibility": "visible",
+        "files": {
+         "scores.csv": "name,score\nAda,30\nBo,12\nCai,25\n"
+        },
+        "expected": "Ada 30\n"
+       },
+       {
+        "id": "b",
+        "description": "one hero",
+        "inputs": [],
+        "visibility": "visible",
+        "files": {
+         "scores.csv": "name,score\nPip,7\n"
+        },
+        "expected": "Pip 7\n"
+       },
+       {
+        "id": "c",
+        "description": "scores of different lengths",
+        "inputs": [],
+        "visibility": "hidden",
+        "files": {
+         "scores.csv": "name,score\nMira,9\nTam,100\nOz,45\n"
+        },
+        "expected": "Tam 100\n"
+       }
+      ],
+      "require": [
+       "import"
+      ],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u09.companion",
+    "version": 1,
+    "name": "Quillfin",
+    "element": "tide",
+    "about": "A little squid that writes everything down, and keeps a dry copy."
+   }
+  },
+  {
+   "id": "py.u10.boss",
+   "unit": "py.u10",
+   "version": 1,
+   "name": "The Static Choir",
+   "region": "Signalspire",
+   "about": "A Hushwarden of voices that drown real messages in noise.",
+   "intro": "From Signalspire the Static Choir sings over every message. Pick the true words out of the noise and the song breaks.",
+   "defeat": "The Choir falls silent, and Signalspire carries clear messages again.",
+   "seal": {
+    "id": "py.u10.seal",
+    "version": 1,
+    "title": "Seal of Signalspire"
+   },
+   "phases": [
+    {
+     "id": "clear-the-call",
+     "title": "Clear the call",
+     "attack": "Each clean answer cuts through the song. Each case your program passes is one blow.",
+     "prompt": "The Choir mangles answers.\n\n1. Read an answer with input().\n2. Remove spaces at both ends with strip().\n3. Print it in lower case with lower().",
+     "starter": "answer = input()\n",
+     "hints": [
+      "strip() and lower() each give back a new string.",
+      "You can chain them: answer.strip().lower().",
+      "Print the answer after calling strip() and then lower() on it."
+     ],
+     "reference": "answer = input()\nprint(answer.strip().lower())\n",
+     "wrong": "answer = input()\nprint(answer.lower())\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "a shouted YES with spaces",
+        "inputs": [
+         "  YES  "
+        ],
+        "visibility": "visible",
+        "expected": "yes\n"
+       },
+       {
+        "id": "b",
+        "description": "a mixed-case word",
+        "inputs": [
+         "SiGnAl"
+        ],
+        "visibility": "visible",
+        "expected": "signal\n"
+       },
+       {
+        "id": "c",
+        "description": "another noisy answer",
+        "inputs": [
+         "   Spire "
+        ],
+        "visibility": "hidden",
+        "expected": "spire\n"
+       }
+      ],
+      "require": [],
+      "forbid": []
+     }
+    },
+    {
+     "id": "find-the-codes",
+     "title": "Find the codes",
+     "attack": "Each code you print is one true note. Each case your program passes is one blow.",
+     "prompt": "Ticket codes are two capital letters, a dash and three digits, like AB-123.\n\n1. import re and read a line.\n2. Find every code in it with re.findall.\n3. Print each one on its own line, in order.",
+     "starter": "import re\nline = input()\n",
+     "hints": [
+      "A pattern for one capital letter is [A-Z]; for one digit, \\d.",
+      "r'[A-Z]{2}-\\d{3}' matches one whole code.",
+      "Loop over the list re.findall gives for that pattern and the line, printing each match."
+     ],
+     "reference": "import re\nline = input()\nfor code in re.findall(r'[A-Z]{2}-\\d{3}', line):\n    print(code)\n",
+     "wrong": "import re\nline = input()\nfor code in re.findall(r'[A-Z]+-\\d+', line):\n    print(code)\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "a line with two codes",
+        "inputs": [
+         "send AB-123 and CD-456 now"
+        ],
+        "visibility": "visible",
+        "expected": "AB-123\nCD-456\n"
+       },
+       {
+        "id": "b",
+        "description": "a line with no code",
+        "inputs": [
+         "all quiet"
+        ],
+        "visibility": "visible",
+        "expected": ""
+       },
+       {
+        "id": "c",
+        "description": "a line with near misses",
+        "inputs": [
+         "XY-12 and abc-123 and QZ-777"
+        ],
+        "visibility": "hidden",
+        "expected": "QZ-777\n"
+       }
+      ],
+      "require": [
+       "import"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "who-said-it",
+     "title": "Who said it",
+     "attack": "Each voice you name is pulled out of the Choir. Each case your program passes is one blow.",
+     "prompt": "Log lines look like 21:04 Pip: hello there.\n\n1. import re and read a line.\n2. Match the time, the name and the message with groups.\n3. Print the name, said, then the message, like Pip said hello there. If the line does not match, print noise.",
+     "starter": "import re\nline = input()\n",
+     "hints": [
+      "Put ( ) around each part you want back: a group.",
+      "\\d\\d:\\d\\d matches the time; (\\w+) a name; (.+) the rest.",
+      "Use re.match, then match.group(1) and match.group(2) for the name and the message; if there is no match, print noise."
+     ],
+     "reference": "import re\nline = input()\nfound = re.match(r'\\d\\d:\\d\\d (\\w+): (.+)', line)\nif found:\n    print(found.group(1), 'said', found.group(2))\nelse:\n    print('noise')\n",
+     "wrong": "import re\nline = input()\nfound = re.match(r'\\d\\d:\\d\\d (\\w+): (\\w+)', line)\nif found:\n    print(found.group(1), 'said', found.group(2))\nelse:\n    print('noise')\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "Pip saying hello there",
+        "inputs": [
+         "21:04 Pip: hello there"
+        ],
+        "visibility": "visible",
+        "expected": "Pip said hello there\n"
+       },
+       {
+        "id": "b",
+        "description": "a line of static",
+        "inputs": [
+         "zzzzkkk"
+        ],
+        "visibility": "visible",
+        "expected": "noise\n"
+       },
+       {
+        "id": "c",
+        "description": "another speaker",
+        "inputs": [
+         "07:30 Oriel: the tower is clear"
+        ],
+        "visibility": "hidden",
+        "expected": "Oriel said the tower is clear\n"
+       }
+      ],
+      "require": [
+       "import"
+      ],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u10.companion",
+    "version": 1,
+    "name": "Flicker",
+    "element": "ember",
+    "about": "A bat that hears the one true voice in any noise."
+   }
+  },
+  {
+   "id": "py.u11.boss",
+   "unit": "py.u11",
+   "version": 1,
+   "name": "The Hollow Colossus",
+   "region": "The Kindred Forge",
+   "about": "A Hushwarden of armour with nothing inside to keep it together.",
+   "intro": "The Hollow Colossus stomps through the Kindred Forge. It is all parts and no plan. Build a hero that knows itself, and the Colossus falls apart.",
+   "defeat": "Your hero holds together, and the Colossus clatters into a pile of empty plates.",
+   "seal": {
+    "id": "py.u11.seal",
+    "version": 1,
+    "title": "Seal of the Forge"
+   },
+   "phases": [
+    {
+     "id": "a-hero-that-holds",
+     "title": "A hero that holds",
+     "attack": "Each line your hero prints is it standing after a blow. Each case your program passes is one blow.",
+     "prompt": "Make a Hero class.\n\n1. __init__ takes a name and sets hp to 20.\n2. hit(amount) takes amount off hp, but hp never goes below 0.\n3. Read how many blows, then each blow; hit the hero with each and print the hp after each one.",
+     "starter": "class Hero:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 20\n",
+     "hints": [
+      "A method is a def inside the class, with self first.",
+      "In hit, take the amount off self.hp, then if it is below 0, set it to 0.",
+      "hero = Hero('Pip'); for each blow: hero.hit(int(input())); print(hero.hp)"
+     ],
+     "reference": "class Hero:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 20\n\n    def hit(self, amount):\n        self.hp = self.hp - amount\n        if self.hp < 0:\n            self.hp = 0\n\n\nhero = Hero('Pip')\nfor n in range(int(input())):\n    hero.hit(int(input()))\n    print(hero.hp)\n",
+     "wrong": "class Hero:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 20\n\n    def hit(self, amount):\n        self.hp = self.hp - amount\n\n\nhero = Hero('Pip')\nfor n in range(int(input())):\n    hero.hit(int(input()))\n    print(hero.hp)\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "blows of 5 and 3",
+        "inputs": [
+         "2",
+         "5",
+         "3"
+        ],
+        "visibility": "visible",
+        "expected": "15\n12\n"
+       },
+       {
+        "id": "b",
+        "description": "one huge blow",
+        "inputs": [
+         "1",
+         "50"
+        ],
+        "visibility": "visible",
+        "expected": "0\n"
+       },
+       {
+        "id": "c",
+        "description": "a long fight",
+        "inputs": [
+         "4",
+         "6",
+         "6",
+         "6",
+         "6"
+        ],
+        "visibility": "hidden",
+        "expected": "14\n8\n2\n0\n"
+       }
+      ],
+      "require": [
+       "class",
+       "def"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "a-hero-with-a-pack",
+     "title": "A hero with a pack",
+     "attack": "The Colossus is all parts. Your hero has parts that work together: each case is one blow.",
+     "prompt": "Give the hero a pack.\n\n1. A Pack class keeps a list of items, with add(item) and count().\n2. Hero gets a pack in __init__: self.pack = Pack().\n3. Read how many items, add each to the hero's pack, then print the hero's name and the count, like Pip carries 2.",
+     "starter": "class Pack:\n    def __init__(self):\n        self.items = []\n\n\nclass Hero:\n    def __init__(self, name):\n        self.name = name\n",
+     "hints": [
+      "add appends to self.items; count returns len(self.items).",
+      "The hero has a pack: self.pack = Pack() in Hero.__init__.",
+      "hero.pack.add(input()) for each item, then print(hero.name, 'carries', hero.pack.count())"
+     ],
+     "reference": "class Pack:\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        self.items.append(item)\n\n    def count(self):\n        return len(self.items)\n\n\nclass Hero:\n    def __init__(self, name):\n        self.name = name\n        self.pack = Pack()\n\n\nhero = Hero('Pip')\nfor n in range(int(input())):\n    hero.pack.add(input())\nprint(hero.name, 'carries', hero.pack.count())\n",
+     "wrong": "class Pack:\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        pass\n\n    def count(self):\n        return len(self.items)\n\n\nclass Hero:\n    def __init__(self, name):\n        self.name = name\n        self.pack = Pack()\n\n\nhero = Hero('Pip')\nfor n in range(int(input())):\n    hero.pack.add(input())\nprint(hero.name, 'carries', hero.pack.count())\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "two items",
+        "inputs": [
+         "2",
+         "rope",
+         "lamp"
+        ],
+        "visibility": "visible",
+        "expected": "Pip carries 2\n"
+       },
+       {
+        "id": "b",
+        "description": "an empty pack",
+        "inputs": [
+         "0"
+        ],
+        "visibility": "visible",
+        "expected": "Pip carries 0\n"
+       },
+       {
+        "id": "c",
+        "description": "a full pack",
+        "inputs": [
+         "5",
+         "flint",
+         "salt",
+         "bread",
+         "cord",
+         "torch"
+        ],
+        "visibility": "hidden",
+        "expected": "Pip carries 5\n"
+       }
+      ],
+      "require": [
+       "class",
+       "def"
+      ],
+      "forbid": []
+     }
+    },
+    {
+     "id": "mend-and-strike",
+     "title": "Mend and strike",
+     "attack": "Your hero heals and takes blows, and never breaks its own rules. Each case is one blow.",
+     "prompt": "Give the hero a heal.\n\n1. Hero starts with hp 20, and max_hp 20.\n2. hit(amount) lowers hp, never below 0. heal(amount) raises it, never above max_hp.\n3. Read commands like hit 5 or heal 3 until end, run each, and print hp after each.",
+     "starter": "class Hero:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 20\n        self.max_hp = 20\n",
+     "hints": [
+      "Split each command into a word and a number with split().",
+      "heal is like hit, but with a ceiling: max_hp.",
+      "Call hero.hit or hero.heal depending on the word, then print(hero.hp)."
+     ],
+     "reference": "class Hero:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 20\n        self.max_hp = 20\n\n    def hit(self, amount):\n        self.hp = max(self.hp - amount, 0)\n\n    def heal(self, amount):\n        self.hp = min(self.hp + amount, self.max_hp)\n\n\nhero = Hero('Pip')\ncommand = input()\nwhile command != 'end':\n    word, number = command.split()\n    if word == 'hit':\n        hero.hit(int(number))\n    else:\n        hero.heal(int(number))\n    print(hero.hp)\n    command = input()\n",
+     "wrong": "class Hero:\n    def __init__(self, name):\n        self.name = name\n        self.hp = 20\n        self.max_hp = 20\n\n    def hit(self, amount):\n        self.hp = max(self.hp - amount, 0)\n\n    def heal(self, amount):\n        self.hp = self.hp + amount\n\n\nhero = Hero('Pip')\ncommand = input()\nwhile command != 'end':\n    word, number = command.split()\n    if word == 'hit':\n        hero.hit(int(number))\n    else:\n        hero.heal(int(number))\n    print(hero.hp)\n    command = input()\n",
+     "check": {
+      "cases": [
+       {
+        "id": "a",
+        "description": "hit 5, then heal 3",
+        "inputs": [
+         "hit 5",
+         "heal 3",
+         "end"
+        ],
+        "visibility": "visible",
+        "expected": "15\n18\n"
+       },
+       {
+        "id": "b",
+        "description": "a heal at full health",
+        "inputs": [
+         "heal 4",
+         "end"
+        ],
+        "visibility": "visible",
+        "expected": "20\n"
+       },
+       {
+        "id": "c",
+        "description": "a long fight",
+        "inputs": [
+         "hit 15",
+         "hit 9",
+         "heal 7",
+         "heal 30",
+         "end"
+        ],
+        "visibility": "hidden",
+        "expected": "5\n0\n7\n20\n"
+       }
+      ],
+      "require": [
+       "class",
+       "def"
+      ],
+      "forbid": []
+     }
+    }
+   ],
+   "companion": {
+    "id": "py.u11.companion",
+    "version": 1,
+    "name": "Rivet",
+    "element": "ember",
+    "about": "An armoured beetle whose every plate knows where it belongs."
+   }
+  }
+ ]
+}
