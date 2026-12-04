@@ -2,7 +2,7 @@
 
 Date: 2026-12-04 (America/Toronto)  
 Written by: Claude Code (implementer)  
-Status: **in_review**: one pull request from `claude/project-thread-e01ru7`, stacked on #75 (arena companions). One migration (0015, adds a table), no new dependency, no new route. `/api/review` gains `bonds`; `/api/review/answer` takes an optional `companion` and then returns `bond`.
+Status: **in_review**: one pull request from `claude/project-thread-e01ru7`, on `main` after #75 (arena companions). One migration (0015, adds a table), no new dependency, no new route. `/api/review` gains `bonds`; `/api/review/answer` takes an optional `companion` and then returns `bond`.
 
 ## Starter prompt for the chat assistant
 
@@ -39,7 +39,7 @@ the review schedule.
 - **Perks never change the number of hits** (new promise 5 in `battle-rules.ts`). So answering every card right still always wins, and every due card is still asked, at every bond level.
 - **Levels are fixed when a battle starts.** A level reached mid-battle is announced, with its new perk "from the next battle", so the rules never shift during a fight.
 - **Hearts plus words.** Bond shows as hearts in the battle header, the team list and Your companions, with a meter to the next level. Screen readers hear "Bond: Friendly" and the meter's full sentence instead.
-- **Migration 0015, not 0014.** #74 (project workspace) already uses 0014. This one revises 0013 for now; whichever of the two merges second changes its `down_revision` (and `HEAD` in `test_migrations.py`) so there is one head.
+- **Migration 0015** follows 0014 (project workspace, #74), which merged first.
 
 ## Bugs found and how they were fixed
 
