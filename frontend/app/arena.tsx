@@ -8,13 +8,13 @@
 // Cards and answers: backend/app/review.py.
 import {Fragment, useEffect, useRef, useState} from 'react';
 import CodeEditor from './code-editor';
-import {Battle, CHARGE_FULL, COMPANIONS, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
+import {BOND_LEVELS, BOND_MAX, Battle, CHARGE_FULL, COMPANIONS, CompanionId, bondLevel, bondProgress, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
 import {CaseReport, Spell, Verdict, judge, spellFor} from './spells';
 
 type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
 type Creature = {unit: string; name: string; about: string};
-type Session = {cards: Card[]; due: number; ahead: boolean; unlocked: boolean; creature: Creature | null; tamed: string[]; creatures: Creature[]};
-type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]};
+type Session = {cards: Card[]; due: number; ahead: boolean; unlocked: boolean; creature: Creature | null; tamed: string[]; creatures: Creature[]; bonds?: Partial<Record<CompanionId, number>>};
+type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]; bond?: {companion: CompanionId; points: number}};
 const KIND: Record<Card['kind'], string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug'};
 
 /** A creature for each unit, built from a few shapes so each one is different. */
@@ -78,6 +78,10 @@ const MOVE_TEXT = {
 };
 const moveName = (m: Move, b: Battle) => m === 'signature' ? activeOf(b).signature.name : m === 'swap' ? 'Swap' : MOVE_TEXT[m].name;
 const el = (e: Element) => `${ELEMENT_TEXT[e].mark} ${ELEMENT_TEXT[e].name}`;
+/** Bond as hearts, one per level: shown to the eye; the words beside it say the same for screen readers. */
+function Hearts({level}: {level: number}) {
+ return <><span className="bond-hearts" aria-hidden="true">{'♥'.repeat(level)}{'♡'.repeat(BOND_MAX - level)}</span><span className="visually-hidden">Bond: {BOND_LEVELS[level].name}</span></>;
+}
 
 /** What happened this turn, in words: the screen reader hears the same story the picture shows. */
 function turnStory(r: Report, foe: string, down: boolean): string {
@@ -89,14 +93,16 @@ function turnStory(r: Report, foe: string, down: boolean): string {
   : !r.right ? `${who}’s spell misses.`
   : r.move === 'signature' ? `${sig.name} lands: ${r.dealt} damage. ${sig.detail.replace(/^A hit, and /, '').replace(/^./, c => c.toUpperCase())}`
   : `${who} lands a hit: ${r.dealt} damage.${fit}`;
- if (down) return `${own} The ${foe} is down before it can move.`;
+ const bond = (r.cheered ? ` ${who} cheers you on and heals ${r.cheered}.` : '') + (r.steady ? ` ${who} stays steady: one charge kept.` : '');
+ if (down) return `${own}${bond} The ${foe} is down before it can move.`;
  const it = INTENT_TEXT[r.intent].name.toLowerCase();
  const foeLine = r.intent === 'rest' ? `The ${foe} catches its breath.`
   : r.pinned ? `The ${foe} is pinned and loses its ${it}.`
   : r.halo ? `The halo blocks the ${foe}’s ${it}.`
   : r.blocked ? `The ${foe}’s ${it}: ${r.blocked} blocked, ${r.taken} taken.` : `The ${foe}’s ${it}: ${r.taken} taken.`;
+ const tough = r.toughed ? ` ${COMPANIONS[r.toughed].name} toughs it out for you and holds on with 1 HP!` : '';
  const faint = r.fainted ? ` ${COMPANIONS[r.fainted].name} is knocked out.` : '';
- return `${own} ${foeLine}${faint}`;
+ return `${own}${bond} ${foeLine}${tough}${faint}`;
 }
 
 function Stage({battle, creature, story, won}: {battle: Battle; creature: Creature; story: string; won: boolean}) {
@@ -105,7 +111,7 @@ function Stage({battle, creature, story, won}: {battle: Battle; creature: Creatu
  return <div className="battle-stage">
   <img className="battle-backdrop" src="/battle/stage-bloom.svg" alt=""/>
   <div className="battle-side pip-side">
-   <p className="battle-name">{me.name} <small>{el(me.element)} · {hp} / {me.hp} HP</small></p>
+   <p className="battle-name">{me.name} <small>{el(me.element)} · {hp} / {me.hp} HP · <Hearts level={battle.team[battle.active].bond}/></small></p>
    <progress className="meter hp" value={hp} max={me.hp} aria-label={`${me.name}: ${hp} of ${me.hp} health`}/>
    <img key={me.id} className={'battle-pip' + (guards ? ' haloed' : '')} src={`/battle/${me.id}.svg`} alt={`${me.name}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
   </div>
@@ -159,8 +165,9 @@ export default function Arena() {
  const [session, setSession] = useState<Session | null>(null), [error, setError] = useState('');
  const [queue, setQueue] = useState<Card[]>([]), [retry, setRetry] = useState<Set<string>>(new Set()), [hits, setHits] = useState(0), [done, setDone] = useState<Result | null>(null), [choice, setChoice] = useState<number | null>(null);
  const [known, setKnown] = useState<Record<string, Result>>({}), [busy, setBusy] = useState(false);
+ const [bonds, setBonds] = useState<Partial<Record<CompanionId, number>>>({}), [grew, setGrew] = useState('');
  const [battle, setBattle] = useState<Battle | null>(null), [move, setMove] = useState<Move | null>(null), [story, setStory] = useState('');
- useEffect(() => { getSession().then(s => { setSession(s); setQueue(s.cards); setBattle(startBattle(s.cards.length, s.creature?.unit ?? '', teamFor(s.tamed.length))); if (s.creature) setStory(`The ${s.creature.name} steps into the ring.`); }).catch(e => setError((e as Error).message)); }, []);
+ useEffect(() => { getSession().then(s => { setSession(s); setQueue(s.cards); setBonds(s.bonds ?? {}); setBattle(startBattle(s.cards.length, s.creature?.unit ?? '', teamFor(s.tamed.length), s.bonds ?? {})); if (s.creature) setStory(`The ${s.creature.name} steps into the ring.`); }).catch(e => setError((e as Error).message)); }, []);
  if (error) return <p className="notice" role="alert">{error}</p>;
  if (!session || !battle) return <p role="status">Opening the arena…</p>;
  const card = queue[0], total = session.cards.length, creature = session.creature;
@@ -183,11 +190,22 @@ export default function Arena() {
     const k = known[card.id];
     result = {...k, correct: card.kind === 'order' ? JSON.stringify(payload.lines) === JSON.stringify(k.lines) : payload.choice === k.answer};
    } else {
-    const r = await fetch('/api/review/answer', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({card_id: card.id, ...payload})});
+    // The companion in front goes with the answer: a right one grows its bond (on the server, which
+    // checked the answer). Second tries are checked here, so they grow no bond.
+    const companion = battle?.team[battle.active].id;
+    const r = await fetch('/api/review/answer', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({card_id: card.id, ...payload, companion})});
     const body = await r.json();
     if (!r.ok) throw Error(typeof body.detail === 'string' ? body.detail : 'That answer could not be checked. Please try again.');
     result = body;
     setKnown(old => ({...old, [card.id]: body}));
+    if (body.bond) {
+     const {companion: id, points} = body.bond as {companion: CompanionId; points: number}, before = bonds[id] ?? 0, name = COMPANIONS[id].name;
+     setBonds(old => ({...old, [id]: points}));
+     const level = bondLevel(points), perk = BOND_LEVELS[level].perk;
+     setGrew(points <= before ? '' : level > bondLevel(before)
+      ? `${name}'s bond grew: ${name} is now ${BOND_LEVELS[level].name}!${perk ? ` New from the next battle: ${perk.name}. ${perk.detail}` : ''}`
+      : `${name}'s bond grew.`);
+    } else setGrew('');
    }
    setDone(result);
    if (result.correct) setHits(h => h + 1);
@@ -200,7 +218,7 @@ export default function Arena() {
   const rest = wrong ? [...queue.slice(1), card] : queue.slice(1);
   setQueue(rest);
   if (wrong) setRetry(r => new Set(r).add(card.id));
-  setDone(null); setChoice(null); setMove(null);
+  setDone(null); setChoice(null); setMove(null); setGrew('');
   if (!rest.length) setBattle(outOfCards(battle));
  }
  const over = !!battle.result;
@@ -224,7 +242,7 @@ export default function Arena() {
    {battle.team.length > 1 && <div className="battle-team" role="group" aria-label="Your team"><p><strong>Team</strong> <small>Swapping takes your turn; the creature then attacks whoever steps in.</small></p>
     <ul>{battle.team.map((f, i) => { const c = COMPANIONS[f.id], fit = matchup(battle, f.id); return <li key={f.id} className={i === battle.active ? 'active' : f.hp <= 0 ? 'out' : undefined}>
      <img src={`/battle/${f.id}.svg`} alt=""/>
-     <span><strong>{c.name}</strong><small>{el(c.element)} · {f.hp} / {c.hp} HP{fit ? (fit === 'strong' ? ' · strong here' : ' · weak here') : ''}</small></span>
+     <span><strong>{c.name}</strong><small>{el(c.element)} · {f.hp} / {c.hp} HP{fit ? (fit === 'strong' ? ' · strong here' : ' · weak here') : ''} · <Hearts level={f.bond}/></small></span>
      {i === battle.active ? <span className="muted">In front</span> : <button type="button" className="btn small" disabled={!canUse(battle, 'swap', i)} onClick={() => play('swap', null, i)}>{f.hp <= 0 ? 'Knocked out' : `Swap to ${c.name}`}</button>}
     </li>; })}</ul></div>}
   </div>}
@@ -241,6 +259,7 @@ export default function Arena() {
     </fieldset>}
    {done && <div className={'feedback arena-feedback ' + (done.correct ? 'right' : 'wrong')} role="status">
     <p><strong>{done.correct ? 'A hit!' : 'Not this time.'}</strong> {done.why}</p>
+    {grew && <p className={'bond-grew' + (grew.includes('is now') ? ' level-up' : '')}><span aria-hidden="true">♥ </span>{grew}</p>}
     <p className="muted">{done.correct ? `This one comes back in ${done.back_in_days} ${done.back_in_days === 1 ? 'day' : 'days'}.` : retry.has(card.id) ? 'It comes back tomorrow.' : 'You get one more try at it at the end, and it comes back tomorrow.'}</p>
     <button type="button" className="primary" onClick={next}>{lastTurn ? 'Finish' : 'Next turn'}</button>
    </div>}
@@ -254,10 +273,20 @@ export default function Arena() {
   </div>}
   <section aria-labelledby="companions-title" className="collection companions">
    <h2 id="companions-title">Your companions</h2>
-   <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, and Quill at three.</p>
-   <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = c.joinsAt <= session.tamed.length; return <li key={id} className={has ? 'has' : 'missing'}>
+   <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, and Quill at three.
+    Bond grows by one for every question you answer right with a companion in front. The closer you are, the better it understands you: each level adds a perk, from the next battle.</p>
+   <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = c.joinsAt <= session.tamed.length, points = bonds[id] ?? 0, p = bondProgress(points); return <li key={id} className={has ? 'has' : 'missing'}>
     {has ? <img src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
-    <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : `Joins at ${c.joinsAt} tamed`}</small></span></li>; })}</ul>
+    <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : `Joins at ${c.joinsAt} tamed`}</small>
+     {has && <span className="bond">
+      <small><Hearts level={p.level}/> <span aria-hidden="true">{BOND_LEVELS[p.level].name}</span></small>
+      <progress className="meter bond-meter" value={p.span === null ? 1 : p.into} max={p.span ?? 1} aria-label={p.span === null ? `${c.name}'s bond: ${BOND_LEVELS[p.level].name}, the highest level` : `${c.name}'s bond: ${BOND_LEVELS[p.level].name}, ${p.into} of ${p.span} to ${BOND_LEVELS[p.level + 1].name}`}/>
+      {p.level > 0 && <small className="bond-perks">{BOND_LEVELS.slice(1, p.level + 1).map(l => l.perk!.name).join(' · ')}</small>}
+     </span>}</span></li>; })}</ul>
+   <details className="bond-levels"><summary>What bond does</summary>
+    <ul>{BOND_LEVELS.slice(1).map(l => <li key={l.name}><strong>{l.name}</strong> ({l.at} right answers): {l.perk!.name}. {l.perk!.detail}</li>)}</ul>
+    <p className="muted">Bond only grows: a miss takes nothing away. Second tries at a card are practice and add no bond.</p>
+   </details>
   </section>
   <section aria-labelledby="collection-title" className="collection">
    <h2 id="collection-title">Your collection</h2>

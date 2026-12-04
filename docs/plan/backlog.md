@@ -295,6 +295,13 @@ Recorded in the plan as section 12 of `docs/plan/course-catalog.md`.
 | QA-02 | Before broader use | Part of QA-01: report on incorrect grading rejections (uses feedback data) | FB-06 | proposed |
 | QA-03 | — | Proposed by the master run: Cross-browser CI (Firefox, WebKit), non-blocking first; increases CI time Built as a non-blocking weekly report (PR #50, handoff 42); test-only fixes after its first run (PR #55, handoff 47). | None | in_review |
 
+### Game world (Bytebound)
+
+| ID | Priority | Item | Depends on | Status |
+| --- | --- | --- | --- | --- |
+| GAME-01 | Now | Companion bond: a friendship meter per arena companion. One point for every review card answered right with that companion in front, counted on the server; five levels, each adding one small battle perk (handoff 69) | #75 (arena companions) | in_review |
+| GAME-02 | Later | Pet care activities to max certain unique pets. Asked by Lucas, 2026-12-04: relaxing minigames along the way, and some pets need their own stat maxed before their bond can reach the top. Example: a food-loving pet needs a cooking stat, and cooking has small coding challenges or knowledge requirements. Ties into GAME-01: the activity stat would gate that pet's last bond level, and like bond it should grow from learning, not playtime. Open questions: which pets, which stats, and whether activities count as practice evidence | GAME-01 | proposed |
+
 ## 6. Decisions
 
 Numbers continue from `docs/plan/course-catalog.md` section 9.

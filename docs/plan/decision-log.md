@@ -1008,6 +1008,14 @@ Each handoff holds its own decisions, bugs and tests.
 | History scan (53) | The repository went public with no secret in its history. What is public: authors' Gmail addresses in commit metadata, and Render resource IDs, which are not credentials. A scanner can run from a checked release archive without adding a dependency |
 | Docs sync (54) | SITE-03 rescoped to what the redesign left; SITE-02 left as questions |
 
+## Companion bond (handoff 69)
+
+Each handoff holds its own decisions, bugs and tests; this is the summary.
+
+| Stage | What was learned |
+| --- | --- |
+| Companion bond (69) | **Bond grows from right answers, not playtime:** one point per review card answered right on the first try with that companion in front, counted by the server, which is the only place the answer is checked. Second tries are checked on the page, so they add nothing, and a miss takes nothing away. **Perks only help and never change the number of hits** (promise 5 in `battle-rules.ts`), proved by playing every creature, lead, bond level and session length. Levels are fixed when a battle starts, so a battle never changes rules halfway. The new table is migration 0015 because #74 already takes 0014; whichever merges second fixes `down_revision` |
+
 ## Open, awaiting the owner
 
 Nothing in this table is decided. Each recommendation is the implementer's or the planning chat's, **recommended, not yet confirmed**. The master run's Part 2 boxes were all empty on 2026-11-02 and still were on 2026-11-09, so none of these was answered there.

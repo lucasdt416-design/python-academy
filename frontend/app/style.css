@@ -740,3 +740,17 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .live-row input{flex:1 1 auto;min-width:0;max-width:none}
 .live-end{font-weight:600;margin:10px 0 0}
 .live-row input,.live-row button{height:48px;padding-top:0;padding-bottom:0;margin:0}
+/* Companion bond (handoff 69): hearts, a meter per companion, and a note when it grows. */
+.bond-hearts{color:var(--clay);letter-spacing:1px}
+.companions .bond{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin-top:4px}
+.bond-meter{max-width:110px}
+.bond-meter::-webkit-progress-value{background:var(--clay)}
+.bond-meter::-moz-progress-bar{background:var(--clay)}
+.bond-perks{color:var(--muted);font-size:.8rem}
+.bond-levels{margin-top:12px}
+.bond-levels summary{cursor:pointer;font-weight:600}
+.bond-levels ul{display:block}
+.bond-levels li{display:list-item;text-align:left;margin:4px 0 4px 18px;list-style:disc}
+.bond-grew{margin:6px 0;color:var(--clay);font-weight:600}
+.bond-grew.level-up{padding:8px 12px;border-radius:12px;background:var(--cream)}
+.battle-name .bond-hearts{color:#ffb4a3}

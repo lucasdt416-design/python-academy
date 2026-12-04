@@ -19,11 +19,16 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
-from .db import ReviewState
+from .db import CompanionBond, ReviewState
 
 INTERVALS = {1: 1, 2: 3, 3: 7, 4: 30}
 SESSION = 5
 TAME_AT = 5
+
+# The arena companions (frontend/app/battle-rules.ts) and how many tamed creatures each needs to join.
+# Bond (handoff 69): one point for each card answered right while that companion is in front. The page
+# turns points into levels and perks; the server only counts, so a point always means a right answer.
+COMPANION_JOINS = {'pip': 0, 'wick': 0, 'nori': 1, 'quill': 3}
 
 # One creature per unit. They are names for review sessions, nothing more: taming one means its
 # unit's cards were answered right five times, not that the unit is mastered.
@@ -109,6 +114,18 @@ def tamed(states, cards, catalog):
     return [u for u in CREATURES if by_unit[u] >= TAME_AT]
 
 
+def bonds(db, user_id):
+    """Bond points for every companion, joined or not (0 when none yet)."""
+    have = {b.companion: b.points for b in db.scalars(select(CompanionBond).where(CompanionBond.user_id == user_id))}
+    return {c: have.get(c, 0) for c in COMPANION_JOINS}
+
+
+def joined(db, user_id, cards, catalog, companion):
+    """Whether this companion has joined the learner's team yet (by creatures tamed, as on the page)."""
+    states = {s.card_id: s for s in db.scalars(select(ReviewState).where(ReviewState.user_id == user_id))}
+    return companion in COMPANION_JOINS and COMPANION_JOINS[companion] <= len(tamed(states, cards, catalog))
+
+
 def session(db, user_id, cards, catalog, completed, today):
     """Up to SESSION cards: those due first, then ones never seen, then (only if nothing is due) some
     to practise ahead. Mixed across lessons, so it is the right idea that has to be chosen."""
@@ -136,11 +153,13 @@ def session(db, user_id, cards, catalog, completed, today):
     name, about = CREATURES.get(unit, ('', ''))
     return {'cards': [public(c, rng) for c in chosen], 'due': len(due), 'ahead': ahead, 'unlocked': bool(open_cards),
             'creature': {'unit': unit, 'name': name, 'about': about} if unit else None,
-            'tamed': tamed(states, cards, catalog), 'creatures': [{'unit': u, 'name': n, 'about': a} for u, (n, a) in CREATURES.items()]}
+            'tamed': tamed(states, cards, catalog), 'creatures': [{'unit': u, 'name': n, 'about': a} for u, (n, a) in CREATURES.items()],
+            'bonds': bonds(db, user_id)}
 
 
-def answer(db, user_id, card, choice, lines, today):
-    """Marks one answer, moves the card through its boxes, and says what was right and why."""
+def answer(db, user_id, card, choice, lines, today, companion=None):
+    """Marks one answer, moves the card through its boxes, and says what was right and why. With the
+    companion that was in front (already checked to have joined), a right answer adds one bond point."""
     right = lines == card.lines if card.kind == 'order' else choice == card.answer
     state = db.get(ReviewState, (user_id, card.id))
     if state is None:
@@ -153,4 +172,11 @@ def answer(db, user_id, card, choice, lines, today):
     state.correct += int(right)
     shown = {'correct': right, 'why': card.why, 'back_in_days': days}
     shown.update({'lines': card.lines} if card.kind == 'order' else {'answer': card.answer})
+    if companion is not None:
+        bond = db.get(CompanionBond, (user_id, companion))
+        if bond is None:
+            bond = CompanionBond(user_id=user_id, companion=companion, points=0)
+            db.add(bond)
+        bond.points += int(right)
+        shown['bond'] = {'companion': companion, 'points': bond.points}
     return shown
