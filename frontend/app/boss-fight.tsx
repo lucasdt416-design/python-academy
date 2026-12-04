@@ -12,13 +12,16 @@ import CodeEditor from './code-editor';
 import {Prose} from './prose';
 
 type State = 'preview' | 'locked' | 'ready' | 'sealed';
-type Summary = {id: string; unit: string; name: string; region: string; about: string; seal: {id: string; title: string}; hits: number; phases: number; state: State};
+type Element = 'grove' | 'tide' | 'ember' | 'storm';
+type Pet = {id: string; name: string; element: Element; about: string};
+type FirstTry = {passed: number | null; total: number; earned: boolean; rematch: string | null};
+type Summary = {id: string; unit: string; name: string; region: string; about: string; seal: {id: string; title: string}; companion: Pet; companion_held: boolean; first_try: FirstTry | null; hits: number; phases: number; state: State};
 type PlanCase = {id: string; visibility: 'visible' | 'hidden'; description: string; inputs: string[]; expected?: string};
 type Plan = {lesson_id: string; time_limit_ms: number; output_limit: number; cases: PlanCase[]};
 type Phase = {id: string; title: string; attack: string; prompt: string; starter: string; hints: string[]; require: string[]; forbid: string[]; plan: Plan};
-type Boss = Summary & {intro: string; defeat: string; phases: Phase[]};
+type Boss = Summary & {intro: string; defeat: string; phases: Phase[]; first_try_share: number; rematch_days: number};
 type Report = {id: string; status: string; output: string; errorType?: string | null; line?: number | null};
-type Result = {passed: boolean; result: string; feedback: string; cases?: {id: string; status: string}[]; failed?: {line?: number | null} | null};
+type Result = {passed: boolean; result: string; feedback: string; cases?: {id: string; status: string}[]; failed?: {line?: number | null} | null; first_try?: boolean};
 type Won = {phase_id: string; code: string; runs: unknown[]};
 
 const HEARTS = 3;
@@ -29,6 +32,30 @@ const STATE_TEXT: Record<State, string> = {
  sealed: 'Sealed. You beat it. Fight again any time, for practice.',
 };
 const unitNo = (unit: string) => Number(unit.split('.u')[1]);
+const ELEMENT: Record<Element, {name: string; tone: string}> = {grove: {name: 'Grove', tone: 'outfit-moss'}, tide: {name: 'Tide', tone: 'outfit-slate'}, ember: {name: 'Ember', tone: 'outfit-clay'}, storm: {name: 'Storm', tone: 'outfit-plum'}};
+const day = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', {month: 'long', day: 'numeric'});
+
+/** A boss's companion pet: a small, friendly shape in its element's colour, until it gets its own drawing. */
+export function PetPicture({pet, held}: {pet: Pet; held: boolean}) {
+ return <svg viewBox="-30 -30 60 54" className={'pet' + (held ? ' held' : '')} role="img" aria-label={`${pet.name}, ${ELEMENT[pet.element].name}${held ? '' : ', not earned yet'}`}>
+  <ellipse className="creature-shadow" cx="0" cy="19" rx="20" ry="4"/>
+  <path className={ELEMENT[pet.element].tone + ' s-ink'} d="M-18 16q-4-30 18-32q22 2 18 32z"/>
+  <circle className="f-white s-ink-s" cx="-6" cy="-2" r="5"/><circle className="f-white s-ink-s" cx="6" cy="-2" r="5"/>
+  <circle className="f-ink" cx="-5" cy="-1" r="2"/><circle className="f-ink" cx="7" cy="-1" r="2"/>
+  <path className="s-ink-s" d="M-5 7q5 4 10 0"/>
+ </svg>;
+}
+
+/** What the companion needs, and how this learner stands, in one sentence. */
+function petStatus(boss: Summary, share: number, days: number) {
+ const pet = boss.companion, need = `${Math.round(share * 100)}% of the cases right on each phase's first try`;
+ if (boss.companion_held) return `${pet.name} is with you.`;
+ if (boss.state === 'preview') return `${pet.name} joins a learner who beats ${boss.name} with ${need}. Sign in as a learner to try.`;
+ if (boss.state === 'locked') return `${pet.name} joins a learner who beats ${boss.name} with ${need}. Your first tries count once you finish the unit.`;
+ const tries = boss.first_try;
+ if (tries && tries.passed !== null && !tries.earned) return `Your first tries got ${tries.passed} of ${tries.total} cases. ${pet.name} needs ${need}: a rematch opens on ${day(tries.rematch!)}, ${days} days after your round began.`;
+ return `Win ${pet.name} with ${need}. Read the task twice before your first attack: it is the one that counts.`;
+}
 
 export function BossList() {
  const [list, setList] = useState<Summary[] | null>(null), [error, setError] = useState('');
@@ -37,12 +64,13 @@ export function BossList() {
  return <section className="bosses">
   <h1>Unit bosses</h1>
   <p className="lead">At the end of each unit a Hushwarden guards the way. You fight it with code: every test case your program passes is a hit.</p>
-  <p>A boss has one hit for every test case, and some cases are hidden, so only a program that really works can win. Beating a boss when you have finished its unit gives you the unit&apos;s seal, once. A boss never gives XP, and losing takes nothing away.</p>
+  <p>A boss has one hit for every test case, and some cases are hidden, so only a program that really works can win. Beating a boss when you have finished its unit gives you the unit&apos;s seal, once. Beat it with almost everything right on your first try and its companion joins you too. A boss never gives XP, and losing takes nothing away.</p>
   <ul className="boss-list">{list.map(b => <li key={b.id} className={'boss-card ' + b.state}>
    <CreaturePicture unit={b.unit} tamed={b.state === 'sealed'}/>
    <div><p className="eyebrow">Unit {unitNo(b.unit)} · {b.region}</p><h2><a href={`/bosses?boss=${b.id}`}>{b.name}</a></h2><p>{b.about}</p>
     <p className="muted">{b.phases} phases · {b.hits} hits · {STATE_TEXT[b.state]}</p>
-    {b.state === 'sealed' && <p className="seal-chip">{b.seal.title}</p>}</div>
+    {b.state === 'sealed' && <p className="seal-chip">{b.seal.title}</p>}
+    <p className="pet-line"><PetPicture pet={b.companion} held={b.companion_held}/><span><strong>{b.companion.name}</strong>, {ELEMENT[b.companion.element].name}: {b.companion_held ? 'with you.' : 'not earned yet.'}</span></p></div>
   </li>)}</ul>
  </section>;
 }
@@ -53,7 +81,7 @@ export default function BossFight({id}: {id: string}) {
  const [result, setResult] = useState<Result | null>(null), [statuses, setStatuses] = useState<Record<string, string>>({});
  const [bolts, setBolts] = useState<string[]>([]), [strikeKey, setStrikeKey] = useState(0);
  const [hearts, setHearts] = useState(HEARTS), [down, setDown] = useState(false), [hints, setHints] = useState(0);
- const [won, setWon] = useState<Won[]>([]), [ending, setEnding] = useState<string | null>(null);
+ const [won, setWon] = useState<Won[]>([]), [ending, setEnding] = useState<string | null>(null), [petEnding, setPetEnding] = useState<string | null>(null);
  const editor = useRef<HTMLTextAreaElement>(null);
 
  useEffect(() => { api(`bosses/${id}`).then((b: Boss) => { setBoss(b); setCode(b.phases[0].starter); }).catch(e => setError((e as Error).message)); }, [id]);
@@ -88,7 +116,11 @@ export default function BossFight({id}: {id: string}) {
     if (boss.state === 'ready' || boss.state === 'sealed') {
      const sealed = await api(`bosses/${boss.id}/seal`, {phases: record});
      setEnding(sealed.sealed ? (sealed.new ? `You won the ${sealed.seal.title}.` : `You already hold the ${sealed.seal.title}. This win was for practice.`) : 'The seal could not be given. Please try again.');
-     if (sealed.new) setBoss({...boss, state: 'sealed'});
+     if (sealed.sealed) {
+      const next = {...boss, state: 'sealed' as State, companion_held: sealed.companion.held, first_try: sealed.first_try};
+      setBoss(next);
+      setPetEnding(sealed.companion.new ? `${sealed.companion.name} joins you! ${sealed.first_try.passed} of ${sealed.first_try.total} cases right on the first try.` : petStatus(next, boss.first_try_share, boss.rematch_days));
+     }
     } else setEnding(boss.state === 'locked' ? `Finish every lesson of unit ${unitNo(boss.unit)}, then beat it again to win the ${boss.seal.title}.` : `Sign in as a learner to win the ${boss.seal.title}.`);
    }
   } catch (e) { setResult({passed: false, result: 'service_error', feedback: (e as Error).message}); }
@@ -113,10 +145,12 @@ export default function BossFight({id}: {id: string}) {
    <div className="boss-bolts" key={strikeKey} aria-hidden="true">{bolts.map((line, i) => <span key={i} className="bolt">{line}</span>)}</div>
    <div className="boss-hero"><p className="muted">You</p><p className="hearts" aria-label={`${hearts} of ${HEARTS} hearts`}>{Array.from({length: HEARTS}, (_, i) => <span key={i} className={i < hearts ? 'heart' : 'heart lost'}>♥</span>)}</p></div>
   </div>
+  <p className="pet-line boss-pet"><PetPicture pet={boss.companion} held={boss.companion_held}/><span><strong>{boss.companion.name}</strong> ({ELEMENT[boss.companion.element].name}). {boss.companion.about} {petStatus(boss, boss.first_try_share, boss.rematch_days)}</span></p>
   <ol className="boss-phases" aria-label="Phases">{boss.phases.map((p, i) => <li key={p.id} className={i < won.length ? 'done' : i === phase ? 'now' : ''}>{p.title}</li>)}</ol>
 
   {finished ? <div className="boss-end" role="status">
    <h2>{boss.name} is beaten</h2><p>{boss.defeat}</p>{ending ? <p className="seal-chip">{ending}</p> : <p>Claiming the seal…</p>}
+   {petEnding && <p className="pet-line"><PetPicture pet={boss.companion} held={boss.companion_held}/><span>{petEnding}</span></p>}
    <p><button className="btn" onClick={again}>Fight again</button> <a className="btn" href="/bosses">All bosses</a></p>
   </div> : <div className="boss-phase">
    <h2>Phase {phase + 1}: {current.title}</h2>
@@ -135,6 +169,7 @@ export default function BossFight({id}: {id: string}) {
    <div id="boss-feedback" role="status" aria-live="polite">
     {down && <p className="boss-down">You are knocked down. Nothing is lost: your code is still here. Get up and try again.</p>}
     {result && <p className={result.passed ? 'notice' : 'boss-miss'}>{result.passed ? `Phase cleared! ${result.feedback}` : result.feedback}</p>}
+    {result?.first_try && <p className="muted">That was this phase&apos;s first try: {(result.cases ?? []).filter(c => c.status === 'passed').length} of {current.plan.cases.length} cases count toward {boss.companion.name}.</p>}
    </div>
   </div>}
  </section>;

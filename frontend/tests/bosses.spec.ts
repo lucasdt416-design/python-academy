@@ -37,6 +37,14 @@ test.beforeEach(async ({page}) => {
  await page.route('**/python-worker.js', route => route.fulfill({contentType: 'text/javascript', body: fakeWorker()}));
 });
 
+test('a later boss fights in three waves', async ({page}) => {
+ await mockApi(page);
+ await page.goto('/bosses');
+ await expect(page.locator('.boss-card').filter({hasText: 'The Cinder Glitch'})).toContainText('3 phases');
+ await expect(page.locator('.boss-card').filter({hasText: 'The Endless Wheel'})).toContainText('2 phases');
+ await expect(page.locator('.boss-card').filter({hasText: 'The Cinder Glitch'})).toContainText('Soot, Ember: not earned yet.');
+});
+
 test('the list shows one boss per unit, and the menu links to it for students', async ({page}) => {
  await mockApi(page);
  await page.goto('/bosses');
@@ -68,6 +76,9 @@ test('the code is the attack: each printed line is a bolt, each passing case a h
  await page.getByRole('button', {name: 'Attack with this code'}).click();
  await expect(page.getByRole('heading', {name: 'The Endless Wheel is beaten'})).toBeVisible();
  await expect(page.getByText('You won the Seal of the Wheelwood.')).toBeVisible();
+ // Every case right on the first try: the companion joins with the seal.
+ await expect(page.getByText('Spindle joins you! 7 of 7 cases right on the first try.')).toBeVisible();
+ await expect(page.getByRole('img', {name: 'Spindle, Grove', exact: true}).first()).toBeVisible();
  // The seal claim sends one program per phase, the ones that won, for the server to judge again.
  const seal = posted.find(p => p.path.endsWith('/seal'))!;
  expect((seal.body.phases as {phase_id: string}[]).map(p => p.phase_id)).toEqual(['one-per-head', 'growing-blows']);
@@ -82,6 +93,7 @@ test('signed out, the boss can be fought but no seal is claimed', async ({page})
  outputs = recorded.outputs.second_right;
  await page.getByRole('button', {name: 'Attack with this code'}).click();
  await expect(page.getByText('Sign in as a learner to win the Seal of the Wheelwood.')).toBeVisible();
+ await expect(page.getByText(/Spindle joins a learner who beats The Endless Wheel with 90% of the cases right on each phase's first try/)).toBeVisible();
  expect(posted.some(p => p.path.endsWith('/seal'))).toBe(false);
 });
 
