@@ -137,15 +137,15 @@ test('spells: the right one for the unit, and judged by output or by returned va
 });
 
 test('bond: points become levels, each level adds a perk, and the meter knows how far to the next', () => {
- expect([0, 4, 5, 14, 15, 29, 30, 49, 50, 500].map(bondLevel)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
- expect(bondProgress(7)).toEqual({level: 1, into: 2, span: 10});
- expect(bondProgress(80)).toEqual({level: BOND_MAX, into: 30, span: null});
+ expect([0, 5, 6, 19, 20, 39, 40, 69, 70, 500].map(bondLevel)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+ expect(bondProgress(8)).toEqual({level: 1, into: 2, span: 14});
+ expect(bondProgress(80)).toEqual({level: BOND_MAX, into: 10, span: null});
  expect(hasPerk(1, 'steady') && !hasPerk(1, 'tough') && hasPerk(4, 'steady') && hasPerk(4, 'cheer')).toBe(true);
  expect(BOND_LEVELS.slice(1).every(l => l.perk)).toBe(true);
 });
 
 test('bond perks only help: every right answer is still one hit, and a full session still wins at every bond', () => {
- for (const unit of UNITS) for (const lead of LEADS) for (const points of [0, 5, 15, 30, 50]) for (let cards = 1; cards <= 5; cards++) {
+ for (const unit of UNITS) for (const lead of LEADS) for (const points of [0, 6, 20, 40, 70]) for (let cards = 1; cards <= 5; cards++) {
   let b = startBattle(cards, unit, [lead], {[lead]: points});
   for (let i = 0; i < cards; i++) {
    const {battle, report} = takeTurn(b, canUse(b, 'signature') ? 'signature' : 'strike', true);
@@ -160,7 +160,7 @@ test('bond perks only help: every right answer is still one hit, and a full sess
 });
 
 test('Curious: a miss keeps one charge; Trusting: attacks land 10% softer; Bonded: a right answer heals 5', () => {
- let b = startBattle(5, 'py.u01', ['pip'], {pip: 5});
+ let b = startBattle(5, 'py.u01', ['pip'], {pip: 6});
  b = takeTurn(b, 'strike', true).battle;
  const miss = takeTurn(b, 'strike', false);
  expect(miss.battle.charge).toBe(1);
@@ -170,9 +170,9 @@ test('Curious: a miss keeps one charge; Trusting: attacks land 10% softer; Bonde
  // The Packrat (Grove) against Pip (Grove) at its heavy blow: 25 with no bond, 23 when Trusting.
  const heavy = (points: number) => { let x = startBattle(5, 'py.u04', ['pip'], {pip: points}); while (intentOf(x) !== 'heavy') x = takeTurn(x, 'ward', null).battle; return takeTurn(x, 'strike', false).report.taken; };
  expect(heavy(0)).toBe(25);
- expect(heavy(30)).toBe(23);
+ expect(heavy(40)).toBe(23);
  // Bonded: hurt Pip, then a right answer heals 5 before the foe moves.
- let hurt = startBattle(5, 'py.u04', ['pip'], {pip: 50});
+ let hurt = startBattle(5, 'py.u04', ['pip'], {pip: 70});
  hurt = {...hurt, team: [{...hurt.team[0], hp: 50}]};
  expect(takeTurn(hurt, 'strike', true).report.cheered).toBe(CHEER_HEAL);
  expect(takeTurn({...hurt, team: [{...hurt.team[0], hp: 50, bond: 3}]}, 'strike', true).report.cheered).toBe(0);
@@ -182,7 +182,7 @@ test('Friendly: once a battle, a companion toughs out a knockout hit with 1 HP',
  const nearlyOut = (points: number) => { let b = startBattle(5, 'py.u04', ['pip', 'wick'], {pip: points}); while (intentOf(b) !== 'heavy') b = takeTurn(b, 'ward', null).battle; return {...b, team: b.team.map((f, i) => i === 0 ? {...f, hp: 10} : f)}; };
  const plain = takeTurn(nearlyOut(0), 'strike', false);
  expect(plain.report.fainted).toBe('pip');
- const tough = takeTurn(nearlyOut(15), 'strike', false);
+ const tough = takeTurn(nearlyOut(20), 'strike', false);
  expect(tough.report.toughed).toBe('pip');
  expect(tough.report.fainted).toBeNull();
  expect(tough.battle.team[0].hp).toBe(1);

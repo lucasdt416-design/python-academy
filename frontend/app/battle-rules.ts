@@ -20,18 +20,19 @@ export const WEAK_TAKEN = 1.25;
 export const MEND = 25;
 export const SPELL_HEAL = 30;
 
-// Bond (handoff 69): how well a companion understands you. The server counts one point for every card
-// answered right while that companion is in front (backend/app/review.py), so bond grows from learning,
-// not from time spent. Each level adds one small perk. Levels are read at the start of a battle.
+// Bond (handoff 69): how well a companion understands you. For every card answered right the server
+// gives the companion in front 2 points and each teammate behind 1 (backend/app/review.py), so bond grows
+// from learning, not from time spent. A level's `at` is in points: 3, 10, 20 and 35 right answers in front. Each level adds one small perk. Levels are read at the start of a battle.
 export type Perk = 'steady' | 'tough' | 'guard' | 'cheer';
+export const FRONT_POINTS = 2;
 export const GUARD_TAKEN = 0.9;
 export const CHEER_HEAL = 5;
 export const BOND_LEVELS: {at: number; name: string; perk: null | {kind: Perk; name: string; detail: string}}[] = [
  {at: 0, name: 'New friend', perk: null},
- {at: 5, name: 'Curious', perk: {kind: 'steady', name: 'Steady', detail: 'A miss keeps one charge instead of losing it all.'}},
- {at: 15, name: 'Friendly', perk: {kind: 'tough', name: 'Tough it out', detail: 'Once a battle, holds on with 1 HP after a hit that would knock it out.'}},
- {at: 30, name: 'Trusting', perk: {kind: 'guard', name: 'Has your back', detail: 'Takes 10% less from every attack.'}},
- {at: 50, name: 'Bonded', perk: {kind: 'cheer', name: 'Cheers you on', detail: `Heals ${CHEER_HEAL} HP each time you answer right with it in front.`}},
+ {at: 6, name: 'Curious', perk: {kind: 'steady', name: 'Steady', detail: 'A miss keeps one charge instead of losing it all.'}},
+ {at: 20, name: 'Friendly', perk: {kind: 'tough', name: 'Tough it out', detail: 'Once a battle, holds on with 1 HP after a hit that would knock it out.'}},
+ {at: 40, name: 'Trusting', perk: {kind: 'guard', name: 'Has your back', detail: 'Takes 10% less from every attack.'}},
+ {at: 70, name: 'Bonded', perk: {kind: 'cheer', name: 'Cheers you on', detail: `Heals ${CHEER_HEAL} HP each time you answer right with it in front.`}},
 ];
 export const BOND_MAX = BOND_LEVELS.length - 1;
 /** The bond level (0 to BOND_MAX) for a number of bond points. */

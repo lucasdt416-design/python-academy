@@ -8,13 +8,13 @@
 // Cards and answers: backend/app/review.py.
 import {Fragment, useEffect, useRef, useState} from 'react';
 import CodeEditor from './code-editor';
-import {BOND_LEVELS, BOND_MAX, Battle, CHARGE_FULL, COMPANIONS, CompanionId, bondLevel, bondProgress, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
+import {BOND_LEVELS, BOND_MAX, Battle, FRONT_POINTS, CHARGE_FULL, COMPANIONS, CompanionId, bondLevel, bondProgress, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
 import {CaseReport, Spell, Verdict, judge, spellFor} from './spells';
 
 type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
 type Creature = {unit: string; name: string; about: string};
 type Session = {cards: Card[]; due: number; ahead: boolean; unlocked: boolean; creature: Creature | null; tamed: string[]; creatures: Creature[]; bonds?: Partial<Record<CompanionId, number>>};
-type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]; bond?: {companion: CompanionId; points: number}};
+type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]; bond?: {companion: CompanionId; points: number}; bonds?: Partial<Record<CompanionId, number>>};
 const KIND: Record<Card['kind'], string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug'};
 
 /** A creature for each unit, built from a few shapes so each one is different. */
@@ -199,12 +199,15 @@ export default function Arena() {
     result = body;
     setKnown(old => ({...old, [card.id]: body}));
     if (body.bond) {
-     const {companion: id, points} = body.bond as {companion: CompanionId; points: number}, before = bonds[id] ?? 0, name = COMPANIONS[id].name;
-     setBonds(old => ({...old, [id]: points}));
-     const level = bondLevel(points), perk = BOND_LEVELS[level].perk;
-     setGrew(points <= before ? '' : level > bondLevel(before)
-      ? `${name}'s bond grew: ${name} is now ${BOND_LEVELS[level].name}!${perk ? ` New from the next battle: ${perk.name}. ${perk.detail}` : ''}`
-      : `${name}'s bond grew.`);
+     // The one in front grows most; the rest of the team grows by half. Every new level is announced.
+     const front = (body.bond as {companion: CompanionId}).companion, after: Partial<Record<CompanionId, number>> = body.bonds ?? {[front]: body.bond.points};
+     setBonds(old => ({...old, ...after}));
+     const ups = (Object.keys(after) as CompanionId[]).filter(id => bondLevel(after[id]!) > bondLevel(bonds[id] ?? 0)).map(id => {
+      const name = COMPANIONS[id].name, level = bondLevel(after[id]!), perk = BOND_LEVELS[level].perk;
+      return `${name} is now ${BOND_LEVELS[level].name}!${perk ? ` New from the next battle: ${perk.name}. ${perk.detail}` : ''}`;
+     });
+     const grewAny = (after[front] ?? 0) > (bonds[front] ?? 0), others = Object.keys(after).length > 1 ? ' The rest of the team grew a little too.' : '';
+     setGrew(!grewAny ? '' : ups.length ? `${COMPANIONS[front].name}'s bond grew. ${ups.join(' ')}` : `${COMPANIONS[front].name}'s bond grew.${others}`);
     } else setGrew('');
    }
    setDone(result);
@@ -259,7 +262,7 @@ export default function Arena() {
     </fieldset>}
    {done && <div className={'feedback arena-feedback ' + (done.correct ? 'right' : 'wrong')} role="status">
     <p><strong>{done.correct ? 'A hit!' : 'Not this time.'}</strong> {done.why}</p>
-    {grew && <p className={'bond-grew' + (grew.includes('is now') ? ' level-up' : '')}><span aria-hidden="true">♥ </span>{grew}</p>}
+    {grew && <p className={'bond-grew' + (grew.includes(' is now ') ? ' level-up' : '')}><span aria-hidden="true">♥ </span>{grew}</p>}
     <p className="muted">{done.correct ? `This one comes back in ${done.back_in_days} ${done.back_in_days === 1 ? 'day' : 'days'}.` : retry.has(card.id) ? 'It comes back tomorrow.' : 'You get one more try at it at the end, and it comes back tomorrow.'}</p>
     <button type="button" className="primary" onClick={next}>{lastTurn ? 'Finish' : 'Next turn'}</button>
    </div>}
@@ -274,7 +277,7 @@ export default function Arena() {
   <section aria-labelledby="companions-title" className="collection companions">
    <h2 id="companions-title">Your companions</h2>
    <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, and Quill at three.
-    Bond grows by one for every question you answer right with a companion in front. The closer you are, the better it understands you: each level adds a perk, from the next battle.</p>
+    Every question you answer right grows the bond of the companion in front, and the rest of the team's by half. The closer you are, the better it understands you: each level adds a perk, from the next battle.</p>
    <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = c.joinsAt <= session.tamed.length, points = bonds[id] ?? 0, p = bondProgress(points); return <li key={id} className={has ? 'has' : 'missing'}>
     {has ? <img src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
     <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : `Joins at ${c.joinsAt} tamed`}</small>
@@ -284,7 +287,7 @@ export default function Arena() {
       {p.level > 0 && <small className="bond-perks">{BOND_LEVELS.slice(1, p.level + 1).map(l => l.perk!.name).join(' · ')}</small>}
      </span>}</span></li>; })}</ul>
    <details className="bond-levels"><summary>What bond does</summary>
-    <ul>{BOND_LEVELS.slice(1).map(l => <li key={l.name}><strong>{l.name}</strong> ({l.at} right answers): {l.perk!.name}. {l.perk!.detail}</li>)}</ul>
+    <ul>{BOND_LEVELS.slice(1).map(l => <li key={l.name}><strong>{l.name}</strong> ({l.at / FRONT_POINTS} right answers in front): {l.perk!.name}. {l.perk!.detail}</li>)}</ul>
     <p className="muted">Bond only grows: a miss takes nothing away. Second tries at a card are practice and add no bond.</p>
    </details>
   </section>

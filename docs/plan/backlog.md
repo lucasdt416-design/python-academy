@@ -299,7 +299,7 @@ Recorded in the plan as section 12 of `docs/plan/course-catalog.md`.
 
 | ID | Priority | Item | Depends on | Status |
 | --- | --- | --- | --- | --- |
-| GAME-01 | Now | Companion bond: a friendship meter per arena companion. One point for every review card answered right with that companion in front, counted on the server; five levels, each adding one small battle perk (handoff 69) | #75 (arena companions) | in_review |
+| GAME-01 | Now | Companion bond: a friendship meter per arena companion. For every review card answered right, 2 points to the companion in front and 1 to each teammate, counted on the server; five levels at 3, 10, 20 and 35 right answers in front, each adding one small battle perk (handoff 69) | #75 (arena companions) | in_review |
 | GAME-02 | Later | Pet care activities to max certain unique pets. Asked by Lucas, 2026-12-04: relaxing minigames along the way, and some pets need their own stat maxed before their bond can reach the top. Example: a food-loving pet needs a cooking stat, and cooking has small coding challenges or knowledge requirements. Ties into GAME-01: the activity stat would gate that pet's last bond level, and like bond it should grow from learning, not playtime. Open questions: which pets, which stats, and whether activities count as practice evidence | GAME-01 | proposed |
 
 ## 6. Decisions

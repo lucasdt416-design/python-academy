@@ -32,7 +32,12 @@ async function mockApi(page: Page, {role = 'student' as string | null, session =
    const r = RESULTS[body.card_id];
    const right = r.lines ? JSON.stringify(body.lines) === JSON.stringify(r.lines) : body.choice === r.answer;
    json = right ? r.right : r.wrong;
-   if (body.companion) { bonds[body.companion] = (bonds[body.companion] ?? 0) + Number(right); json = {...(json as object), bond: {companion: body.companion, points: bonds[body.companion]}}; }
+   if (body.companion) {
+    // In front: 2 points; the rest of the team (Pip and Wick here, as nothing is tamed): 1.
+    const team = [body.companion, ...['pip', 'wick'].filter(c => c !== body.companion)];
+    if (right) team.forEach(c => { bonds[c] = (bonds[c] ?? 0) + (c === body.companion ? 2 : 1); });
+    json = {...(json as object), bond: {companion: body.companion, points: bonds[body.companion]}, bonds: Object.fromEntries(team.map(c => [c, bonds[c] ?? 0]))};
+   }
   } else if (where === '/api/insights') { posted.push({path: where, body: req.postDataJSON()}); json = {insights}; }
   else if (where === '/api/check') json = {passed: false, result: 'needs_work', feedback: 'For three items, line 1 should be "3".', rule: 'py.lists.case.three', assessment: 'browser_tests', cases: [], failed: {reason: 'wrong_output'}};
   await route.fulfill({status, contentType: 'application/json', body: JSON.stringify(json)});
@@ -205,18 +210,20 @@ test('Spellcraft: a spell that does not pass costs no turn and says which case i
 test('bond: a right answer grows the bond of the companion in front, and a new level is announced', async ({page}) => {
  await mockApi(page, {session: {...recorded.session, bonds: {pip: 4, wick: 0, nori: 0, quill: 0}}});
  await page.goto('/practice');
- await expect(page.getByRole('progressbar', {name: "Pip's bond: New friend, 4 of 5 to Curious"})).toBeVisible();
+ await expect(page.getByRole('progressbar', {name: "Pip's bond: New friend, 4 of 6 to Curious"})).toBeVisible();
  await answerRight(page, 0);
- await expect(page.getByText("Pip's bond grew: Pip is now Curious! New from the next battle: Steady.")).toBeVisible();
- await expect(page.getByRole('progressbar', {name: "Pip's bond: Curious, 0 of 10 to Friendly"})).toBeVisible();
+ await expect(page.getByText("Pip's bond grew. Pip is now Curious! New from the next battle: Steady.")).toBeVisible();
+ await expect(page.getByRole('progressbar', {name: "Pip's bond: Curious, 0 of 14 to Friendly"})).toBeVisible();
+ // Wick was behind Pip, so its bond grew by half.
+ await expect(page.getByRole('progressbar', {name: "Wick's bond: New friend, 1 of 6 to Curious"})).toBeVisible();
  await page.getByRole('button', {name: 'Next turn'}).click();
  await answerRight(page, 1);
- await expect(page.locator('.bond-grew').filter({hasText: /Pip's bond grew\.$/})).toBeVisible();
- await expect(page.getByRole('progressbar', {name: "Pip's bond: Curious, 1 of 10 to Friendly"})).toBeVisible();
+ await expect(page.locator('.bond-grew').filter({hasText: /Pip's bond grew\. The rest of the team grew a little too\.$/})).toBeVisible();
+ await expect(page.getByRole('progressbar', {name: "Pip's bond: Curious, 2 of 14 to Friendly"})).toBeVisible();
 });
 
 test("bond: hearts show each companion's level in battle, and the levels and perks are explained", async ({page}) => {
- await mockApi(page, {session: {...recorded.session, bonds: {pip: 15, wick: 52, nori: 0, quill: 0}}});
+ await mockApi(page, {session: {...recorded.session, bonds: {pip: 20, wick: 72, nori: 0, quill: 0}}});
  await page.goto('/practice');
  await expect(page.locator('.pip-side').getByText('Bond: Friendly')).toBeAttached();
  const team = page.getByRole('group', {name: 'Your team'});

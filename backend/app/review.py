@@ -26,8 +26,11 @@ SESSION = 5
 TAME_AT = 5
 
 # The arena companions (frontend/app/battle-rules.ts) and how many tamed creatures each needs to join.
-# Bond (handoff 69): one point for each card answered right while that companion is in front. The page
-# turns points into levels and perks; the server only counts, so a point always means a right answer.
+# Bond (handoff 69): for each card answered right, the companion in front gets FRONT_POINTS and every
+# other companion on the team BENCH_POINTS (half as much). The page turns points into levels and perks;
+# the server only counts, so a point always means a right answer.
+FRONT_POINTS = 2
+BENCH_POINTS = 1
 COMPANION_JOINS = {'pip': 0, 'wick': 0, 'nori': 1, 'quill': 3}
 
 # One creature per unit. They are names for review sessions, nothing more: taming one means its
@@ -120,10 +123,11 @@ def bonds(db, user_id):
     return {c: have.get(c, 0) for c in COMPANION_JOINS}
 
 
-def joined(db, user_id, cards, catalog, companion):
-    """Whether this companion has joined the learner's team yet (by creatures tamed, as on the page)."""
+def team(db, user_id, cards, catalog):
+    """The companions that have joined the learner's team (by creatures tamed, as on the page)."""
     states = {s.card_id: s for s in db.scalars(select(ReviewState).where(ReviewState.user_id == user_id))}
-    return companion in COMPANION_JOINS and COMPANION_JOINS[companion] <= len(tamed(states, cards, catalog))
+    have = len(tamed(states, cards, catalog))
+    return [c for c, at in COMPANION_JOINS.items() if at <= have]
 
 
 def session(db, user_id, cards, catalog, completed, today):
@@ -157,9 +161,10 @@ def session(db, user_id, cards, catalog, completed, today):
             'bonds': bonds(db, user_id)}
 
 
-def answer(db, user_id, card, choice, lines, today, companion=None):
+def answer(db, user_id, card, choice, lines, today, companion=None, team=()):
     """Marks one answer, moves the card through its boxes, and says what was right and why. With the
-    companion that was in front (already checked to have joined), a right answer adds one bond point."""
+    companion that was in front (already checked to be on the team), a right answer adds FRONT_POINTS to
+    its bond and BENCH_POINTS to every other teammate's."""
     right = lines == card.lines if card.kind == 'order' else choice == card.answer
     state = db.get(ReviewState, (user_id, card.id))
     if state is None:
@@ -173,10 +178,15 @@ def answer(db, user_id, card, choice, lines, today, companion=None):
     shown = {'correct': right, 'why': card.why, 'back_in_days': days}
     shown.update({'lines': card.lines} if card.kind == 'order' else {'answer': card.answer})
     if companion is not None:
-        bond = db.get(CompanionBond, (user_id, companion))
-        if bond is None:
-            bond = CompanionBond(user_id=user_id, companion=companion, points=0)
-            db.add(bond)
-        bond.points += int(right)
-        shown['bond'] = {'companion': companion, 'points': bond.points}
+        points = {}
+        for c in dict.fromkeys([companion, *team]):
+            bond = db.get(CompanionBond, (user_id, c))
+            if bond is None:
+                bond = CompanionBond(user_id=user_id, companion=c, points=0)
+                db.add(bond)
+            if right:
+                bond.points += FRONT_POINTS if c == companion else BENCH_POINTS
+            points[c] = bond.points
+        shown['bond'] = {'companion': companion, 'points': points[companion]}
+        shown['bonds'] = points
     return shown
