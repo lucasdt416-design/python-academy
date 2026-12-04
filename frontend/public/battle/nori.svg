@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Nori, a moon jelly turtle with a glassy reef shell, undulating translucent ruffles and sparkling star companions">
+<ellipse cx="162" cy="286" rx="82" ry="12" fill="#294454" opacity=".18"/>
+<!-- Silken translucent jelly ribbons trail from the floating body. -->
+<path d="M103 217c-19 19 4 28-8 43-7 10-3 17 8 17m29-52c-10 13 8 23 1 38m37-35c7 15-8 23-1 41m33-52c18 17-4 29 9 41 9 8 5 18-7 21" fill="none" stroke="#91cfe0" stroke-width="11" stroke-linecap="round" opacity=".7"/>
+<path d="M103 218c-16 18 4 28-8 42m75-32c7 15-8 23-1 41" fill="none" stroke="#d6eff4" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+<!-- Dome-shaped iridescent shell: a collection of hard-edged colored glass plates. -->
+<path d="M70 135 77 89l25-36 40-19 46 3 40 25 23 41 2 45-25 39-55 23-62-10-41-31Z" fill="#5a99bf" stroke="#35516f" stroke-width="5" stroke-linejoin="round"/>
+<path d="m77 89 25-36 40-19 46 3 40 25-29-10-33 7-33 17-28 31-35 28Z" fill="#91d2d4"/>
+<path d="m188 37 40 25 23 41 2 45-19-18-19-39-22-19-27-13Z" fill="#a0a6e0"/>
+<path d="m70 135 35-28 28-31 33-17 27 13 22 19 19 39 19 18-25 39-55 23-62-10-41-31Z" fill="#79b5c9"/>
+<path d="m133 76 33-17 27 13 1 34-27 24-36-15Z" fill="#b1e2db"/>
+<path d="m105 107 28-31-2 39 36 15-3 44-37 14-27-28Z" fill="#6ec9ca"/>
+<path d="m194 106 21-15 19 39-6 38-29 25-35-19 3-44Z" fill="#9bb8df"/>
+<path d="m127 188 37-14 35 19-26 17-62-10-41-31 30-9Z" fill="#65a4ba"/>
+<path d="m166 59 0-22m-33 39-30-20m28 59-29-8m65 23 27-24m-27 24-3 44m30-68 21-15m-21 15 34 23m-64 45 35 19m-35-19-37 14" fill="none" stroke="#5b94b2" stroke-width="3" stroke-linejoin="round"/>
+<!-- Reef motifs trapped in glass: moons, branching coral and little star bits. -->
+<path d="M171 76a15 15 0 1 0 12 23c-13 5-21-10-12-23Z" fill="#f1f2c5"/>
+<path d="m120 150 0-17m0 10-8-7m8 1 8-8m-8 18-10-1m10-2 10-2" fill="none" stroke="#cef4df" stroke-width="3" stroke-linecap="round"/>
+<path d="m205 140 4-9 5 9 10 2-8 7 1 10-8-5-9 5 1-10-7-6Z" fill="#e2daef"/>
+<path d="m141 184 4-8 4 8 8 2-6 5 0 7-6-4-7 4 1-7-6-5Z" fill="#aee7df"/>
+<!-- The shell rim is a soft luminous ruffle instead of a hard turtle rim. -->
+<path d="m65 156 15-14 14 11 16-13 15 14 17-9 17 15 19-13 17 9 19-12 15 12 17-9 14 17-6 23-18 7-9 17-22-1-16 15-23-5-22 8-20-10-23 0-12-17-19-3-4-19Z" fill="#9ed9e0" fill-opacity=".9" stroke="#547ba0" stroke-width="3" stroke-linejoin="round"/>
+<path d="m72 160 13 13 9-16 15 20 17-19 15 24 18-18 16 17 20-17 17 13 17-17 17 11-10 14-18 4-9 16-21-1-16 14-22-5-21 7-19-9-23-1-11-16-16-3Z" fill="#d0eff0" fill-opacity=".65"/>
+<path d="m84 173-2 16m27-12 3 27m29-22 5 30m29-31-4 29m41-33-6 25m23-42 6 25" stroke="#84bcd4" stroke-width="2.5" stroke-linecap="round"/>
+<!-- Wide, flowing fins. -->
+<path d="M85 164c-27-22-58-18-69 5 20-2 17 23 37 20 11-1 23-8 36-15Z" fill="#83c8dc" fill-opacity=".85" stroke="#547ba0" stroke-width="3" stroke-linejoin="round"/>
+<path d="m27 168 19-8 24 10-19 10Z" fill="#c5eae8" fill-opacity=".8"/>
+<path d="M233 163c27-20 57-13 66 11-20-4-21 21-40 16-11-2-21-8-31-17Z" fill="#a0bfe5" fill-opacity=".85" stroke="#547ba0" stroke-width="3" stroke-linejoin="round"/>
+<path d="m286 174-17-10-23 8 17 10Z" fill="#dbebf4" fill-opacity=".8"/>
+<!-- A very expressive bell-shaped little face sits in front of the ruffle. -->
+<path d="m119 164 27-13 29 2 28 18 12 29-7 28-22 19-31 5-32-11-20-21-5-27 7-17Z" fill="#a3e0d8" stroke="#35516f" stroke-width="4" stroke-linejoin="round"/>
+<path d="m119 164 27-13 29 2 28 18-27-6-29 4-26 17-22 15 2-14 6-11Z" fill="#d4f3e8"/>
+<path d="m103 214 20 21 32 10 30-6 21-19-1 10-19 17-31 5-32-11-18-18Z" fill="#70bfc5"/>
+<ellipse cx="129" cy="197" rx="17" ry="23" fill="#35516f"/><ellipse cx="183" cy="195" rx="17" ry="23" fill="#35516f"/>
+<path d="M115 203c8 11 18 10 28-1-2 13-9 20-16 18-7-1-11-7-12-17m54-3c8 11 18 11 28-1-2 13-9 20-16 18-7-1-11-7-12-17Z" fill="#728ec4"/>
+<ellipse cx="124" cy="189" rx="6" ry="8" fill="#f6fff3"/><ellipse cx="178" cy="187" rx="6" ry="8" fill="#f6fff3"/>
+<circle cx="135" cy="207" r="3.5" fill="#cce8fa"/><circle cx="189" cy="205" r="3.5" fill="#cce8fa"/>
+<path d="m147 225 10 6 11-7" fill="none" stroke="#4b8192" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m110 218 10 3m73-5 10-3" stroke="#c8addf" stroke-width="5" stroke-linecap="round"/>
+<path d="m149 178 8-9 9 8-8 8Z" fill="#f5f2d7"/>
+<!-- Glints give glassiness without obscuring plate details. -->
+<path d="m101 76 12-12m10-8 13-6m57 30 5 7" fill="none" stroke="#e2fbec" stroke-width="5" stroke-linecap="round"/>
+<path d="m53 73 4-10 5 10 10 4-10 4-5 10-4-10-10-4Zm209 38 3-7 4 7 7 3-7 3-4 7-3-7-7-3Z" fill="#e7eac3"/>
+<circle cx="46" cy="114" r="7" fill="#9bd5e7" fill-opacity=".35" stroke="#c3e5f0" stroke-width="2"/><circle cx="264" cy="57" r="5" fill="#b8d1ee" fill-opacity=".3" stroke="#d5e4f5" stroke-width="2"/>
+</svg>
