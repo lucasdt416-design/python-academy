@@ -2,7 +2,7 @@
 
 Date: 2026-12-04 (America/Toronto)  
 Written by: Claude Code (implementer)  
-Status: **in_review**: one pull request from `claude/project-thread-0d2jwa`, stacked on the overworld PR (#76, itself on #75). No migration, no new dependency, no new route, no API change.
+Status: **in_review**: PR #81 from `claude/project-thread-0d2jwa` into `main`. It also carries the overworld map (#76), which was merged into #75's branch after #75 had merged. No migration, no new dependency, no new route, no API change.
 
 ## Starter prompt for the chat assistant
 
@@ -18,11 +18,13 @@ API call. Check every answer in app/sidequests.ts, the lock rules, and keyboard 
 | Field | Value |
 | --- | --- |
 | Request | The owner, 2026-12-04: "add npcs that talk to the person maybe do sidequests and stuff for different types of languages and learning" |
+| Request 2 | The owner, 2026-12-04: collectibles, and people who give you a companion for some challenges |
 | Reading | "Types of languages and learning": varied ways of practising, plus a first look at other languages next to Python. Python stays the core |
 
 ![Talking to Oriel](images/69-talk.png)
 ![A sidequest step](images/69-quest-step.png)
 ![Marlo's SQL quest](images/69-marlo-sql.png)
+![Gifted companions: Bristle, Lumen and Shard](images/69-gifted-companions.png)
 
 ## Files
 
@@ -42,7 +44,13 @@ API call. Check every answer in app/sidequests.ts, the lock rules, and keyboard 
 - **Corvane appears only after the Keystone unit is finished**, asking the learner to check their first test: it follows story question 3 (Corvane learning) without deciding it.
 - **People's names** reuse the story PR (#79) and add Hollis, Fen, Wren and Marlo. Names are copied, not imported, because #79 is a separate branch; when both merge, greetings can move into `story.ts`.
 
+- **Gifts are companions in the arena, not a separate pet list** (request 2). Options: a gift that is only a picture on the shelf, or a real teammate. A teammate makes the gift matter. Gift signatures reuse the four existing kinds, so no battle rule changes and promise 1 holds. Gifts come from three of the later, harder quests (units 6, 9 and 12).
+- **The journal became a keepsake shelf** that shows the empty slots, so a learner can see what is left and who to ask.
+- **New art**: Bristle, Lumen and Shard, original SVGs in the arena's style (`public/battle/`).
+
 ## Bugs found and how they were fixed
+
+- After merging `main` (which added a Projects link), the main navigation was too wide on a 375-pixel phone and caused sideways scrolling. Both the arena and map axe tests caught it. The phone navigation now wraps.
 
 - A new test picked a choice by partial text and clicked "high, then middle" instead of "high". Found by the browser test failing; choices are now picked by exact accessible name.
 - A second level-2 heading (the journal) broke the overworld test's `getByRole('heading', {level: 2})`. That test now reads the region title by id.
@@ -53,7 +61,8 @@ API call. Check every answer in app/sidequests.ts, the lock rules, and keyboard 
 - `tests/world.spec.ts` (browser, mocked API): a miss leaves the quest unmastered, a clean retry gives the keepsake, and it survives a reload; an order step done with the Move up buttons; a JavaScript step; a locked quest in a region with no finished lesson; axe (WCAG A/AA) at desktop and phone width with no sideways scroll. The mock fails the test if any non-GET request is made.
 - Every Python snippet in a predict or trace step was run in CPython 3 and its output compared with the stored answer (implementer's script, not in the repo).
 - Deliberate break: `mastered` changed to accept any right step; the unit test and the browser test both failed. Put back.
-- Locally: world, sidequests, arena and battle-rules specs, 31 of 31 pass. `tsc --noEmit` and `next build` pass.
+- Gifts: a unit test that a gift joins only after its quest, and a browser test that a mastered Tamsin quest puts Bristle on the shelf. The arena's promise test now runs for all seven leads.
+- Locally: world, sidequests, arena and battle-rules specs, 33 of 33 pass. `tsc --noEmit` and `next build` pass.
 
 ## Next
 
