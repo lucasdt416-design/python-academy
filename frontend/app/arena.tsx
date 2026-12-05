@@ -17,35 +17,14 @@ type Session = {cards: Card[]; due: number; ahead: boolean; unlocked: boolean; c
 type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]};
 const KIND: Record<Card['kind'], string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug'};
 
-/** A creature for each unit, built from a few shapes so each one is different. */
-const LOOKS: Record<string, {body: string; tone: string; extra: string}> = {
- 'py.u01': {body: 'M-30 20q-6-44 30-50q36 6 30 50z', tone: 'outfit-plum', extra: 'M-8 -30l-6-14M8 -30l6-14'},
- 'py.u02': {body: 'M-34 10q0-36 34-36t34 36q-12 14-34 14t-34-14z', tone: 'outfit-slate', extra: 'M-34 0l-18-14 10 20M34 0l18-14-10 20'},
- 'py.u03': {body: 'M-26 22q-10-40 26-46q36 6 26 46z', tone: 'outfit-amber', extra: 'M-16 -22l-8-14 14 6M16 -22l8-14-14 6'},
- 'py.u04': {body: 'M-32 22q-4-30 10-40q22-12 44 0q12 10 10 40z', tone: 'outfit-moss', extra: 'M30 10q20 0 22 12'},
- 'py.u05': {body: 'M-24 20q-4-38 24-44q28 6 24 44z', tone: 'outfit-clay', extra: 'M-24 -6l-22-10 8 18M24 -6l22-10-8 18'},
- 'py.u06': {body: 'M-34 22q-6-46 34-48q40 2 34 48z', tone: 'outfit-clay', extra: 'M-20 -22a8 8 0 1 1 2 0M20 -22a8 8 0 1 0-2 0'},
- 'py.u07': {body: 'M-30 22q-2-36 30-40q32 4 30 40z', tone: 'outfit-amber', extra: 'M-20 -14l-10 18M20 -14l10 18'},
- 'py.u08': {body: 'M-36 20q0-30 36-30t36 30z', tone: 'outfit-moss', extra: 'M-26 10h52M-14 -4h28'},
- 'py.u09': {body: 'M-36 20q-2-16 12-20q12-4 12-18q0-12 12-12t12 12q0 14 12 18q14 4 12 20z', tone: 'outfit-plum', extra: ''},
- 'py.u10': {body: 'M-26 22q-6-34 26-42q32 8 26 42z', tone: 'outfit-clay', extra: 'M-14 -16l-8-18 16 8M14 -16l8-18-16 8'},
- 'py.u11': {body: 'M-32 22q-6-30 6-42q12-12 26-12q30 0 30 28v26z', tone: 'outfit-slate', extra: 'M-6 -32l4-10 4 10M8 -30l4-10 4 10'},
- 'py.u12': {body: 'M-30 24l6-46h48l6 46z', tone: 'outfit-slate', extra: 'M-38 24h76M-24 -22l-8-10M24 -22l8-10'},
- 'cs.u01': {body: 'M-10 22q-4-30 10-44q14 14 10 44z', tone: 'outfit-plum', extra: 'M-10 0q-34-30-40 6q10 18 40 4M10 0q34-30 40 6q-10 18-40 4M-4 -22l-6-12M4 -22l6-12'},
- 'cs.u03': {body: 'M-28 24q-8-44 28-50q36 6 28 50z', tone: 'outfit-moss', extra: 'M-22 -22l-6-14 14 8M22 -22l6-14-14 8M-6 6l6 6 6-6'},
-};
+/** Units with their own creature sprite. Sprites are hand-drawn pixel grids (art/sprites/<unit>.txt, style in
+ * art/STYLE.md), built to public/battle/creatures/<unit>.svg by art/build-sprites.mjs. */
+const CREATURE_SPRITES = new Set(['py.u01', 'py.u02', 'py.u03', 'py.u04', 'py.u05', 'py.u06', 'py.u07', 'py.u08', 'py.u09', 'py.u10', 'py.u11', 'py.u12', 'cs.u01', 'cs.u03']);
+export const creatureSprite = (unit: string) => `/battle/creatures/${CREATURE_SPRITES.has(unit) ? unit : 'py.u01'}.svg`;
 export function CreaturePicture({unit, hurt = 0, tamed = false, label}: {unit: string; hurt?: number; tamed?: boolean; label?: string}) {
- const look = LOOKS[unit] ?? LOOKS['py.u01'];
- return <svg viewBox="-60 -60 120 100" className={'creature' + (tamed ? ' tamed' : '') + (hurt ? ' hurt' : '')} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-  <ellipse className="creature-shadow" cx="0" cy="24" rx="40" ry="6"/>
-  <g key={hurt} className={hurt ? 'creature-hit' : undefined}>
-   <path className={look.tone + ' s-ink'} d={look.body}/>
-   {look.extra && <path className="s-ink" d={look.extra}/>}
-   <circle className="f-white s-ink-s" cx="-10" cy="-6" r="7"/><circle className="f-white s-ink-s" cx="10" cy="-6" r="7"/>
-   <circle className="f-ink" cx={tamed ? -9 : -11} cy="-5" r="3"/><circle className="f-ink" cx={tamed ? 11 : 9} cy="-5" r="3"/>
-   <path className="s-ink-s" d={tamed ? 'M-8 8q8 6 16 0' : 'M-8 10q8-4 16 0'}/>
-  </g>
- </svg>;
+ return <span className={'creature' + (tamed ? ' tamed' : '') + (hurt ? ' hurt' : '')}>
+  <img key={hurt} className={'sprite' + (hurt ? ' creature-hit' : '')} src={creatureSprite(unit)} alt={label ?? ''}/>
+ </span>;
 }
 
 async function getSession(): Promise<Session> {
@@ -107,7 +86,7 @@ function Stage({battle, creature, story, won}: {battle: Battle; creature: Creatu
   <div className="battle-side pip-side">
    <p className="battle-name">{me.name} <small>{el(me.element)} · {hp} / {me.hp} HP</small></p>
    <progress className="meter hp" value={hp} max={me.hp} aria-label={`${me.name}: ${hp} of ${me.hp} health`}/>
-   <img key={me.id} className={'battle-pip' + (guards ? ' haloed' : '')} src={`/battle/${me.id}.svg`} alt={`${me.name}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
+   <img key={me.id} className={'battle-pip sprite' + (guards ? ' haloed' : '')} src={`/battle/${me.id}.svg`} alt={`${me.name}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
   </div>
   {!battle.result && <div className="battle-intent" aria-label={`Next move of the ${creature.name}`}><small>its next move</small><strong>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Pinned' : intent.name}</strong><span>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Lightning Pin stops its next attack.' : intent.detail}</span>
    {fit && <span className={'battle-fit ' + fit}>{fit === 'strong' ? `${me.name} is strong here` : `${me.name} is weak here`}</span>}</div>}
@@ -223,7 +202,7 @@ export default function Arena() {
    {spell && <button type="button" className="battle-move move-spell" disabled={!canUse(battle, 'spell')} onClick={() => setMove('spell')}><strong>Spellcraft</strong><small>{canUse(battle, 'spell') ? MOVE_TEXT.spell.detail : 'Already cast this battle.'}</small></button>}
    {battle.team.length > 1 && <div className="battle-team" role="group" aria-label="Your team"><p><strong>Team</strong> <small>Swapping takes your turn; the creature then attacks whoever steps in.</small></p>
     <ul>{battle.team.map((f, i) => { const c = COMPANIONS[f.id], fit = matchup(battle, f.id); return <li key={f.id} className={i === battle.active ? 'active' : f.hp <= 0 ? 'out' : undefined}>
-     <img src={`/battle/${f.id}.svg`} alt=""/>
+     <img className="sprite" src={`/battle/${f.id}.svg`} alt=""/>
      <span><strong>{c.name}</strong><small>{el(c.element)} · {f.hp} / {c.hp} HP{fit ? (fit === 'strong' ? ' · strong here' : ' · weak here') : ''}</small></span>
      {i === battle.active ? <span className="muted">In front</span> : <button type="button" className="btn small" disabled={!canUse(battle, 'swap', i)} onClick={() => play('swap', null, i)}>{f.hp <= 0 ? 'Knocked out' : `Swap to ${c.name}`}</button>}
     </li>; })}</ul></div>}
@@ -256,7 +235,7 @@ export default function Arena() {
    <h2 id="companions-title">Your companions</h2>
    <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, and Quill at three.</p>
    <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = c.joinsAt <= session.tamed.length; return <li key={id} className={has ? 'has' : 'missing'}>
-    {has ? <img src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
+    {has ? <img className="sprite" src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
     <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : `Joins at ${c.joinsAt} tamed`}</small></span></li>; })}</ul>
   </section>
   <section aria-labelledby="collection-title" className="collection">

@@ -60,18 +60,18 @@ test('a whole session: every right answer lands a hit, and the creature is tamed
  const posted = await mockApi(page);
  await page.goto('/');
  await page.getByRole('navigation', {name: 'Main'}).getByRole('link', {name: 'Practice'}).click();
- await expect(page.getByRole('heading', {level: 1, name: 'Tame the Packrat'})).toBeVisible();
+ await expect(page.getByRole('heading', {level: 1, name: 'Tame the Shelfmole'})).toBeVisible();
  for (let i = 0; i < cards.length; i++) {
   await strike(page);
   await expect(card(page).getByText(`Strike · ${KINDS[cards[i].kind]} · ${i + 1} of 5`)).toBeVisible();
   await card(page).getByRole('button', {name: option(i, RESULTS[cards[i].id].answer!), exact: true}).click();
   await expect(page.getByRole('status').filter({hasText: 'A hit!'})).toContainText(RESULTS[cards[i].id].right.why);
-  await expect(page.getByRole('progressbar', {name: `Packrat: ${(cards.length - i - 1) * 20} of ${cards.length * 20} health`})).toBeVisible();
+  await expect(page.getByRole('progressbar', {name: `Shelfmole: ${(cards.length - i - 1) * 20} of ${cards.length * 20} health`})).toBeVisible();
   await page.getByRole('button', {name: i === cards.length - 1 ? 'Finish' : 'Next turn'}).click();
  }
- await expect(page.getByRole('heading', {name: 'You tamed the Packrat!'})).toBeVisible();
+ await expect(page.getByRole('heading', {name: 'You tamed the Shelfmole!'})).toBeVisible();
  await expect(page.getByRole('status').filter({hasText: 'down before it can move'})).toBeVisible();
- await expect(page.getByRole('img', {name: 'The Packrat, tamed'})).toBeVisible();
+ await expect(page.getByRole('img', {name: 'The Shelfmole, tamed'})).toBeVisible();
  // Only the card id and the choice are sent; answers come back from the server.
  expect(posted.map(p => Object.keys(p.body).sort())).toEqual(Array(5).fill(['card_id', 'choice']));
 });
@@ -91,7 +91,7 @@ test('a wrong answer explains why, comes back once at the end, and can still win
  await expect(card(page).getByText('second try')).toBeVisible();
  await card(page).getByRole('button', {name: option(0, first.answer!), exact: true}).click();
  await page.getByRole('button', {name: 'Finish'}).click();
- await expect(page.getByRole('heading', {name: 'You tamed the Packrat!'})).toBeVisible();
+ await expect(page.getByRole('heading', {name: 'You tamed the Shelfmole!'})).toBeVisible();
  // The second try is checked on the page: the schedule keeps the first answer.
  expect(posted.filter(p => p.body.card_id === cards[0].id)).toHaveLength(1);
 });
@@ -118,50 +118,50 @@ test('an arrange-the-lines card is solved with the move buttons, from the keyboa
 test('the battle: the next move is shown, Ward needs no question, and two hits in a row ready Thorn Halo', async ({page}) => {
  const posted = await mockApi(page);
  await page.goto('/practice');
- const intent = page.getByLabel('Next move of the Packrat'), story = page.locator('.battle-story');
+ const intent = page.getByLabel('Next move of the Shelfmole'), story = page.locator('.battle-story');
  const pip = (hp: number) => page.getByRole('progressbar', {name: `Pip: ${hp} of 100 health`});
- // The Packrat (py.u04) fights to the rhythm rest, strike, heavy.
+ // The Shelfmole (py.u04) fights to the rhythm rest, strike, heavy.
  await expect(intent).toContainText('Catching its breath');
  const signature = moves(page).getByRole('button', {name: /^Thorn Halo/});
  await expect(signature).toBeDisabled();
  await answerRight(page, 0);
- await expect(story).toHaveText('Pip lands a hit: 20 damage. The Packrat catches its breath.');
+ await expect(story).toHaveText('Pip lands a hit: 20 damage. The Shelfmole catches its breath.');
  await page.getByRole('button', {name: 'Next turn'}).click();
  await expect(intent).toContainText('Quick hit');
  await answerRight(page, 1);
- await expect(story).toHaveText('Pip lands a hit: 20 damage. The Packrat’s quick hit: 10 taken.');
+ await expect(story).toHaveText('Pip lands a hit: 20 damage. The Shelfmole’s quick hit: 10 taken.');
  await expect(pip(90)).toBeVisible();
  await page.getByRole('button', {name: 'Next turn'}).click();
  // A heavy blow is next: ward. No question is asked and nothing is sent.
  await expect(intent).toContainText('Heavy blow');
  await moves(page).getByRole('button', {name: /^Ward/}).click();
- await expect(story).toHaveText('Pip wards. The Packrat’s heavy blow: 19 blocked, 6 taken.');
+ await expect(story).toHaveText('Pip wards. The Shelfmole’s heavy blow: 19 blocked, 6 taken.');
  await expect(pip(84)).toBeVisible();
  await expect(card(page)).toHaveCount(0);
  expect(posted).toHaveLength(2);
  // Two right answers in a row (a ward does not break the run): Thorn Halo is ready.
  await signature.click();
  await card(page).getByRole('button', {name: option(2, RESULTS[cards[2].id].answer!), exact: true}).click();
- await expect(story).toHaveText('Thorn Halo lands: 20 damage. A halo blocks the next attack. The Packrat catches its breath.');
+ await expect(story).toHaveText('Thorn Halo lands: 20 damage. A halo blocks the next attack. The Shelfmole catches its breath.');
  await page.getByRole('button', {name: 'Next turn'}).click();
  await expect(signature).toBeDisabled();
  await answerRight(page, 3);
- await expect(story).toHaveText('Pip lands a hit: 20 damage. The halo blocks the Packrat’s quick hit.');
+ await expect(story).toHaveText('Pip lands a hit: 20 damage. The halo blocks the Shelfmole’s quick hit.');
  await expect(pip(84)).toBeVisible();
 });
 
-test('swapping: Wick is Ember, strong against the Grove Packrat, and steps in for the next blow', async ({page}) => {
+test('swapping: Wick is Ember, strong against the Grove Shelfmole, and steps in for the next blow', async ({page}) => {
  await mockApi(page);
  await page.goto('/practice');
  const team = page.getByRole('group', {name: 'Your team'}), story = page.locator('.battle-story');
  await expect(team.getByText('✷ Ember · 95 / 95 HP · strong here')).toBeVisible();
  await team.getByRole('button', {name: 'Swap to Wick'}).click();
- await expect(story).toHaveText('Pip steps back and Wick steps in. The Packrat catches its breath.');
+ await expect(story).toHaveText('Pip steps back and Wick steps in. The Shelfmole catches its breath.');
  await expect(page.getByRole('img', {name: /^Wick, a walking clay kiln/})).toBeVisible();
- await expect(page.getByLabel('Next move of the Packrat')).toContainText('Wick is strong here');
+ await expect(page.getByLabel('Next move of the Shelfmole')).toContainText('Wick is strong here');
  // A strong matchup: one right answer fills the charge, and the quick hit lands softer (10 becomes 8).
  await answerRight(page, 0);
- await expect(story).toHaveText('Wick lands a hit: 20 damage. It’s strong against the Packrat: extra charge. The Packrat’s quick hit: 8 taken.');
+ await expect(story).toHaveText('Wick lands a hit: 20 damage. It’s strong against the Shelfmole: extra charge. The Shelfmole’s quick hit: 8 taken.');
  await page.getByRole('button', {name: 'Next turn'}).click();
  await expect(moves(page).getByRole('button', {name: /^Kiln Veil/})).toBeEnabled();
 });
@@ -179,7 +179,7 @@ test('Spellcraft: a spell that does not pass costs no turn and says which case i
  let outputs = ['12', '7', '0'];
  await page.route('**/python-worker.js', route => route.fulfill({contentType: 'text/javascript', body: fakeWorker(outputs)}));
  await page.goto('/practice');
- // The Packrat is unit 4, so the spell uses a loop.
+ // The Shelfmole is unit 4, so the spell uses a loop.
  await moves(page).getByRole('button', {name: /^Spellcraft/}).click();
  const spell = page.getByRole('article', {name: 'Rising tide'});
  await expect(spell).toContainText('It is cast when it passes: 3 waves; 5 waves; 1 wave.');
@@ -188,10 +188,10 @@ test('Spellcraft: a spell that does not pass costs no turn and says which case i
  await spell.getByRole('button', {name: 'Cast the spell'}).click();
  await expect(spell.getByRole('status')).toContainText('Not yet. No turn was spent.');
  await expect(spell.getByRole('status')).toContainText('Printed 14, but the spell needs 15.');
- await expect(page.locator('.battle-story')).toHaveText('The Packrat steps into the ring.');
+ await expect(page.locator('.battle-story')).toHaveText('The Shelfmole steps into the ring.');
  outputs = ['6', '15', '1'];
  await spell.getByRole('button', {name: 'Cast the spell'}).click();
- await expect(page.locator('.battle-story')).toHaveText('The spell takes hold: the team heals 0 in all, and the charge is full. The Packrat catches its breath.');
+ await expect(page.locator('.battle-story')).toHaveText('The spell takes hold: the team heals 0 in all, and the charge is full. The Shelfmole catches its breath.');
  await expect(moves(page).getByRole('button', {name: /^Spellcraft/})).toBeDisabled();
  await expect(moves(page).getByRole('button', {name: /^Thorn Halo/})).toBeEnabled();
  // Nothing about a spell goes to the API.

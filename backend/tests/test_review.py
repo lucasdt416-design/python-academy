@@ -106,7 +106,7 @@ def test_a_session_offers_only_finished_lessons_cards_mixed_across_lessons(clien
     assert r['unlocked'] and len(r['cards']) == 5
     assert {c['lesson'] for c in r['cards']} <= {'py.lists', 'py.indexing', 'py.dicts'}
     assert len({c['lesson'] for c in r['cards']}) == 3
-    assert r['creature']['name'] == 'Packrat'
+    assert r['creature']['name'] == 'Shelfmole'
     assert 'answer' not in json.dumps(r['cards']) and 'why' not in json.dumps(r['cards'])
 
 

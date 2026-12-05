@@ -26,22 +26,23 @@ SESSION = 5
 TAME_AT = 5
 
 # One creature per unit. They are names for review sessions, nothing more: taming one means its
-# unit's cards were answered right five times, not that the unit is mastered.
+# unit's cards were answered right five times, not that the unit is mastered. Their pictures, elements
+# and battle stats are in frontend/app/creatures.ts (handoff 67).
 CREATURES = {
-    'py.u01': ('Inkling', 'a story sprite that lives in print() calls'),
-    'py.u02': ('Sumbat', 'a bat that hangs from equals signs'),
-    'py.u03': ('Loop lynx', 'a cat that runs in circles until told to stop'),
-    'py.u04': ('Packrat', 'a hoarder of lists, sets and dictionaries'),
-    'py.u05': ('Callwing', 'a bird that only sings when called'),
-    'py.u06': ('Bugbear', 'a bear that hides in tracebacks'),
-    'py.u07': ('Toolhound', 'a dog that fetches modules'),
-    'py.u08': ('Testudo', 'a tortoise that checks everything twice'),
-    'py.u09': ('Scrollworm', 'a worm that nests in saved files'),
-    'py.u10': ('Patternfox', 'a fox that hunts in text'),
-    'py.u11': ('Classaur', 'a dinosaur built from smaller parts'),
-    'py.u12': ('Keystone', 'the stone that holds a whole arch together'),
-    'cs.u01': ('Bitmoth', 'a moth whose wing spots flick on and off like bits'),
-    'cs.u03': ('Seekowl', 'an owl that finds things by halving the dark'),
+    'py.u01': ('Inkwisp', 'an ink bottle whose spirit crackles with static and writes in the air'),
+    'py.u02': ('Forkfin', 'a shoal fish whose tail splits three ways, like an if, an elif and an else'),
+    'py.u03': ('Rootloop', 'a vine serpent curled in a ring, chasing its own tail until told to stop'),
+    'py.u04': ('Shelfmole', 'a mole with a cabinet of labelled drawers grown into its back'),
+    'py.u05': ('Echobell', 'a storm bell that stays silent until it is called, then answers'),
+    'py.u06': ('Snagback', 'a cinder beetle whose burrs catch every error that falls on it'),
+    'py.u07': ('Kitshell', 'a harbour crab that lives in a stack of borrowed crates'),
+    'py.u08': ('Twicewatch', 'a standing stone with two eyes that checks everything twice'),
+    'py.u09': ('Keepfin', 'a deep-water fish whose lure is a jar with a saved page inside'),
+    'py.u10': ('Glyphweaver', 'a lantern spider whose web lights up where the letters match'),
+    'py.u11': ('Tesserstag', 'a stag forged from separate plates, bolted into one'),
+    'py.u12': ('Archwarden', 'a walking arch held together by its keystone eye'),
+    'cs.u01': ('Flickerray', 'a storm ray whose wing spots flick on and off like bits'),
+    'cs.u03': ('Bisquid', 'a squid that finds things by splitting the dark in half'),
 }
 
 
