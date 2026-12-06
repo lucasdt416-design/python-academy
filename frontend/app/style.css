@@ -648,9 +648,11 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .meter.hp::-moz-progress-bar{background:#7fd6a6}
 .meter.hp.foe::-webkit-progress-value{background:#f0907a}
 .meter.hp.foe::-moz-progress-bar{background:#f0907a}
-.battle-pip{width:min(224px,100%);height:auto;align-self:center}
+.battle-pip{width:min(224px,100%);height:auto;align-self:center;margin-bottom:-8px;position:relative;z-index:1}
 .battle-pip.haloed{filter:drop-shadow(0 0 10px #f6dc9c) drop-shadow(0 0 4px #ffffff)}
-.battle-foe{width:min(224px,100%);align-self:center}
+/* Depth: the foe stands farther back, on the small plinth near the horizon, drawn smaller (5× its grid);
+   your companion stands in front on the big plinth (7×). */
+.battle-foe{width:min(160px,80%);align-self:center;margin-bottom:50px}
 .battle-intent{align-self:start;max-width:190px;text-align:center;padding:10px 12px;background:rgba(23,35,31,.86);color:var(--white);border-radius:12px;display:flex;flex-direction:column;gap:2px}
 .battle-intent small{color:#d9e6dd;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .battle-intent span{font-size:14px;color:#e8efe9}
@@ -681,7 +683,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .spell-cases{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
 .spell-cases li.ok{color:#14402c}
 .spell-cases li.off{color:#6b2a14}
-@media(max-width:620px){.battle-stage{grid-template-columns:1fr 1fr;min-height:0;padding:12px 10px 64px}.battle-name{flex-direction:column;gap:0;font-size:15px}.battle-intent{grid-column:1/-1;grid-row:1;max-width:none}.battle-moves{grid-template-columns:1fr}}
+@media(max-width:620px){.battle-stage{grid-template-columns:1fr 1fr;min-height:0;padding:12px 10px 64px}.battle-foe{width:min(96px,70%);margin-bottom:44px}.battle-name{flex-direction:column;gap:0;font-size:15px}.battle-intent{grid-column:1/-1;grid-row:1;max-width:none}.battle-moves{grid-template-columns:1fr}}
 
 /* ---------- Motion: only for people who have not asked for less ---------- */
 @media(prefers-reduced-motion:no-preference){

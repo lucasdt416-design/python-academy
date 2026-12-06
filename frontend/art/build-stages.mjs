@@ -1,6 +1,7 @@
 // Builds the pixel battle backdrops, one per region (unit), into public/battle/stages/<unit>.svg.
 // A backdrop is 160 × 64 pixels: a dithered sky, two hill ridges, the region's landmarks (small
-// hand-drawn stamps, below), a ground strip, and a plinth on each side for the two fighters. Colours are
+// hand-drawn stamps, below) on a high horizon, ground that recedes toward it, a small far plinth for the
+// foe and a big near one for your companion, and foreground tufts. Colours are
 // softer than the sprites' so the fighters stay in front. Style: art/STYLE.md.
 //
 // Run from frontend/: node art/build-stages.mjs [--check]
@@ -9,7 +10,7 @@ import {join} from 'node:path';
 
 // GROUND is the horizon row; the plinths sit just under it, where the stage puts the fighters' feet.
 // Region rows below are written for a horizon at 50 and moved up by LIFT.
-const W = 160, H = 64, GROUND = 45, LIFT = 50 - GROUND;
+const W = 160, H = 64, GROUND = 36, LIFT = 50 - GROUND;
 const PUBLIC = join(process.cwd(), 'public');
 
 // Landmarks, drawn by hand (a fourth number on a placed landmark draws it at 2× for the region's centrepiece). Letters pick a colour from the stamp's own map; '.' is empty.
@@ -120,19 +121,39 @@ export function stagePixels(unit) {
    for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) { const y = y0 + dy * k + i, x = x0 + dx * k + j; if (y < H && x < W) px[y][x] = s.map[c]; }
   }));
  }
- // Ground: a lit top edge, then texture flecks.
- const [g, gl, gd] = r.ground;
- for (let y = GROUND; y < H; y++) for (let x = 0; x < W; x++) px[y][x] = y === GROUND ? gl : (rand() < 0.06 ? gd : g);
- // Plinths for the fighters, where the sprites' feet land.
- const inDisc = (x, y, cx, cy) => ((x + 0.5 - cx) / 21) ** 2 + ((y + 0.5 - cy) / 3.2) ** 2 <= 1;
- for (const cx of [34, 126]) for (let y = GROUND + 1; y < H; y++) for (let x = 0; x < W; x++) {
-  const cy = GROUND + 5;
-  if (inDisc(x, y, cx, cy)) px[y][x] = inDisc(x, y + 1, cx, cy) ? r.plinth : gl;
-  else if (inDisc(x, y - 1, cx, cy) || inDisc(x, y - 2, cx, cy)) px[y][x] = gd;
+ // Ground that recedes: hazy and light at the horizon, richer toward the front, with furrow lines whose
+ // spacing and flecks whose size grow as they come closer. This is what gives the stage its depth.
+ const [g, gl, gd] = r.ground, depth = y => (y - GROUND) / (H - 1 - GROUND);
+ for (let y = GROUND; y < H; y++) for (let x = 0; x < W; x++) {
+  const d = depth(y);
+  px[y][x] = y === GROUND ? gl : d * 3 * 16 < BAYER[y % 4][x % 4] * 1 + 8 ? gl : g;
  }
+ for (let k = 1; GROUND + Math.round(0.42 * k * k) < H; k++) {
+  if (k < 3) continue;
+  const y = GROUND + Math.round(0.42 * k * k), dash = k + 1, off = (k * 7) % 11;
+  for (let x = 0; x < W; x++) if ((x + off) % (dash * 4) < dash) px[y][x] = gd;
+ }
+ for (let i = 0; i < 70; i++) {
+  const y = GROUND + 2 + Math.floor(rand() ** 0.6 * (H - GROUND - 2)), x = Math.floor(rand() * W), size = depth(y) > 0.6 ? 2 : 1;
+  for (let j = 0; j < size; j++) if (x + j < W) px[y][x + j] = gd;
+ }
+ // Plinths: a small far one for the foe near the horizon, a big near one for your companion in front.
+ const disc = (cx, cy, rx, ry, side) => {
+  const inside = (x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
+  for (let y = GROUND; y < H; y++) for (let x = 0; x < W; x++) {
+   if (inside(x, y)) px[y][x] = inside(x, y + 1) ? (inside(x + 2, y + 1) || x > cx ? r.plinth : gl) : gl;
+   else for (let k = 1; k <= side; k++) if (inside(x, y - k)) { px[y][x] = gd; break; }
+  }
+ };
+ disc(124, GROUND + 6, 15, 2.4, 1);
+ disc(36, GROUND + 16, 27, 4.4, 2);
+ // Foreground tufts at the bottom corners, the nearest layer of all.
+ for (const [x0, flip] of [[1, 1], [153, -1]]) ['..d...', '.dd.d.', 'dddddd'].forEach((row, dy) => [...row].forEach((c, dx) => {
+  if (c === 'd') px[H - 3 + dy][flip > 0 ? x0 + dx : x0 + 5 - dx] = gd;
+ }));
  // A sprinkle in the air: sparks, motes, bubbles or stars.
  const [mote, count] = r.sprinkle;
- for (let i = 0; i < count; i++) { const x = Math.floor(rand() * W), y = Math.floor(rand() * (GROUND - 8)); if (px[y][x] === r.sky[0] || px[y][x] === r.sky[1] || r.sky.includes(px[y][x])) px[y][x] = mote; }
+ for (let i = 0; i < count; i++) { const x = Math.floor(rand() * W), y = Math.floor(rand() * (GROUND - 4)); if (px[y][x] === r.sky[0] || px[y][x] === r.sky[1] || r.sky.includes(px[y][x])) px[y][x] = mote; }
  return px;
 }
 

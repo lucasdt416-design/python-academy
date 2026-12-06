@@ -99,5 +99,10 @@ frame2:
 Each region has its own pixel backdrop, built by `node art/build-stages.mjs` into
 `public/battle/stages/<unit>.svg` (160 × 64, shown cropped from the bottom with `slice`). A backdrop is a
 dithered sky in four bands, two hill ridges, the region's landmarks (small hand-drawn stamps, the
-centrepiece at 2×), a ground strip and two plinths where the fighters' feet land. Backdrop colours are
+centrepiece at 2×) on a high horizon, ground that recedes toward it (hazy at the horizon, furrows and
+flecks growing as they come closer), and foreground tufts.
+
+**Depth:** everyone stays 2D, but the two fighters stand at different distances. The foe is drawn at 5× on a
+small plinth near the horizon; your companion is drawn at 7× on a big plinth in front, slightly overlapping
+the bottom edge. Keep that split when you change the stage layout. Backdrop colours are
 softer and darker than the sprites', so the fighters always read first.
