@@ -49,6 +49,12 @@ The owner asked for cuter designs, a mini dragon, a narwhal and a hammerhead sha
 
 ![Four regions in battle](images/70-stages.png)
 
+## Update 2026-12-06 (later): depth on the battle stage
+
+The owner asked for depth so the fighters aren't standing side by side. Backdrops now have a high horizon, receding ground and a small far plinth for the foe and a big near one for the companion; the foe is drawn at 5× and raised, the companion at 7× in front. Phone layout keeps the same split.
+
+![Depth on desktop and phone](images/70-depth.png)
+
 ## Next
 
 1. A pixel overworld map in the same palette, so walking between regions matches the battles.
