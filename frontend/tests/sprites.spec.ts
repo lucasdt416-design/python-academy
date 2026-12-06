@@ -50,3 +50,12 @@ test('no two sprites are the same drawing', () => {
   seen.set(key, s.file);
  }
 });
+
+test('each region has a pixel backdrop, built and up to date', async () => {
+ const {STAGE_UNITS, stageSvg} = await import('../art/build-stages.mjs');
+ for (const unit of Object.keys(CREATURE_ELEMENT)) expect(STAGE_UNITS, unit).toContain(unit);
+ for (const unit of STAGE_UNITS) {
+  const file = join(PUBLIC, 'battle', 'stages', `${unit}.svg`);
+  expect(readFileSync(file, 'utf8'), `${unit} backdrop is stale: run node art/build-stages.mjs`).toBe(stageSvg(unit));
+ }
+});

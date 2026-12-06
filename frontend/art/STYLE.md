@@ -21,7 +21,7 @@ the SVG, drawn with `shape-rendering="crispEdges"`, and the page shows them with
 
 | What | Grid | Shown at | Faces |
 | --- | --- | --- | --- |
-| Companions (Pip, Wick, Nori, Quill, Bristle, Lumen, Shard) | 32 × 32 | 224 px in battle (7×), 96 px in lists (3×), 64 px on the team bar (2×) | right, toward the foe |
+| Companions (Pip, Wick, Nori, Quill, Embi, Glint, Mallet, Bristle, Lumen, Shard) | 32 × 32 | 224 px in battle (7×), 96 px in lists (3×), 64 px on the team bar (2×) | right, toward the foe |
 | Region creatures (one per unit) | 32 × 32 | 224 px in battle, 96 px in the collection | left, toward the companion |
 | Boss pets | 24 × 24 | at the same pixel size as the others, so they read as small | right |
 
@@ -59,8 +59,9 @@ put it lower for something that floats).
   (objects built from parts). If a silhouette could be any creature, it is not done.
 - **Read at a glance.** Squint at the sprite at 64 px: the outline alone should say what it is. Give each
   one a single dominant shape and one or two features that stick out of it (a flame, antlers, a lure, a claw).
-- **Faces carry the tone.** Companions have big eyes with a white catch-light, blush pixels and soft mouths.
-  Hushed creatures have smaller, sharper eyes (slits, glows, a single great eye), teeth where it fits, nothing gory.
+- **Cute first.** Every face, friend or foe, has big eyes (3 × 4: dark iris, an L-shaped white catch-light top
+  left, see `eye()`), two blush pixels under them and a small smile. No slit pupils, no rows of teeth. Creatures
+  read as a little mischievous through shape and colour, never through a scary face.
 - **Original.** No creature may resemble a character from an existing game, show or toy line. When an idea is
   a common animal (a bat, a crab, an owl), give it a feature that is ours (a gear tail, borrowed crates, a monocle).
 
@@ -92,3 +93,11 @@ frame2:
 
 `label` becomes the SVG's description for screen readers. Pages that show a sprite with its own `alt` text
 (the battle stage, for example) use theirs instead.
+
+## Battle backdrops
+
+Each region has its own pixel backdrop, built by `node art/build-stages.mjs` into
+`public/battle/stages/<unit>.svg` (160 × 64, shown cropped from the bottom with `slice`). A backdrop is a
+dithered sky in four bands, two hill ridges, the region's landmarks (small hand-drawn stamps, the
+centrepiece at 2×), a ground strip and two plinths where the fighters' feet land. Backdrop colours are
+softer and darker than the sprites', so the fighters always read first.

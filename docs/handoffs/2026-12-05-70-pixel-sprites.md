@@ -39,7 +39,17 @@ Status: **in_review**: one pull request from `claude/project-thread-fhgfa0`, bas
 - `backend/tests/test_review.py`: 81 of 81 pass. `npm run typecheck` passes.
 - Not run: `next build` stops in this environment on Next's own security notice for the pinned version; `next dev` renders the arena fine.
 
+## Update 2026-12-06: cuter, three new companions, pixel backdrops
+
+The owner asked for cuter designs, a mini dragon, a narwhal and a hammerhead shark, and pixel backgrounds.
+
+- **Cuter pass:** every face now has big catch-light eyes, blush and a smile (`eye()` and `blush()` rules in STYLE.md); slits and teeth are gone.
+- **Embi** (Ember, coral mini dragon, Ember Hug), **Glint** (Storm, narwhal, Bubble Mend) and **Mallet** (Tide, hammerhead, Hammer Bonk) join as companions after 5, 8 and 11 tamed creatures. They reuse existing signature kinds, so promise 4 is still proved for every lead (battle-rules.spec.ts now plays out all seven).
+- **Backdrops:** one pixel scene per region (`art/build-stages.mjs`), chosen by the creature's unit; `stage-bloom.svg` is kept for the open PRs that still point at it.
+
+![Four regions in battle](images/70-stages.png)
+
 ## Next
 
-1. The stage backdrop (`stage-bloom.svg`) is still a smooth painting; a pixel backdrop per region would finish the look.
+1. A pixel overworld map in the same palette, so walking between regions matches the battles.
 2. A third frame for attacks (a lunge) and a tamed pose, using the same `frame2:` overlay.
