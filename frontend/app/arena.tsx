@@ -20,6 +20,8 @@ const KIND: Record<Card['kind'], string> = {predict: 'Predict', trace: 'Trace', 
 /** Units with their own creature sprite. Sprites are hand-drawn pixel grids (art/sprites/<unit>.txt, style in
  * art/STYLE.md), built to public/battle/creatures/<unit>.svg by art/build-sprites.mjs. */
 const CREATURE_SPRITES = new Set(['py.u01', 'py.u02', 'py.u03', 'py.u04', 'py.u05', 'py.u06', 'py.u07', 'py.u08', 'py.u09', 'py.u10', 'py.u11', 'py.u12', 'cs.u01', 'cs.u03']);
+/** Each region's pixel backdrop (art/build-stages.mjs). */
+export const stageFor = (unit: string) => `/battle/stages/${CREATURE_SPRITES.has(unit) ? unit : 'py.u01'}.svg`;
 export const creatureSprite = (unit: string) => `/battle/creatures/${CREATURE_SPRITES.has(unit) ? unit : 'py.u01'}.svg`;
 export function CreaturePicture({unit, hurt = 0, tamed = false, label}: {unit: string; hurt?: number; tamed?: boolean; label?: string}) {
  return <span className={'creature' + (tamed ? ' tamed' : '') + (hurt ? ' hurt' : '')}>
@@ -82,7 +84,7 @@ function Stage({battle, creature, story, won}: {battle: Battle; creature: Creatu
  const intent = INTENT_TEXT[intentOf(battle)], me = activeOf(battle), hp = battle.team[battle.active].hp, fit = matchup(battle);
  const guards = [battle.halo && 'a thorn halo', battle.veil > 0 && `a kiln veil (${battle.veil} left)`].filter(Boolean).join(' and ');
  return <div className="battle-stage">
-  <img className="battle-backdrop" src="/battle/stage-bloom.svg" alt=""/>
+  <img className="battle-backdrop sprite" src={stageFor(creature.unit)} alt=""/>
   <div className="battle-side pip-side">
    <p className="battle-name">{me.name} <small>{el(me.element)} · {hp} / {me.hp} HP</small></p>
    <progress className="meter hp" value={hp} max={me.hp} aria-label={`${me.name}: ${hp} of ${me.hp} health`}/>
@@ -233,7 +235,7 @@ export default function Arena() {
   </div>}
   <section aria-labelledby="companions-title" className="collection companions">
    <h2 id="companions-title">Your companions</h2>
-   <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, and Quill at three.</p>
+   <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, Quill at three, Embi at five, Glint at eight and Mallet at eleven.</p>
    <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = c.joinsAt <= session.tamed.length; return <li key={id} className={has ? 'has' : 'missing'}>
     {has ? <img className="sprite" src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
     <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : `Joins at ${c.joinsAt} tamed`}</small></span></li>; })}</ul>

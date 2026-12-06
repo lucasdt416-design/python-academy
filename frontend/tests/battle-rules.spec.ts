@@ -5,7 +5,7 @@ import {Battle, COMPANIONS, CompanionId, HIT, Move, SPELL_HEAL, beats, canUse, e
 import {SPELLS, judge, spellFor} from '../app/spells';
 
 const UNITS = ['py.u01', 'py.u02', 'py.u03', 'py.u04', 'py.u05', 'py.u06', 'py.u07', 'py.u08', 'py.u09', 'py.u10', 'py.u11', 'py.u12', 'cs.u01', 'cs.u03'];
-const LEADS: CompanionId[] = ['pip', 'wick', 'nori', 'quill'];
+const LEADS: CompanionId[] = ['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet'];
 
 test('every right answer is one hit, and answering every card right always wins, with any lead and no ward', () => {
  for (const unit of UNITS) for (const lead of LEADS) for (let cards = 1; cards <= 5; cards++) for (const useSignature of [false, true]) {
@@ -114,7 +114,8 @@ test('turns never change the battle passed in; cards running out lets the foe ge
  expect(new Set(UNITS.map(u => patternFor(u).join())).size).toBeGreaterThan(1);
  expect(teamFor(0)).toEqual(['pip', 'wick']);
  expect(teamFor(1)).toEqual(['pip', 'wick', 'nori']);
- expect(teamFor(14)).toEqual(['pip', 'wick', 'nori', 'quill']);
+ expect(teamFor(4)).toEqual(['pip', 'wick', 'nori', 'quill']);
+ expect(teamFor(14)).toEqual(['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet']);
 });
 
 test('spells: the right one for the unit, and judged by output or by returned value', () => {
