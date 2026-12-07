@@ -59,3 +59,9 @@ The owner asked for depth so the fighters aren't standing side by side. Backdrop
 
 1. A pixel overworld map in the same palette, so walking between regions matches the battles.
 2. A third frame for attacks (a lunge) and a tamed pose, using the same `frame2:` overlay.
+
+## Update: companions on a 48 × 48 grid
+
+lucas asked for the characters to keep improving, starting with Pip. All ten companions are redrawn on a 48 × 48 grid and shown at 240 px in battle (5×), so the companion and the 32 × 32 foe (now 160 px, also 5×) share one pixel size. More pixels go into faces, shading and silhouettes rather than bigger pixels. Wick's eye glow is gold so it stays within 18 colours.
+
+![Before and after](70-companions-48.png)

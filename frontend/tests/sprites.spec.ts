@@ -9,11 +9,13 @@ const PUBLIC = join(__dirname, '..', 'public');
 const sprites = loadSprites(), palette = readPalette();
 const byOut = new Map(sprites.map(s => [s.meta.out, s]));
 
-test('every sprite is a square grid of 32 (24 for boss pets) in the shared palette, with a tight set of colours', () => {
+test('every sprite is a square grid (48 for companions, 32 for creatures, 24 for boss pets) in the shared palette, with a tight set of colours', () => {
  expect(sprites.length).toBeGreaterThanOrEqual(32);
  for (const s of sprites) {
-  expect([24, 32], s.file).toContain(s.size);
+  expect([24, 32, 48], s.file).toContain(s.size);
   if (s.size === 24) expect(s.meta.out, s.file).toMatch(/^battle\/pets\//);
+  if (s.size === 32) expect(s.meta.out, s.file).toMatch(/^battle\/creatures\//);
+  if (s.size === 48) expect(s.meta.out, s.file).toMatch(/^battle\/[a-z]+\.svg$/);
   const used = new Set(s.grid.join('').replace(/\./g, ''));
   for (const c of used) expect(palette[c], `${s.file} uses "${c}"`).toBeTruthy();
   // A tight palette per sprite keeps them reading as one set: at most 18 of the palette's colours.

@@ -21,11 +21,11 @@ the SVG, drawn with `shape-rendering="crispEdges"`, and the page shows them with
 
 | What | Grid | Shown at | Faces |
 | --- | --- | --- | --- |
-| Companions (Pip, Wick, Nori, Quill, Embi, Glint, Mallet, Bristle, Lumen, Shard) | 32 × 32 | 224 px in battle (7×), 96 px in lists (3×), 64 px on the team bar (2×) | right, toward the foe |
-| Region creatures (one per unit) | 32 × 32 | 224 px in battle, 96 px in the collection | left, toward the companion |
+| Companions (Pip, Wick, Nori, Quill, Embi, Glint, Mallet, Bristle, Lumen, Shard) | 48 × 48 | 240 px in battle (5×), 96 px in lists (2×), 72 px on the team bar | right, toward the foe |
+| Region creatures (one per unit) | 32 × 32 | 160 px in battle (5×, the same pixel size as the companion), 96 px in the collection | left, toward the companion |
 | Boss pets | 24 × 24 | at the same pixel size as the others, so they read as small | right |
 
-Show sprites at whole multiples of their grid where you can. A 32-grid at 220 px gives pixels of uneven width.
+Companions get the bigger grid because they are the player's own and stand closest: more pixels, not bigger pixels. Show sprites at whole multiples of their grid where you can. A 32-grid at 220 px gives pixels of uneven width.
 
 ## Palette
 
@@ -47,7 +47,7 @@ space, so the grids hold only fills. Interior lines (a mouth, a joint, a crate e
 usually in the darkest step of the local colour rather than in `o`, which keeps faces soft. Colours listed
 on a sprite's `loose:` line get no outline: sparks, web silk, ink trails and glows that float free of the body.
 
-Leave at least one empty pixel on every side and two empty rows at the bottom, for the outline and the
+Inside `c.text()` rows, use a space (not `.`) for "keep what is underneath": a `.` there punches a transparent hole that then gets outlined. Leave at least one empty pixel on every side and two empty rows at the bottom, for the outline and the
 ground shadow the builder adds under the lowest pixels (`shadow: none` for no shadow, or `shadow: <row>` to
 put it lower for something that floats).
 

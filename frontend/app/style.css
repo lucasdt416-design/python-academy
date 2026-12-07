@@ -648,10 +648,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .meter.hp::-moz-progress-bar{background:#7fd6a6}
 .meter.hp.foe::-webkit-progress-value{background:#f0907a}
 .meter.hp.foe::-moz-progress-bar{background:#f0907a}
-.battle-pip{width:min(224px,100%);height:auto;align-self:center;margin-bottom:-8px;position:relative;z-index:1}
+.battle-pip{width:min(240px,100%);height:auto;align-self:center;margin-bottom:-8px;position:relative;z-index:1}
 .battle-pip.haloed{filter:drop-shadow(0 0 10px #f6dc9c) drop-shadow(0 0 4px #ffffff)}
 /* Depth: the foe stands farther back, on the small plinth near the horizon, drawn smaller (5× its grid);
-   your companion stands in front on the big plinth (7×). */
+   your companion stands in front on the big plinth, a 48-grid at 5× so both share one pixel size. */
 .battle-foe{width:min(160px,80%);align-self:center;margin-bottom:50px}
 .battle-intent{align-self:start;max-width:190px;text-align:center;padding:10px 12px;background:rgba(23,35,31,.86);color:var(--white);border-radius:12px;display:flex;flex-direction:column;gap:2px}
 .battle-intent small{color:#d9e6dd;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
@@ -675,7 +675,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .battle-team li.active{border-color:var(--moss2);background:var(--mint)}
 .battle-team li.out{opacity:.6}
 .battle-team li>span:nth-child(2){flex:1}
-.battle-team img{width:64px;height:64px}
+.battle-team img{width:72px;height:72px}
 .companions li img{width:96px;height:96px}
 .spellcraft{margin-bottom:28px}
 .spellcraft ol{margin:0 0 10px}
