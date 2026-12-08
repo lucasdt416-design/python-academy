@@ -30,7 +30,7 @@ export const beats = (a: Element, b: Element) => BEATS[a] === b;
 export const MATCHUP_RULE = 'Grove beats Tide, Tide beats Ember, Ember beats Grove. Storm is neutral.';
 
 export type Signature = 'halo' | 'mend' | 'pin' | 'veil';
-export type CompanionId = 'pip' | 'wick' | 'nori' | 'quill';
+export type CompanionId = 'pip' | 'wick' | 'nori' | 'quill' | 'embi' | 'glint' | 'mallet';
 export type Companion = {id: CompanionId; name: string; element: Element; hp: number; about: string; signature: {kind: Signature; name: string; detail: string}; joinsAt: number};
 export const COMPANIONS: Record<CompanionId, Companion> = {
  pip: {id: 'pip', name: 'Pip', element: 'grove', hp: 100, about: 'a jade orchid drake', joinsAt: 0,
@@ -41,9 +41,16 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
   signature: {kind: 'mend', name: 'Pearl Mend', detail: `A hit, and Nori's team heals ${MEND} each.`}},
  quill: {id: 'quill', name: 'Quill', element: 'storm', hp: 90, about: 'a storm owl hatchling', joinsAt: 3,
   signature: {kind: 'pin', name: 'Lightning Pin', detail: 'A hit, and the foe loses its next attack.'}},
+ embi: {id: 'embi', name: 'Embi', element: 'ember', hp: 100, about: 'a tiny coral dragon cupping a warm ember', joinsAt: 5,
+  signature: {kind: 'veil', name: 'Ember Hug', detail: 'A hit, and the next two attacks are halved.'}},
+ glint: {id: 'glint', name: 'Glint', element: 'storm', hp: 105, about: 'a chubby narwhal with a sparking gold horn', joinsAt: 8,
+  signature: {kind: 'mend', name: 'Bubble Mend', detail: `A hit, and Glint's team heals ${MEND} each.`}},
+ mallet: {id: 'mallet', name: 'Mallet', element: 'tide', hp: 110, about: 'a round hammerhead shark with a tiny mallet', joinsAt: 11,
+  signature: {kind: 'pin', name: 'Hammer Bonk', detail: 'A hit, and the foe loses its next attack.'}},
 };
-export const COMPANION_ORDER: CompanionId[] = ['pip', 'wick', 'nori', 'quill'];
-/** Companions join as creatures are tamed: Pip and Wick from the start, Nori after one, Quill after three. */
+export const COMPANION_ORDER: CompanionId[] = ['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet'];
+/** Companions join as creatures are tamed: Pip and Wick from the start, Nori after one, Quill after three,
+ * Embi after five, Glint after eight and Mallet after eleven. */
 export const teamFor = (tamed: number): CompanionId[] => COMPANION_ORDER.filter(id => COMPANIONS[id].joinsAt <= tamed);
 
 // Each unit's creature has an element, a power and a rhythm (creatures.ts), so a matchup can be planned.

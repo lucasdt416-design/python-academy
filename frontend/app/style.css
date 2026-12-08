@@ -610,7 +610,9 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .arena-out .arena-creature{margin:0;text-align:center;font-size:14px;color:var(--muted)}
 .arena-head{display:grid;grid-template-columns:1fr 200px;gap:24px;align-items:center}
 .arena-creature .meter{width:100%}
-.creature{display:block;width:100%;height:auto}
+/* Pixel sprites (art/STYLE.md): shown at whole multiples of their grid so every pixel is the same size. */
+.sprite{image-rendering:pixelated;image-rendering:crisp-edges}
+.creature{display:block;width:100%}
 .creature img{display:block;width:100%;height:auto}
 /* Hushed: an untamed creature is greyed out, and its colour comes back as hits land (arena.tsx). */
 .creature.hush-4 img{filter:grayscale(.85) contrast(.9)}
@@ -634,7 +636,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .order-buttons .btn{min-width:44px;padding:4px 8px}
 .collection ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px}
 .collection li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
-.collection li .creature{width:84px}
+.collection li .creature{width:96px}
 .collection li.missing{color:var(--muted)}
 .arena-end{padding:16px 0}
 @media(max-width:620px){.arena-head{grid-template-columns:1fr}.arena-creature{max-width:200px}}
@@ -651,9 +653,11 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .meter.hp::-moz-progress-bar{background:#7fd6a6}
 .meter.hp.foe::-webkit-progress-value{background:#f0907a}
 .meter.hp.foe::-moz-progress-bar{background:#f0907a}
-.battle-pip{width:min(220px,100%);height:auto;align-self:center}
+.battle-pip{width:min(240px,100%);height:auto;align-self:center;margin-bottom:-8px;position:relative;z-index:1}
 .battle-pip.haloed{filter:drop-shadow(0 0 10px #f6dc9c) drop-shadow(0 0 4px #ffffff)}
-.battle-foe{width:min(230px,100%);align-self:center}
+/* Depth: the foe stands farther back, on the small plinth near the horizon, drawn smaller (5× its grid);
+   your companion stands in front on the big plinth, a 48-grid at 5× so both share one pixel size. */
+.battle-foe{width:min(160px,80%);align-self:center;margin-bottom:50px}
 .battle-intent{align-self:start;max-width:190px;text-align:center;padding:10px 12px;background:rgba(23,35,31,.86);color:var(--white);border-radius:12px;display:flex;flex-direction:column;gap:2px}
 .battle-intent small{color:#d9e6dd;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .battle-intent span{font-size:14px;color:#e8efe9}
@@ -676,15 +680,15 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .battle-team li.active{border-color:var(--moss2);background:var(--mint)}
 .battle-team li.out{opacity:.6}
 .battle-team li>span:nth-child(2){flex:1}
-.battle-team img{width:44px;height:44px}
-.companions li img{width:84px;height:84px}
+.battle-team img{width:72px;height:72px}
+.companions li img{width:96px;height:96px}
 .spellcraft{margin-bottom:28px}
 .spellcraft ol{margin:0 0 10px}
 .spellcraft .actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .spell-cases{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
 .spell-cases li.ok{color:#14402c}
 .spell-cases li.off{color:#6b2a14}
-@media(max-width:620px){.battle-stage{grid-template-columns:1fr 1fr;min-height:0;padding:12px 10px 64px}.battle-name{flex-direction:column;gap:0;font-size:15px}.battle-intent{grid-column:1/-1;grid-row:1;max-width:none}.battle-moves{grid-template-columns:1fr}}
+@media(max-width:620px){.battle-stage{grid-template-columns:1fr 1fr;min-height:0;padding:12px 10px 64px}.battle-foe{width:min(96px,70%);margin-bottom:44px}.battle-name{flex-direction:column;gap:0;font-size:15px}.battle-intent{grid-column:1/-1;grid-row:1;max-width:none}.battle-moves{grid-template-columns:1fr}}
 
 /* ---------- Motion: only for people who have not asked for less ---------- */
 @media(prefers-reduced-motion:no-preference){
