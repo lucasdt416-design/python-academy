@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Keepfin, a deep-water fish from the drowned archive whose glowing lure is a sealed glass jar holding a rolled-up page">
+<ellipse cx="160" cy="292" rx="100" ry="12" fill="#152f3b" opacity=".2"/>
+<!-- The lure: a stalk ending in a sealed jar, a saved page inside. -->
+<path d="M150 92c-6-40 20-66 58-66 24 0 40 12 44 30" fill="none" stroke="#0f2236" stroke-width="12" stroke-linecap="round"/>
+<path d="M150 92c-6-40 20-66 58-66 24 0 40 12 44 30" fill="none" stroke="#2d6f8f" stroke-width="5" stroke-linecap="round"/>
+<circle cx="254" cy="90" r="34" fill="#c8f4ff" opacity=".35"/>
+<path d="M238 66h32v8c8 4 12 12 12 22v14c0 8-6 12-14 12h-28c-8 0-14-4-14-12V96c0-10 4-18 12-22Z" fill="#dff6fb" stroke="#0f2236" stroke-width="5" stroke-linejoin="round"/>
+<rect x="234" y="56" width="40" height="12" rx="4" fill="#c98a4a" stroke="#0f2236" stroke-width="4"/>
+<rect x="244" y="86" width="20" height="28" rx="4" fill="#f3e6c4" stroke="#0f2236" stroke-width="3"/>
+<path d="M248 96h12M248 104h12" stroke="#2d6f8f" stroke-width="2.5" stroke-linecap="round"/>
+<!-- The body: round and dark, with glowing spots. -->
+<path d="M58 188c0-62 44-104 100-104 58 0 96 42 96 98 0 52-40 90-98 90-54 0-98-30-98-84Z" fill="#23506e" stroke="#0f2236" stroke-width="6" stroke-linejoin="round"/>
+<path d="M90 230c22 24 52 32 80 30" fill="none" stroke="#3e7fa0" stroke-width="10" stroke-linecap="round"/>
+<circle cx="110" cy="130" r="5" fill="#8ff0e0"/><circle cx="96" cy="152" r="4" fill="#8ff0e0"/><circle cx="214" cy="128" r="5" fill="#8ff0e0"/><circle cx="228" cy="152" r="4" fill="#8ff0e0"/><circle cx="208" cy="236" r="4" fill="#8ff0e0"/>
+<!-- Fins and tail. -->
+<path d="M254 184c22-12 40-6 46 6-10 6-12 16-6 28-14 4-30-4-40-12Z" fill="#2d6f8f" stroke="#0f2236" stroke-width="5" stroke-linejoin="round"/>
+<path d="M60 190c-20-6-34 2-38 14 12 2 18 10 18 20 14-2 22-12 22-22Z" fill="#2d6f8f" stroke="#0f2236" stroke-width="5" stroke-linejoin="round"/>
+<path d="M140 86l8-24 10 22 10-20 8 24" fill="#2d6f8f" stroke="#0f2236" stroke-width="5" stroke-linejoin="round"/>
+<!-- Wide jaw with blunt teeth, and a big pale eye. -->
+<path d="M84 196c30 16 86 18 130 2-8 30-34 46-66 46s-56-18-64-48Z" fill="#0f2236"/>
+<path d="M96 200l8 14 8-12 10 14 8-12 10 14 10-14 10 14 8-14 10 12 8-14 10 12 8-14" fill="#e9f3f0" stroke="#0f2236" stroke-width="3" stroke-linejoin="round"/>
+<path d="M84 196c30 16 86 18 130 2" fill="none" stroke="#0f2236" stroke-width="6" stroke-linecap="round"/>
+<circle cx="178" cy="148" r="24" fill="#e9f3f0" stroke="#0f2236" stroke-width="5"/>
+<circle cx="182" cy="150" r="12" fill="#0f2236"/><circle cx="187" cy="144" r="4" fill="#fff"/>
+<path d="M150 126q24-14 50-2" fill="none" stroke="#0f2236" stroke-width="5" stroke-linecap="round"/>
+<!-- Bubbles. -->
+<circle cx="56" cy="110" r="8" fill="none" stroke="#8fd0e0" stroke-width="3"/><circle cx="42" cy="84" r="5" fill="none" stroke="#8fd0e0" stroke-width="3"/>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Forkfin, an upright shoal fish with a crest of counting beads and a tail that splits three ways like a choice">
+<ellipse cx="160" cy="292" rx="80" ry="12" fill="#152f3b" opacity=".2"/>
+<!-- The tail splits into three paths: if, elif, else. -->
+<path d="M150 214c-6 30 0 50 14 62" fill="none" stroke="#163a55" stroke-width="22" stroke-linecap="round"/>
+<path d="M150 214c-6 30 0 50 14 62" fill="none" stroke="#2a8fb0" stroke-width="12" stroke-linecap="round"/>
+<path d="M164 272l-40 8 4-22Z M164 272l0 18-18-4Z M164 272l40 4-10-18Z" fill="#ff9b85" stroke="#163a55" stroke-width="5" stroke-linejoin="round"/>
+<path d="M164 272c-14-4-26-6-36-4M164 272c12-2 24 0 34 2" fill="none" stroke="#ffd1c4" stroke-width="3" stroke-linecap="round"/>
+<!-- An upright body, curved like a question being asked. -->
+<path d="M120 80c-26 26-30 70-16 104 12 30 34 40 52 34 26-8 32-30 24-58-6-22 12-36 22-50 12-18 4-46-20-56-24-10-48 6-62 26Z" fill="#2a8fb0" stroke="#163a55" stroke-width="6" stroke-linejoin="round"/>
+<path d="M124 120c-8 30-4 58 10 78 10 12 26 12 34 2 8-12 0-30-4-46" fill="#bfeaf2"/>
+<path d="M128 140h24M126 158h28M132 176h26M140 194h18" stroke="#2a8fb0" stroke-width="3" stroke-linecap="round"/>
+<!-- Side fin. -->
+<path d="M186 140c26-8 42 6 40 26-16-4-28-2-38 6Z" fill="#ff9b85" stroke="#163a55" stroke-width="5" stroke-linejoin="round"/>
+<!-- Crest: a rod of counting beads, like an abacus. -->
+<path d="M132 62L108 22M146 56l-6-46M162 58l14-42" fill="none" stroke="#163a55" stroke-width="5" stroke-linecap="round"/>
+<circle cx="118" cy="40" r="8" fill="#ffd166" stroke="#163a55" stroke-width="4"/><circle cx="112" cy="28" r="7" fill="#ffd166" stroke="#163a55" stroke-width="4"/>
+<circle cx="142" cy="30" r="8" fill="#ff9b85" stroke="#163a55" stroke-width="4"/>
+<circle cx="170" cy="34" r="8" fill="#ffd166" stroke="#163a55" stroke-width="4"/><circle cx="174" cy="22" r="7" fill="#ffd166" stroke="#163a55" stroke-width="4"/><circle cx="166" cy="46" r="7" fill="#ffd166" stroke="#163a55" stroke-width="4"/>
+<!-- A long snout that bends forward, and a sharp, sizing-you-up eye. -->
+<path d="M196 72c18-2 34 2 46 10-12 8-28 10-44 8Z" fill="#2a8fb0" stroke="#163a55" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="168" cy="74" r="16" fill="#fffaf0" stroke="#163a55" stroke-width="4"/>
+<circle cx="172" cy="76" r="8" fill="#163a55"/><circle cx="175" cy="72" r="3" fill="#fff"/>
+<path d="M150 56q18-10 34 2" fill="none" stroke="#163a55" stroke-width="5" stroke-linecap="round"/>
+<!-- Bubbles. -->
+<circle cx="256" cy="66" r="7" fill="none" stroke="#bfeaf2" stroke-width="3"/><circle cx="268" cy="44" r="4" fill="none" stroke="#bfeaf2" stroke-width="3"/>
+<path d="M60 250q14-8 28 0t28 0M210 240q14-8 28 0t28 0" fill="none" stroke="#7cc6d8" stroke-width="4" stroke-linecap="round"/>
+</svg>

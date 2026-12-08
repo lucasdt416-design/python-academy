@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Twicewatch, a mossy standing stone from the moor with two glowing eyes stacked one above the other and a check mark carved into its chest">
+<ellipse cx="160" cy="292" rx="96" ry="12" fill="#152f3b" opacity=".2"/>
+<!-- Boulder arms. -->
+<path d="M90 160c-30 6-46 30-40 60 4 18 22 24 36 14l12-30Z" fill="#7a8a80" stroke="#2a3a22" stroke-width="6" stroke-linejoin="round"/>
+<path d="M230 160c30 6 46 30 40 60-4 18-22 24-36 14l-12-30Z" fill="#7a8a80" stroke="#2a3a22" stroke-width="6" stroke-linejoin="round"/>
+<!-- The menhir: tall, a little crooked. -->
+<path d="M108 282c-10-60-8-140 8-196 8-30 26-48 48-48s38 20 44 50c12 60 14 132 4 194Z" fill="#9aa89c" stroke="#2a3a22" stroke-width="6" stroke-linejoin="round"/>
+<path d="M126 120c2-30 12-52 28-62" fill="none" stroke="#c9d3c6" stroke-width="7" stroke-linecap="round"/>
+<path d="M190 210l14 6M120 238l12-4M196 120l10 2" stroke="#6b786e" stroke-width="4" stroke-linecap="round"/>
+<!-- Moss and ivy. -->
+<path d="M114 84c10-26 30-42 52-40 20 2 34 18 40 40-12-8-24-4-30 2-10-10-24-10-34 0-8-6-18-6-28-2Z" fill="#6fae52" stroke="#2a3a22" stroke-width="5" stroke-linejoin="round"/>
+<path d="M112 282c4-24 16-30 26-22 6-12 22-14 30-2 10-10 26-4 30 8l14 16Z" fill="#6fae52" stroke="#2a3a22" stroke-width="5" stroke-linejoin="round"/>
+<path d="M206 96c10 20 4 40 12 58" fill="none" stroke="#3f7a35" stroke-width="5" stroke-linecap="round"/>
+<path d="M210 112c10-2 14 4 12 10-8 0-12-4-12-10ZM214 138c10-2 14 4 12 10-8 0-12-4-12-10Z" fill="#8cc46a" stroke="#2a3a22" stroke-width="3"/>
+<!-- Two eyes, one above the other: it checks everything twice. -->
+<ellipse cx="160" cy="108" rx="22" ry="14" fill="#1d2a24" stroke="#2a3a22" stroke-width="4"/>
+<ellipse cx="160" cy="108" rx="12" ry="8" fill="#b6f08a"/><circle cx="160" cy="108" r="4" fill="#1d2a24"/>
+<ellipse cx="160" cy="148" rx="22" ry="14" fill="#1d2a24" stroke="#2a3a22" stroke-width="4"/>
+<ellipse cx="160" cy="148" rx="12" ry="8" fill="#b6f08a"/><circle cx="160" cy="148" r="4" fill="#1d2a24"/>
+<!-- The carved check mark, glowing. -->
+<path d="M132 204l18 18 40-44" fill="none" stroke="#2a3a22" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M132 204l18 18 40-44" fill="none" stroke="#b6f08a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- Moor mist. -->
+<path d="M30 262q20-10 40 0t40 0M220 266q20-10 40 0t40 0" fill="none" stroke="#c9d3c6" stroke-width="5" stroke-linecap="round"/>
+</svg>
