@@ -40,7 +40,7 @@ test('a wrong answer breaks the charge; Ward keeps it; a strong matchup charges 
  expect(b.charge).toBe(1);
  b = takeTurn(b, 'strike', false).battle;
  expect(b.charge).toBe(0);
- // The Packrat is Grove; Wick is Ember, and Ember beats Grove.
+ // The Shelfmole is Grove; Wick is Ember, and Ember beats Grove.
  expect(elementOf('py.u04')).toBe('grove');
  const wick = startBattle(5, 'py.u04', ['wick']);
  expect(matchup(wick)).toBe('strong');

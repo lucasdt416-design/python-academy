@@ -10,6 +10,7 @@ import {Fragment, useEffect, useRef, useState} from 'react';
 import CodeEditor from './code-editor';
 import {Battle, CHARGE_FULL, COMPANIONS, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
 import {CaseReport, Spell, Verdict, judge, spellFor} from './spells';
+import {CREATURES, POWER, lookOf, pictureOf} from './creatures';
 
 type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
 type Creature = {unit: string; name: string; about: string};
@@ -17,15 +18,14 @@ type Session = {cards: Card[]; due: number; ahead: boolean; unlocked: boolean; c
 type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]};
 const KIND: Record<Card['kind'], string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug'};
 
-/** Units with their own creature sprite. Sprites are hand-drawn pixel grids (art/sprites/<unit>.txt, style in
- * art/STYLE.md), built to public/battle/creatures/<unit>.svg by art/build-sprites.mjs. */
-const CREATURE_SPRITES = new Set(['py.u01', 'py.u02', 'py.u03', 'py.u04', 'py.u05', 'py.u06', 'py.u07', 'py.u08', 'py.u09', 'py.u10', 'py.u11', 'py.u12', 'cs.u01', 'cs.u03']);
-/** Each region's pixel backdrop (art/build-stages.mjs). */
-export const stageFor = (unit: string) => `/battle/stages/${CREATURE_SPRITES.has(unit) ? unit : 'py.u01'}.svg`;
-export const creatureSprite = (unit: string) => `/battle/creatures/${CREATURE_SPRITES.has(unit) ? unit : 'py.u01'}.svg`;
-export function CreaturePicture({unit, hurt = 0, tamed = false, label}: {unit: string; hurt?: number; tamed?: boolean; label?: string}) {
- return <span className={'creature' + (tamed ? ' tamed' : '') + (hurt ? ' hurt' : '')}>
-  <img key={hurt} className={'sprite' + (hurt ? ' creature-hit' : '')} src={creatureSprite(unit)} alt={label ?? ''}/>
+/** Each region's pixel backdrop (art/build-stages.mjs); a unit without one shows the first region's. */
+export const stageFor = (unit: string) => `/battle/stages/${CREATURES[unit] ? unit : 'py.u01'}.svg`;
+/** A creature's picture: a hand-drawn pixel sprite (art/sprites/<unit>.txt, style in art/STYLE.md, built by
+ * art/build-sprites.mjs; roster in creatures.ts). Until it is tamed it is hushed: greyed out, and the colour
+ * comes back as hits land (hush, from 0 to 4, is how much health it has left). */
+export function CreaturePicture({unit, hurt = 0, hush = 0, tamed = false, label}: {unit: string; hurt?: number; hush?: number; tamed?: boolean; label?: string}) {
+ return <span className={'creature' + (tamed ? ' tamed' : ` hush-${Math.max(0, Math.min(4, hush))}`)}>
+  <img key={hurt} className={'sprite' + (hurt ? ' creature-hit' : '')} src={pictureOf(unit)} alt={label ?? ''}/>
  </span>;
 }
 
@@ -82,6 +82,7 @@ function turnStory(r: Report, foe: string, down: boolean): string {
 
 function Stage({battle, creature, story, won}: {battle: Battle; creature: Creature; story: string; won: boolean}) {
  const intent = INTENT_TEXT[intentOf(battle)], me = activeOf(battle), hp = battle.team[battle.active].hp, fit = matchup(battle);
+ const look = lookOf(creature.unit);
  const guards = [battle.halo && 'a thorn halo', battle.veil > 0 && `a kiln veil (${battle.veil} left)`].filter(Boolean).join(' and ');
  return <div className="battle-stage">
   <img className="battle-backdrop sprite" src={stageFor(creature.unit)} alt=""/>
@@ -93,9 +94,9 @@ function Stage({battle, creature, story, won}: {battle: Battle; creature: Creatu
   {!battle.result && <div className="battle-intent" aria-label={`Next move of the ${creature.name}`}><small>its next move</small><strong>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Pinned' : intent.name}</strong><span>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Lightning Pin stops its next attack.' : intent.detail}</span>
    {fit && <span className={'battle-fit ' + fit}>{fit === 'strong' ? `${me.name} is strong here` : `${me.name} is weak here`}</span>}</div>}
   <div className="battle-side foe-side">
-   <p className="battle-name">{creature.name} <small>{el(battle.foeElement)} · {battle.foe} / {battle.foeMax} HP</small></p>
+   <p className="battle-name">{creature.name} <small>{el(battle.foeElement)}{look.power === 'steady' ? '' : ` · ${POWER[look.power].name}`} · {battle.foe} / {battle.foeMax} HP</small></p>
    <progress className="meter hp foe" value={battle.foe} max={battle.foeMax || 1} aria-label={`${creature.name}: ${battle.foe} of ${battle.foeMax} health`}/>
-   <div className="battle-foe"><CreaturePicture unit={creature.unit} hurt={battle.foeMax - battle.foe} tamed={won} label={`The ${creature.name}${won ? ', tamed' : ''}`}/></div>
+   <div className="battle-foe"><CreaturePicture unit={creature.unit} hurt={battle.foeMax - battle.foe} hush={Math.ceil(4 * battle.foe / (battle.foeMax || 1))} tamed={won} label={`The ${creature.name}${won ? ', tamed' : ''}`}/></div>
   </div>
   <p className="battle-story" role="status">{story}</p>
  </div>;
@@ -190,7 +191,8 @@ export default function Arena() {
  return <section className="arena" aria-labelledby="arena-title">
   <div className="arena-head">
    <div><p className="kicker">practice arena</p><h1 id="arena-title">{creature ? `Tame the ${creature.name}` : 'The arena'}</h1>
-    {creature && <p className="lead">{`${creature.about[0].toUpperCase()}${creature.about.slice(1)}. Every right answer about lessons you have finished lands a hit.`}</p>}</div>
+    {creature && <p className="lead">{`${creature.about[0].toUpperCase()}${creature.about.slice(1)}. Every right answer about lessons you have finished lands a hit.`}</p>}
+    {creature && lookOf(creature.unit).trait && <p className="muted">How it fights: {lookOf(creature.unit).trait}</p>}</div>
   </div>
   {!session.unlocked && <p className="notice">Finish a lesson's challenge, and questions about it will appear here, spaced out over days so they stick.</p>}
   {session.unlocked && total === 0 && <p className="notice">Nothing to review right now. Come back tomorrow.</p>}
@@ -245,7 +247,7 @@ export default function Arena() {
    <p className="muted">A creature joins when its unit's questions have been answered right five times. It is a record of practice, not a grade.</p>
    <ul>{session.creatures.map(c => { const has = session.tamed.includes(c.unit); return <li key={c.unit} className={has ? 'has' : 'missing'}>
     {has ? <CreaturePicture unit={c.unit} tamed/> : <span className="creature-unknown" aria-hidden="true">?</span>}
-    <span>{has ? c.name : 'Not met yet'}<small>Unit {Number(c.unit.split('.u')[1])}</small></span></li>; })}</ul>
+    <span>{has ? c.name : 'Not met yet'}<small>Unit {Number(c.unit.split('.u')[1])}{has ? ` · ${el(lookOf(c.unit).element)}` : ''}</small></span></li>; })}</ul>
   </section>
  </section>;
 }

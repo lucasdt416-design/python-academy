@@ -1008,6 +1008,14 @@ Each handoff holds its own decisions, bugs and tests.
 | History scan (53) | The repository went public with no secret in its history. What is public: authors' Gmail addresses in commit metadata, and Render resource IDs, which are not credentials. A scanner can run from a checked release archive without adding a dependency |
 | Docs sync (54) | SITE-03 rescoped to what the redesign left; SITE-02 left as questions |
 
+## Creature roster (handoff 67)
+
+Each handoff holds its own decisions, bugs and tests; this is the summary.
+
+| Stage | What was learned |
+| --- | --- |
+| Creature roster (67) | **Fourteen original creatures replace the recoloured shape kit**, each drawn around the idea its unit teaches (a ring for loops, drawers for dictionaries, two stacked eyes for tests). **All names changed**, superseding the 13+ review's "all names stay": Inkling, Bugbear and Patternfox read as other franchises' creatures, and Seekowl and Bitmoth echoed our own Quill and Wick. Elements stayed as #75 set them, because the story's regions were built on them. **Power scales how hard a creature hits, never its health**, so promise 1 holds; the exhaustive play-out test is the real safety check, and a stricter-looking rule ("one heavy in any four turns") turned out to fail even #75's own rhythms. Untamed creatures are hushed (greyed) and colour returns as hits land, from the story |
+
 ## Open, awaiting the owner
 
 Nothing in this table is decided. Each recommendation is the implementer's or the planning chat's, **recommended, not yet confirmed**. The master run's Part 2 boxes were all empty on 2026-11-02 and still were on 2026-11-09, so none of these was answered there.
