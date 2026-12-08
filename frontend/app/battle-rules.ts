@@ -11,6 +11,8 @@
 //    needs a program the learner writes, once a battle, and it heals and charges rather than hits.
 // 4. With every answer right and no ward at all, the lead companion cannot faint in a full session.
 
+import {POWER, lookOf} from './creatures';
+
 export const HIT = 20;
 export const WARD_BLOCK = 0.75;
 export const CHARGE_FULL = 2;
@@ -51,12 +53,9 @@ export const COMPANION_ORDER: CompanionId[] = ['pip', 'wick', 'nori', 'quill', '
  * Embi after five, Glint after eight and Mallet after eleven. */
 export const teamFor = (tamed: number): CompanionId[] => COMPANION_ORDER.filter(id => COMPANIONS[id].joinsAt <= tamed);
 
-// Each unit's creature has an element, so a matchup can be planned.
-export const CREATURE_ELEMENT: Record<string, Element> = {
- 'py.u01': 'storm', 'py.u02': 'tide', 'py.u03': 'grove', 'py.u04': 'grove', 'py.u05': 'storm', 'py.u06': 'ember', 'py.u07': 'tide',
- 'py.u08': 'grove', 'py.u09': 'tide', 'py.u10': 'ember', 'py.u11': 'ember', 'py.u12': 'storm', 'cs.u01': 'storm', 'cs.u03': 'tide',
-};
-export const elementOf = (unit: string): Element => CREATURE_ELEMENT[unit] ?? 'storm';
+// Each unit's creature has an element, a power and a rhythm (creatures.ts), so a matchup can be planned.
+export const elementOf = (unit: string): Element => lookOf(unit).element;
+export const powerOf = (unit: string): number => POWER[lookOf(unit).power].scale;
 
 export type Intent = 'strike' | 'heavy' | 'rest';
 export const INTENT_DAMAGE: Record<Intent, number> = {strike: 10, heavy: 25, rest: 0};
@@ -66,17 +65,8 @@ export const INTENT_TEXT: Record<Intent, {name: string; detail: string}> = {
  rest: {name: 'Catching its breath', detail: 'It will not attack this turn.'},
 };
 
-// Each unit's creature fights to one of these rhythms, so the intent can be read and planned for.
-const PATTERNS: Intent[][] = [
- ['strike', 'heavy', 'rest'],
- ['rest', 'strike', 'heavy'],
- ['strike', 'strike', 'heavy', 'rest'],
-];
-export function patternFor(unit: string): Intent[] {
- let sum = 0;
- for (const ch of unit) sum += ch.charCodeAt(0);
- return PATTERNS[sum % PATTERNS.length];
-}
+// Each unit's creature fights to its own rhythm (creatures.ts), so the intent can be read and planned for.
+export const patternFor = (unit: string): Intent[] => lookOf(unit).rhythm;
 
 export type Move = 'strike' | 'signature' | 'ward' | 'swap' | 'spell';
 export type Fighter = {id: CompanionId; hp: number};
@@ -87,6 +77,7 @@ export type Battle = {
  foe: number;
  foeMax: number;
  foeElement: Element;
+ foePower: number;
  charge: number;
  halo: boolean;
  veil: number;
@@ -102,7 +93,7 @@ export type Report = {
 
 export function startBattle(cards: number, unit: string, team: CompanionId[] = ['pip']): Battle {
  const ids = team.length ? team : ['pip' as CompanionId];
- return {turn: 0, team: ids.map(id => ({id, hp: COMPANIONS[id].hp})), active: 0, foe: cards * HIT, foeMax: cards * HIT, foeElement: elementOf(unit),
+ return {turn: 0, team: ids.map(id => ({id, hp: COMPANIONS[id].hp})), active: 0, foe: cards * HIT, foeMax: cards * HIT, foeElement: elementOf(unit), foePower: powerOf(unit),
   charge: 0, halo: false, veil: 0, pinned: false, spellUsed: false, pattern: patternFor(unit), result: null};
 }
 
@@ -154,7 +145,7 @@ export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: 
  }
  // The foe acts on whoever is in front now.
  const target = team[active], against = matchup({...b, active, team}, target.id);
- let raw = foe > 0 ? INTENT_DAMAGE[intent] : 0;
+ let raw = foe > 0 ? Math.round(INTENT_DAMAGE[intent] * b.foePower) : 0;
  const usedPin = pinned && raw > 0;
  if (usedPin) { raw = 0; pinned = false; }
  raw = Math.round(raw * (against === 'strong' ? STRONG_TAKEN : against === 'weak' ? WEAK_TAKEN : 1));

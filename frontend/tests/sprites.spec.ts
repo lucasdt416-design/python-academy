@@ -3,7 +3,8 @@ import {test, expect} from '@playwright/test';
 import {readFileSync, existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {loadSprites, readPalette, spriteSvg, secondFrame} from '../art/build-sprites.mjs';
-import {COMPANIONS, CREATURE_ELEMENT} from '../app/battle-rules';
+import {COMPANIONS} from '../app/battle-rules';
+import {CREATURES} from '../app/creatures';
 
 const PUBLIC = join(__dirname, '..', 'public');
 const sprites = loadSprites(), palette = readPalette();
@@ -36,7 +37,7 @@ test('every sprite has a two-frame idle, and the built SVGs are up to date', () 
 
 test('each companion and each unit creature has its sprite, described for screen readers', () => {
  for (const id of Object.keys(COMPANIONS)) expect(byOut.get(`battle/${id}.svg`), id).toBeTruthy();
- for (const unit of Object.keys(CREATURE_ELEMENT)) expect(byOut.get(`battle/creatures/${unit}.svg`), unit).toBeTruthy();
+ for (const unit of Object.keys(CREATURES)) expect(byOut.get(`battle/creatures/${unit}.svg`), unit).toBeTruthy();
  for (const s of sprites) {
   const svg = readFileSync(join(PUBLIC, s.meta.out), 'utf8');
   expect(svg).toContain(`aria-label="${s.meta.label.split(',')[0]},`);
@@ -55,7 +56,7 @@ test('no two sprites are the same drawing', () => {
 
 test('each region has a pixel backdrop, built and up to date', async () => {
  const {STAGE_UNITS, stageSvg} = await import('../art/build-stages.mjs');
- for (const unit of Object.keys(CREATURE_ELEMENT)) expect(STAGE_UNITS, unit).toContain(unit);
+ for (const unit of Object.keys(CREATURES)) expect(STAGE_UNITS, unit).toContain(unit);
  for (const unit of STAGE_UNITS) {
   const file = join(PUBLIC, 'battle', 'stages', `${unit}.svg`);
   expect(readFileSync(file, 'utf8'), `${unit} backdrop is stale: run node art/build-stages.mjs`).toBe(stageSvg(unit));
