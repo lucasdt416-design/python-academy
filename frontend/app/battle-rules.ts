@@ -30,7 +30,7 @@ export const beats = (a: Element, b: Element) => BEATS[a] === b;
 export const MATCHUP_RULE = 'Grove beats Tide, Tide beats Ember, Ember beats Grove. Storm is neutral.';
 
 export type Signature = 'halo' | 'mend' | 'pin' | 'veil';
-export type CompanionId = 'pip' | 'wick' | 'nori' | 'quill' | 'embi' | 'glint' | 'mallet' | 'bristle' | 'lumen' | 'shard';
+export type CompanionId = 'pip' | 'wick' | 'nori' | 'quill' | 'embi' | 'glint' | 'mallet' | 'bristle' | 'lumen' | 'shard' | 'riffle';
 /** joinsAt: creatures tamed before it joins. gift: instead, given by a person on the map for mastering a sidequest (app/sidequests.ts). */
 export type Companion = {id: CompanionId; name: string; element: Element; hp: number; about: string; signature: {kind: Signature; name: string; detail: string}; joinsAt: number; gift?: {from: string; quest: string}};
 export const COMPANIONS: Record<CompanionId, Companion> = {
@@ -58,8 +58,11 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
  shard: {id: 'shard', name: 'Shard', element: 'storm', hp: 95, about: 'a small stone guardian carved from a Keystone sliver, humming with light', joinsAt: Infinity,
   gift: {from: 'Corvane', quest: 'Corvane’s first lesson'},
   signature: {kind: 'pin', name: 'Keystone Hum', detail: 'A hit, and the foe loses its next attack.'}},
+ riffle: {id: 'riffle', name: 'Riffle', element: 'grove', hp: 100, about: 'a paper fox folded from the Quiet Archive’s catalogue cards, leaf-green ears and all', joinsAt: Infinity,
+  gift: {from: 'Tumble', quest: 'Tumble’s one-swap rule'},
+  signature: {kind: 'veil', name: 'Card Shuffle', detail: 'A hit, and the next two attacks are halved.'}},
 };
-export const COMPANION_ORDER: CompanionId[] = ['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet', 'bristle', 'lumen', 'shard'];
+export const COMPANION_ORDER: CompanionId[] = ['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet', 'bristle', 'lumen', 'shard', 'riffle'];
 /** Companions join as creatures are tamed (Pip and Wick from the start, Nori after one, Quill after three,
  * Embi after five, Glint after eight and Mallet after eleven), and gifted ones once their sidequest is mastered. */
 export const teamFor = (tamed: number, gifts: CompanionId[] = []): CompanionId[] => COMPANION_ORDER.filter(id => COMPANIONS[id].gift ? gifts.includes(id) : COMPANIONS[id].joinsAt <= tamed);

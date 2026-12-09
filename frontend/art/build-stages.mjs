@@ -43,6 +43,13 @@ const STAMPS = {
   '...aaaaa...', '..abbcbba..', '.abb...bba.', '.ab.....ba.', 'abb.....bba', 'ab.......ba', 'ab.......ba', 'ab.......ba', 'ab.......ba', 'aa.......aa']},
  rock: {map: {a: '#3b3f52', b: '#5a6178', c: '#7d849c'}, grid: ['..aaa..', '.abcba.', 'abbbbba', 'aaaaaaa']},
  coral: {map: {a: '#c94f7c', b: '#f39bb6'}, grid: ['b.b.b', 'a.a.a', 'aaaa.', '.a...', '.a...']},
+ // The Quiet Archive: tall bookcases with spines in a jumble, a card catalogue (drawers, one left open), hanging lanterns, fallen cards.
+ bookcase: {map: {a: '#2a1e2e', b: '#5a3a3a', c: '#c94f7c', d: '#e9b83c', e: '#6cc0ee', f: '#7fae6a', g: '#a2a9c0'}, grid: [
+  'aaaaaaaaa', 'abbbbbbba', 'acd.efgca', 'aaaaaaaaa', 'agc.dfe.a', 'aaaaaaaaa', 'aedcg.fda', 'aaaaaaaaa', 'af.ecdgca', 'aaaaaaaaa', 'acgd.efea', 'aaaaaaaaa', 'abbbbbbba', 'aa.....aa']},
+ catalogue: {map: {a: '#2a1e2e', b: '#85462f', c: '#c9774a', d: '#e9b83c', e: '#f3e6cf'}, grid: [
+  '.aaaaaaaaaaa.', 'abbbbbbbbbbba', 'acccacccaccca', 'acdcacdcacdca', 'acccacccaccca', 'aaaaaaaaaaaaa', 'acccacccaccca', 'acdcaeeeacdca', 'acccaeeeaccca', 'aaaaaaaaaaaaa', 'acccacccaccca', 'acdcacdcacdca', 'acccacccaccca', 'aaaaaaaaaaaaa', '.a.........a.']},
+ lantern: {map: {a: '#2a1e2e', b: '#ffcf4d', c: '#fff4c8'}, grid: ['..a..', '..a..', '..a..', '.aaa.', 'abcba', 'abbba', '.aaa.']},
+ cards: {map: {a: '#f3e6cf', b: '#c9b07a'}, grid: ['.aa....b', 'aab..aa.', '....aab.']},
 };
 
 // Each region: sky bands (top to bottom), far and near ridges, ground, plinths, landmarks, and a sprinkle.
@@ -83,6 +90,9 @@ const REGIONS = {
  'py.u12': {name: 'The Keystone', sky: ['#1e1838', '#3a2a6a', '#5a4a90', '#8a7ab8'], sun: [80, 0, 0, '#000000'],
   far: ['#3a3460', 30, 4], near: ['#2a2648', 38, 3], ground: ['#4a4a5a', '#64647a', '#38384a'], plinth: '#8a8aa0',
   props: [['arch', 69, 30, 2], ['rock', 14, 44], ['rock', 138, 44]], sprinkle: ['#ddd0ff', 30]},
+ 'py.archive': {name: 'The Quiet Archive', sky: ['#1a1424', '#2a1e34', '#3e2a40', '#5a3e48'], sun: [80, 0, 0, '#000000'],
+  far: ['#2e2236', 28, 2], near: ['#241a2c', 38, 1], ground: ['#5a4038', '#74564a', '#3e2c28'], plinth: '#9a7a5e',
+  props: [['bookcase', 2, 36], ['bookcase', 14, 34], ['lantern', 30, 22], ['catalogue', 67, 26, 2], ['lantern', 112, 20], ['bookcase', 132, 35], ['bookcase', 146, 37], ['cards', 50, 47], ['cards', 100, 48]], sprinkle: ['#e9d8a6', 26]},
 };
 REGIONS['cs.u01'] = {...REGIONS['py.u10'], name: 'The Bitfields'};
 REGIONS['cs.u03'] = {...REGIONS['py.u09'], name: 'The Deep Index'};

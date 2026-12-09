@@ -8,7 +8,7 @@
 // at most 220 characters, so a scene reads in under a minute. Companions talk (the owner, 2026-12-04):
 // Pip is eager and a little boastful, Wick dry and warm, Nori calm and brief, Quill fast and excitable.
 
-export type SpeakerId = 'narrator' | 'moss' | 'pip' | 'wick' | 'nori' | 'quill' | 'oriel' | 'brindle' | 'sela' | 'tamsin' | 'dov' | 'ansel' | 'ren' | 'ilse' | 'corvane';
+export type SpeakerId = 'narrator' | 'moss' | 'pip' | 'wick' | 'nori' | 'quill' | 'oriel' | 'brindle' | 'sela' | 'tamsin' | 'dov' | 'ansel' | 'ren' | 'ilse' | 'corvane' | 'lark' | 'tumble';
 export type Speaker = {name: string; role: string};
 export type Line = {who: SpeakerId; text: string};
 export type Region = {
@@ -49,6 +49,8 @@ export const SPEAKERS: Record<SpeakerId, Speaker> = {
  ren: {name: 'Ren', role: 'Codebreaker'},
  ilse: {name: 'Ilse', role: 'Forge-master'},
  corvane: {name: 'Corvane', role: 'The Archivist'},
+ lark: {name: 'Lark', role: 'Page of the Quiet Archive'},
+ tumble: {name: 'Tumble', role: 'Clockwork card-sorter'},
 };
 
 export const REGIONS: Record<string, Region> = {
@@ -261,6 +263,22 @@ export const REGIONS: Record<string, Region> = {
   ],
   arena: {hushed: 'The Archwarden is frosted grey, humming one low note.', woken: 'The Archwarden rings like a bell, and every lamp on the islands answers.'},
  },
+};
+
+/** After the Keystone: Corvane's own library, the Quiet Archive, opens on the map (app/world.tsx). It
+ *  teaches sorting, the first topic no unit covers yet. Shown in the map panel, never on a lesson page. */
+export const ARCHIVE = {
+ name: 'The Quiet Archive',
+ trouble: 'Every card in the catalogue was shuffled in the Shattering, so nothing Corvane paused can be found.',
+ sealed: 'A grey door, sealed from the inside. It will not open while the Hush holds the Keystone.',
+ intro: [
+  {who: 'narrator', text: 'Behind Corvane’s grey door, shelves climb into the dark. Cards lie everywhere, like snow that forgot how to melt.'},
+  {who: 'corvane', text: 'This is where I kept everything I paused. Every lamp, every bell, every creature, on a card. Then the Shattering shuffled them all.'},
+  {who: 'lark', text: 'Hi. Lark. I shelve things. Or I did, before I got paused mid-reach. My arm still thinks it is holding a book.'},
+  {who: 'tumble', text: '*click* SORTER ONLINE. *whirr* I compare two cards. I swap two cards. Please give me cards.'},
+  {who: 'quill', text: 'So many cards! If we sort them, can we find anything? Like, anything? Like the weather from three years ago?'},
+  {who: 'corvane', text: 'If they are in order, we can find each thing I paused, and wake it. Properly, this time. Tested.'},
+ ] as Line[],
 };
 
 /** One line of story for each lesson, shown above its first card. Keyed by lesson id. */

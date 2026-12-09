@@ -78,7 +78,7 @@ test('people talk, a sidequest is mastered only when every step is right, and it
  // Pip starts at the Shoals, where a lesson is finished, so Oriel and Marlo have tasks.
  await expect(page.getByRole('button', {name: /^Unit 2, Tallywater Shoals: .*sidequests are waiting/})).toBeVisible();
  await expect(page.getByRole('heading', {name: 'Keepsake shelf'})).toBeVisible();
- await expect(page.getByText('0 of 17 keepsakes collected', {exact: false})).toBeVisible();
+ await expect(page.getByText('0 of 20 keepsakes collected', {exact: false})).toBeVisible();
  await page.getByRole('button', {name: /^Talk to Oriel/}).click();
  await expect(page.getByRole('group', {name: 'Talking with Oriel'})).toContainText('You count. Good.');
  await page.getByRole('button', {name: 'Take on: Three stubborn stones'}).click();
@@ -96,7 +96,7 @@ test('people talk, a sidequest is mastered only when every step is right, and it
  await page.getByRole('button', {name: 'Try again'}).click();
  for (let i = 0; i < 3; i++) { await answerStep(page, 'q.counting-stones', i); await page.getByRole('button', {name: i < 2 ? 'Next step' : 'See how you did'}).click(); }
  await expect(page.getByText('Keepsake: A stone that counts true')).toBeVisible();
- await expect(page.getByText('1 of 17 keepsakes collected', {exact: false})).toBeVisible();
+ await expect(page.getByText('1 of 20 keepsakes collected', {exact: false})).toBeVisible();
  // Kept after a reload, and Oriel remembers.
  await page.reload();
  await expect(page.locator('.keepsakes')).toContainText('A stone that counts true');
@@ -157,5 +157,42 @@ test('a gifted companion: Tamsin’s quest mastered puts Bristle on the shelf, a
  await expect(gifted).toHaveCount(1);
  await expect(gifted).toContainText('Bristle');
  await expect(page.locator('.keepsakes li.has')).toContainText('Bristle joined your team');
- await expect(page.locator('.gifted li.missing')).toHaveCount(2);
+ await expect(page.locator('.gifted li.missing')).toHaveCount(3);
+});
+
+// ---------- The Quiet Archive: after the Keystone, sorting sidequests (ARCHIVE in app/world.tsx) ----------
+const EVERY_LESSON = units.catalog.courses.find(c => c.id === 'py')!.units.flatMap(u => u.lessons.map(l => l.id));
+
+test('the Quiet Archive stays sealed until the Keystone is restored, with no sidequests showing', async ({page}) => {
+ await mockWorld(page, U1_AND_SHOALS);
+ await page.goto('/world');
+ const door = page.getByRole('button', {name: /^After the last unit, The Quiet Archive: .*Sealed until the Keystone is restored\.$/});
+ await expect(door).toBeVisible();
+ await door.click();
+ await expect(page.locator('#region-title')).toContainText('The Quiet Archive');
+ await expect(page.getByText(/sealed from the inside/)).toBeVisible();
+ await expect(page.getByRole('button', {name: /^Talk to/})).toHaveCount(0);
+});
+
+test('with every unit finished, Pip walks into the Archive: the scene plays, and Tumble’s quest gifts Riffle', async ({page}) => {
+ await mockWorld(page, EVERY_LESSON);
+ await page.goto('/world');
+ const map = page.getByRole('group', {name: /^Map\./});
+ await expect(map).toHaveAttribute('aria-label', /Pip is at The Quiet Archive, after the last unit/);
+ await expect(page.getByRole('button', {name: /^After the last unit, The Quiet Archive: .*Unsealed\. 3 sidequests are waiting/})).toBeVisible();
+ await expect(page.locator('.region-backdrop')).toHaveAttribute('src', '/battle/stages/py.archive.svg');
+ await page.getByRole('button', {name: 'Play the scene: behind the grey door'}).click();
+ await expect(page.getByRole('region', {name: 'The Quiet Archive'})).toContainText('shelves climb into the dark');
+ await page.getByRole('button', {name: 'Skip the story'}).click();
+ await expect(page.getByRole('button', {name: /^Talk to (Corvane|Lark|Tumble)/})).toHaveCount(3);
+ await page.getByRole('button', {name: /^Talk to Tumble/}).click();
+ await page.getByRole('button', {name: 'Take on: Tumble’s one-swap rule'}).click();
+ for (let i = 0; i < 3; i++) { await answerStep(page, 'q.one-swap', i); await page.getByRole('button', {name: i < 2 ? 'Next step' : 'See how you did'}).click(); }
+ await expect(page.getByText('Keepsake: A brass comparison cog')).toBeVisible();
+ await expect(page.locator('.gifted li.has')).toContainText('Riffle');
+ await expect(page.locator('.keepsakes li.has')).toContainText('Riffle joined your team');
+ // Walking back from the Archive reaches the Keystone.
+ await map.focus();
+ await page.keyboard.press('ArrowLeft');
+ await expect(page.locator('#region-title')).toContainText('The Keystone');
 });
