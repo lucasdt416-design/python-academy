@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Bristle, a round cinder hedgehog whose quills glow like coals at the tips, with a soot-grey face and a tiny toll token on a cord">
+<ellipse cx="160" cy="286" rx="92" ry="12" fill="#3a2a22" opacity=".2"/>
+<!-- Quills: dark charcoal spikes with glowing coal tips, fanned behind the round body. -->
+<g stroke="#2e2220" stroke-width="4" stroke-linejoin="round">
+<path d="M70 190 26 168l50-6Z" fill="#4a3a36"/><path d="m78 150-38-38 54 14Z" fill="#4a3a36"/><path d="m104 116-14-52 40 38Z" fill="#4a3a36"/>
+<path d="m142 98 6-56 24 50Z" fill="#4a3a36"/><path d="m184 100 30-48 2 56Z" fill="#4a3a36"/><path d="m220 122 46-30-18 50Z" fill="#4a3a36"/>
+<path d="m240 160 52-10-38 40Z" fill="#4a3a36"/><path d="m244 200 46 20-50 4Z" fill="#4a3a36"/>
+</g>
+<g fill="#f08a3c"><path d="m26 168 18 0-8 6Z"/><path d="m40 112 14 6-9 5Z"/><path d="m90 64 10 12-10 2Z"/><path d="m148 42 6 15-10-2Z"/><path d="m214 52-2 16-8-6Z"/><path d="m266 92-8 12-4-10Z"/><path d="m292 150-10 10-2-10Z"/><path d="m290 220-14 2 4-10Z"/></g>
+<g fill="#ffd36b"><circle cx="31" cy="168" r="3"/><circle cx="45" cy="115" r="3"/><circle cx="93" cy="69" r="3"/><circle cx="149" cy="47" r="3"/><circle cx="212" cy="57" r="3"/><circle cx="262" cy="96" r="3"/><circle cx="287" cy="152" r="3"/><circle cx="285" cy="219" r="3"/></g>
+<!-- Round body: warm clay brown with ember speckles. -->
+<path d="M66 206c-4-62 42-108 98-108 60 0 100 46 96 106-3 46-44 72-98 72-56 0-93-26-96-70Z" fill="#7a4b34" stroke="#2e2220" stroke-width="5" stroke-linejoin="round"/>
+<path d="M88 160c18-34 48-50 80-50 26 0 50 10 66 28-26-10-58-12-86-2-24 8-44 18-60 24Z" fill="#9a603f"/>
+<g fill="#e7743a" opacity=".85"><circle cx="112" cy="140" r="5"/><circle cx="214" cy="146" r="4"/><circle cx="236" cy="188" r="5"/><circle cx="96" cy="196" r="4"/><circle cx="168" cy="122" r="4"/></g>
+<!-- Face: soft soot-grey muzzle, big bright eyes, ember-pink cheeks. -->
+<path d="M106 214c0-38 24-62 54-62s54 24 54 62c0 30-24 50-54 50s-54-20-54-50Z" fill="#cdbfb6" stroke="#2e2220" stroke-width="4"/>
+<path d="M116 200c6-26 24-40 44-40 22 0 38 14 44 36-14-10-28-14-44-14-18 0-32 6-44 18Z" fill="#e6dbd2"/>
+<ellipse cx="136" cy="204" rx="13" ry="17" fill="#2e2220"/><ellipse cx="184" cy="204" rx="13" ry="17" fill="#2e2220"/>
+<ellipse cx="131" cy="198" rx="5" ry="6" fill="#fff8ee"/><ellipse cx="179" cy="198" rx="5" ry="6" fill="#fff8ee"/>
+<circle cx="141" cy="211" r="2.5" fill="#f4b37a"/><circle cx="189" cy="211" r="2.5" fill="#f4b37a"/>
+<ellipse cx="160" cy="228" rx="9" ry="6" fill="#2e2220"/>
+<path d="m150 242 10 6 10-6" fill="none" stroke="#2e2220" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="118" cy="230" rx="10" ry="6" fill="#ef9b7c" opacity=".7"/><ellipse cx="202" cy="230" rx="10" ry="6" fill="#ef9b7c" opacity=".7"/>
+<!-- Little paws and a toll token on a cord, from Tamsin's bridge. -->
+<ellipse cx="124" cy="276" rx="18" ry="9" fill="#5c3a2a" stroke="#2e2220" stroke-width="4"/><ellipse cx="196" cy="276" rx="18" ry="9" fill="#5c3a2a" stroke="#2e2220" stroke-width="4"/>
+<path d="M132 254c10 10 46 10 56 0" fill="none" stroke="#3b2a24" stroke-width="3"/>
+<circle cx="160" cy="266" r="10" fill="#e8b64c" stroke="#7a5220" stroke-width="3"/><path d="M156 266h8" stroke="#7a5220" stroke-width="2.5" stroke-linecap="round"/>
+<!-- Drifting sparks. -->
+<path d="m54 230 3-7 4 7 7 3-7 3-4 7-3-7-7-3Zm212-14 3-6 3 6 6 3-6 3-3 6-3-6-6-3Z" fill="#ffcf6a"/>
+</svg>
