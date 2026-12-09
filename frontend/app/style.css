@@ -486,7 +486,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
  body{font-size:16px}
  .wrap{padding:0 16px}
  .site-header{padding:10px 16px;gap:4px 12px}
- .nav{order:3;flex-basis:100%;margin:0 0 -4px -12px}
+ .nav{order:3;flex-basis:100%;flex-wrap:wrap;margin:0 0 -4px -12px}
  .hero{padding:36px 0}
  .band{padding:48px 0}
  .flow{grid-template-columns:1fr}
@@ -610,7 +610,9 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .arena-out .arena-creature{margin:0;text-align:center;font-size:14px;color:var(--muted)}
 .arena-head{display:grid;grid-template-columns:1fr 200px;gap:24px;align-items:center}
 .arena-creature .meter{width:100%}
-.creature{display:block;width:100%;height:auto}
+/* Pixel sprites (art/STYLE.md): shown at whole multiples of their grid so every pixel is the same size. */
+.sprite{image-rendering:pixelated;image-rendering:crisp-edges}
+.creature{display:block;width:100%}
 .creature img{display:block;width:100%;height:auto}
 /* Hushed: an untamed creature is greyed out, and its colour comes back as hits land (arena.tsx). */
 .creature.hush-4 img{filter:grayscale(.85) contrast(.9)}
@@ -634,7 +636,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .order-buttons .btn{min-width:44px;padding:4px 8px}
 .collection ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px}
 .collection li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
-.collection li .creature{width:84px}
+.collection li .creature{width:96px}
 .collection li.missing{color:var(--muted)}
 .arena-end{padding:16px 0}
 @media(max-width:620px){.arena-head{grid-template-columns:1fr}.arena-creature{max-width:200px}}
@@ -651,9 +653,11 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .meter.hp::-moz-progress-bar{background:#7fd6a6}
 .meter.hp.foe::-webkit-progress-value{background:#f0907a}
 .meter.hp.foe::-moz-progress-bar{background:#f0907a}
-.battle-pip{width:min(220px,100%);height:auto;align-self:center}
+.battle-pip{width:min(240px,100%);height:auto;align-self:center;margin-bottom:-8px;position:relative;z-index:1}
 .battle-pip.haloed{filter:drop-shadow(0 0 10px #f6dc9c) drop-shadow(0 0 4px #ffffff)}
-.battle-foe{width:min(230px,100%);align-self:center}
+/* Depth: the foe stands farther back, on the small plinth near the horizon, drawn smaller (5× its grid);
+   your companion stands in front on the big plinth, a 48-grid at 5× so both share one pixel size. */
+.battle-foe{width:min(160px,80%);align-self:center;margin-bottom:50px}
 .battle-intent{align-self:start;max-width:190px;text-align:center;padding:10px 12px;background:rgba(23,35,31,.86);color:var(--white);border-radius:12px;display:flex;flex-direction:column;gap:2px}
 .battle-intent small{color:#d9e6dd;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .battle-intent span{font-size:14px;color:#e8efe9}
@@ -676,15 +680,15 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .battle-team li.active{border-color:var(--moss2);background:var(--mint)}
 .battle-team li.out{opacity:.6}
 .battle-team li>span:nth-child(2){flex:1}
-.battle-team img{width:44px;height:44px}
-.companions li img{width:84px;height:84px}
+.battle-team img{width:72px;height:72px}
+.companions li img{width:96px;height:96px}
 .spellcraft{margin-bottom:28px}
 .spellcraft ol{margin:0 0 10px}
 .spellcraft .actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .spell-cases{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
 .spell-cases li.ok{color:#14402c}
 .spell-cases li.off{color:#6b2a14}
-@media(max-width:620px){.battle-stage{grid-template-columns:1fr 1fr;min-height:0;padding:12px 10px 64px}.battle-name{flex-direction:column;gap:0;font-size:15px}.battle-intent{grid-column:1/-1;grid-row:1;max-width:none}.battle-moves{grid-template-columns:1fr}}
+@media(max-width:620px){.battle-stage{grid-template-columns:1fr 1fr;min-height:0;padding:12px 10px 64px}.battle-foe{width:min(96px,70%);margin-bottom:44px}.battle-name{flex-direction:column;gap:0;font-size:15px}.battle-intent{grid-column:1/-1;grid-row:1;max-width:none}.battle-moves{grid-template-columns:1fr}}
 
 /* ---------- Motion: only for people who have not asked for less ---------- */
 @media(prefers-reduced-motion:no-preference){
@@ -746,6 +750,26 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .live-end{font-weight:600;margin:10px 0 0}
 .live-row input,.live-row button{height:48px;padding-top:0;padding-bottom:0;margin:0}
 
+/* Story (story-scene.tsx, docs/plan/story.md): a strip above a lesson's first card, and a dialogue scene. Flat, no shadows. */
+.story-strip{border-left:5px solid var(--slate);padding:4px 0 4px 16px;margin:0 0 18px;font-size:15px}
+.story-strip p{margin:0 0 6px}
+.story-place{color:var(--moss2)}
+.story-beat{font-size:17px;color:var(--ink)}
+.story-scene{background:var(--night);color:var(--cream);border-radius:var(--radius);padding:20px 24px;margin:0 0 20px}
+.story-scene .kicker{color:var(--amber-light)}
+.story-line{min-height:4.5em}
+.story-speaker{margin:0 0 4px;font-size:14px;font-family:var(--mono);letter-spacing:.04em;color:var(--amber-light)}
+.story-speaker span{color:#c9d8cc}
+.story-line.villain .story-speaker strong{color:#d8c2e0}
+.story-text{margin:0;font-size:18px;line-height:1.55}
+.story-line.narrator .story-text{font-style:italic;color:#e3ecdf}
+.story-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.story-count{font-family:var(--mono);font-size:13px;color:#c9d8cc;margin-right:auto}
+.story-scene button:not(.primary){background:transparent;color:var(--cream);border:1px solid #c9d8cc}
+.story-scene button:disabled{opacity:.45}
+.story-replay{text-align:center;margin:18px 0 0}
+.story-scene button:not(.primary):hover{background:var(--forest)}
+.story-scene .primary,.story-scene .primary:hover{background:var(--amber);border-color:var(--amber);color:var(--night)}
 /* ---------- Projects (E1) ---------- */
 .btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
 .btn.quiet:hover{background:var(--mint);color:var(--forest)}
@@ -811,3 +835,65 @@ label.ws-open{margin:0;font-family:var(--mono);font-size:16px;color:var(--forest
  .workspace .code-editor textarea{min-height:300px}
  .ws-status{margin-left:0;flex-basis:100%}
 }
+
+/* ---------- Overworld (world.tsx) ---------- */
+.world{max-width:1000px}
+.world-map{position:relative;margin:16px 0;border-radius:var(--radius);overflow:hidden;aspect-ratio:1000/620}
+.world-map:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.world-map svg{position:absolute;inset:0;width:100%;height:100%}
+.world-sea{fill:#3f86a6}
+.world-land{fill:#8fbf72;stroke:#e8dcae;stroke-width:14}
+.world-path{fill:none;stroke:#f4ead2;stroke-width:10;stroke-dasharray:2 16;stroke-linecap:round}
+.world-spots{list-style:none;margin:0;padding:0}
+.world-spot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.world-node{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid #22343a;background:var(--white);font-weight:800;display:grid;place-items:center}
+.world-node.done{background:#cdeedd}
+.world-node.started{background:var(--amber-light)}
+.world-node.soon{background:#d9dedb;color:var(--muted)}
+.world-node.here{box-shadow:0 0 0 5px #f6dc9c}
+.world-label{font-size:12px;font-weight:700;background:rgba(23,35,31,.8);color:#fff;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.world-pip{position:absolute;width:9%;transform:translate(-50%,-105%);pointer-events:none}
+.world-panel{border-top:1px solid var(--line);padding-top:12px}
+.world-panel .actions{display:flex;gap:10px;flex-wrap:wrap}
+.region-backdrop{display:block;width:100%;aspect-ratio:160/40;object-fit:cover;object-position:50% 25%;image-rendering:pixelated;border-radius:var(--radius);margin-bottom:8px}
+@media(max-width:620px){.world-label{display:none}.world-node{width:32px;height:32px;min-height:32px;font-size:13px}.world-map{aspect-ratio:auto;height:auto}}
+@media(prefers-reduced-motion:no-preference){.world-pip{transition:left .35s ease,top .35s ease}}
+.world-spot.s-110-520{left:11.0%;top:83.871%}.world-pip.at-110-520{left:11.0%;top:83.871%}.world-spot.s-250-470{left:25.0%;top:75.806%}.world-pip.at-250-470{left:25.0%;top:75.806%}.world-spot.s-380-520{left:38.0%;top:83.871%}.world-pip.at-380-520{left:38.0%;top:83.871%}.world-spot.s-500-440{left:50.0%;top:70.968%}.world-pip.at-500-440{left:50.0%;top:70.968%}.world-spot.s-420-330{left:42.0%;top:53.226%}.world-pip.at-420-330{left:42.0%;top:53.226%}.world-spot.s-270-300{left:27.0%;top:48.387%}.world-pip.at-270-300{left:27.0%;top:48.387%}.world-spot.s-150-210{left:15.0%;top:33.871%}.world-pip.at-150-210{left:15.0%;top:33.871%}.world-spot.s-290-120{left:29.0%;top:19.355%}.world-pip.at-290-120{left:29.0%;top:19.355%}.world-spot.s-450-170{left:45.0%;top:27.419%}.world-pip.at-450-170{left:45.0%;top:27.419%}.world-spot.s-600-250{left:60.0%;top:40.323%}.world-pip.at-600-250{left:60.0%;top:40.323%}.world-spot.s-740-180{left:74.0%;top:29.032%}.world-pip.at-740-180{left:74.0%;top:29.032%}.world-spot.s-870-90{left:87.0%;top:14.516%}.world-pip.at-870-90{left:87.0%;top:14.516%}.world-spot.s-920-300{left:92.0%;top:48.387%}.world-pip.at-920-300{left:92.0%;top:48.387%}
+
+/* ---------- People and sidequests on the map (npc-talk.tsx) ---------- */
+.people{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.people h3{margin:0 0 8px}
+.people-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:10px 18px}
+.people-list li{display:flex;align-items:center;gap:10px}
+.person{position:relative}
+.quest-mark,.world-quest{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--amber);color:var(--night);font-weight:800;font-size:14px;line-height:1}
+.world-node{position:relative}
+.world-quest{position:absolute;top:-8px;right:-10px;width:20px;height:20px;border:2px solid #22343a}
+.talk,.quest{background:var(--discover-bg);border-left:5px solid var(--amber);border-radius:10px;padding:14px 16px;margin:10px 0;display:grid;gap:10px;justify-items:start}
+.talk p,.quest p{margin:0}
+.talk-line strong{color:var(--amber-d)}
+.quest h3:focus{outline:none}.quest h3:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.quest .prediction,.quest .feedback,.quest-code,.quest .order-lines{width:100%;margin:0}
+.quest-code figcaption{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.quest-code pre{margin:0}
+.tile-text{font-family:var(--sans)}
+.tile-code code{white-space:pre-wrap;background:none;padding:0}
+.order-lines.plain li code{font-family:var(--sans);white-space:normal}
+.quest-typed{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.quest-typed input{font-family:var(--mono);min-height:48px;max-width:16em}
+.quest-done{color:var(--forest)}
+.keepsake{background:var(--white);border:2px solid var(--amber);border-radius:12px;padding:10px 14px}
+.keepsake strong{font-family:var(--serif);color:var(--amber-d);font-size:18px}
+.journal{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+.keepsakes{list-style:none;padding:0;margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.keepsakes li,.gifted li{display:flex;gap:12px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.keepsakes li>span:last-child,.gifted li>span:last-child{display:grid;gap:2px}
+.keepsakes small,.gifted small{font-size:14px;color:var(--muted)}
+.keepsakes li.missing,.gifted li.missing{background:var(--line-soft);border-style:dashed}
+.keepsake-icon{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--amber-light);border:2px solid var(--amber);font-family:var(--serif);font-weight:800;font-size:22px;color:var(--amber-d);overflow:hidden}
+.keepsake-icon img{width:44px;height:44px}
+.missing .keepsake-icon{background:var(--white);border-color:var(--border);color:var(--muted)}
+.journal h3{margin:20px 0 4px}
+.gifted{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.gifted img{width:72px;height:72px;flex:none}
+.gifted .creature-unknown{flex:none;width:72px;height:72px}
