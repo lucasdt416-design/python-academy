@@ -1021,6 +1021,11 @@ Each handoff holds its own decisions, bugs and tests; this is the summary.
 | Stage | What was learned |
 | --- | --- |
 | People and sidequests (69) | **Sidequests practise, they do not award XP:** a keepsake is given once, the first time all three steps are right in one go, and kept in the browser only, so nothing on the server changes. Each step names its way of learning, and Marlo the Wayfarer shows JavaScript, SQL and Git next to Python the learner already knows. Every Python answer was run in CPython before shipping. A test that picked a choice by partial text clicked "high, then middle" instead of "high"; choices are now picked by exact name |
+## The story (handoff 66)
+
+| Stage | What was learned |
+| --- | --- |
+| Story and villain (66) | **The story lives around lessons, not in them:** `frontend/app/story.ts`, so no challenge version or API fixture changes. The villain's mistake (one person, no tests) is what the course teaches against, so the story never argues with a lesson. A scene that opens by itself must not take focus. The unit 1 snapshot test now reads the lesson without the story strip, which has its own tests |
 
 ## Open, awaiting the owner
 
@@ -1070,6 +1075,8 @@ Nothing in this table is decided. Each recommendation is the implementer's or th
 | Add a gitleaks scan to CI (a new pinned action or binary, so it needs a yes) | Handoff 53 | Yes, pinned by commit, scanning new commits only |
 | Sidequests: keep the journal in the browser, or save it on the server so it follows the learner? | Handoff 69 | Browser for now; server storage with the companion friendship work |
 | Sidequests: should mastering one give XP? | Handoff 69 | No: keepsakes only, so XP keeps measuring lessons |
+| Story: Corvane asks to learn at the end, rather than being defeated | Handoff 66 | Keep |
+| Story for Computer Science | Handoff 66 | Decide when CS has three units |
 
 ---
 
