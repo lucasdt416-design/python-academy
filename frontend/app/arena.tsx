@@ -11,7 +11,7 @@ import CodeEditor from './code-editor';
 import {Battle, CHARGE_FULL, COMPANIONS, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
 import {giftsIn, readJournal} from './sidequests';
 import {CaseReport, Spell, Verdict, judge, spellFor} from './spells';
-import {POWER, lookOf, pictureOf} from './creatures';
+import {CREATURES, POWER, lookOf, pictureOf} from './creatures';
 
 type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
 type Creature = {unit: string; name: string; about: string};
@@ -19,11 +19,14 @@ type Session = {cards: Card[]; due: number; ahead: boolean; unlocked: boolean; c
 type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]};
 const KIND: Record<Card['kind'], string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug'};
 
-/** A creature's picture (creatures.ts). Until it is tamed it is hushed: greyed out, and the colour comes
- * back as hits land (hush, from 0 to 4, is how much health it has left). */
+/** Each region's pixel backdrop (art/build-stages.mjs); a unit without one shows the first region's. */
+export const stageFor = (unit: string) => `/battle/stages/${CREATURES[unit] ? unit : 'py.u01'}.svg`;
+/** A creature's picture: a hand-drawn pixel sprite (art/sprites/<unit>.txt, style in art/STYLE.md, built by
+ * art/build-sprites.mjs; roster in creatures.ts). Until it is tamed it is hushed: greyed out, and the colour
+ * comes back as hits land (hush, from 0 to 4, is how much health it has left). */
 export function CreaturePicture({unit, hurt = 0, hush = 0, tamed = false, label}: {unit: string; hurt?: number; hush?: number; tamed?: boolean; label?: string}) {
  return <span className={'creature' + (tamed ? ' tamed' : ` hush-${Math.max(0, Math.min(4, hush))}`)}>
-  <img key={hurt} className={hurt ? 'creature-hit' : undefined} src={pictureOf(unit)} alt={label ?? ''}/>
+  <img key={hurt} className={'sprite' + (hurt ? ' creature-hit' : '')} src={pictureOf(unit)} alt={label ?? ''}/>
  </span>;
 }
 
@@ -83,11 +86,11 @@ function Stage({battle, creature, story, won}: {battle: Battle; creature: Creatu
  const look = lookOf(creature.unit);
  const guards = [battle.halo && 'a thorn halo', battle.veil > 0 && `a kiln veil (${battle.veil} left)`].filter(Boolean).join(' and ');
  return <div className="battle-stage">
-  <img className="battle-backdrop" src="/battle/stage-bloom.svg" alt=""/>
+  <img className="battle-backdrop sprite" src={stageFor(creature.unit)} alt=""/>
   <div className="battle-side pip-side">
    <p className="battle-name">{me.name} <small>{el(me.element)} · {hp} / {me.hp} HP</small></p>
    <progress className="meter hp" value={hp} max={me.hp} aria-label={`${me.name}: ${hp} of ${me.hp} health`}/>
-   <img key={me.id} className={'battle-pip' + (guards ? ' haloed' : '')} src={`/battle/${me.id}.svg`} alt={`${me.name}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
+   <img key={me.id} className={'battle-pip sprite' + (guards ? ' haloed' : '')} src={`/battle/${me.id}.svg`} alt={`${me.name}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
   </div>
   {!battle.result && <div className="battle-intent" aria-label={`Next move of the ${creature.name}`}><small>its next move</small><strong>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Pinned' : intent.name}</strong><span>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Lightning Pin stops its next attack.' : intent.detail}</span>
    {fit && <span className={'battle-fit ' + fit}>{fit === 'strong' ? `${me.name} is strong here` : `${me.name} is weak here`}</span>}</div>}
@@ -204,7 +207,7 @@ export default function Arena() {
    {spell && <button type="button" className="battle-move move-spell" disabled={!canUse(battle, 'spell')} onClick={() => setMove('spell')}><strong>Spellcraft</strong><small>{canUse(battle, 'spell') ? MOVE_TEXT.spell.detail : 'Already cast this battle.'}</small></button>}
    {battle.team.length > 1 && <div className="battle-team" role="group" aria-label="Your team"><p><strong>Team</strong> <small>Swapping takes your turn; the creature then attacks whoever steps in.</small></p>
     <ul>{battle.team.map((f, i) => { const c = COMPANIONS[f.id], fit = matchup(battle, f.id); return <li key={f.id} className={i === battle.active ? 'active' : f.hp <= 0 ? 'out' : undefined}>
-     <img src={`/battle/${f.id}.svg`} alt=""/>
+     <img className="sprite" src={`/battle/${f.id}.svg`} alt=""/>
      <span><strong>{c.name}</strong><small>{el(c.element)} · {f.hp} / {c.hp} HP{fit ? (fit === 'strong' ? ' · strong here' : ' · weak here') : ''}</small></span>
      {i === battle.active ? <span className="muted">In front</span> : <button type="button" className="btn small" disabled={!canUse(battle, 'swap', i)} onClick={() => play('swap', null, i)}>{f.hp <= 0 ? 'Knocked out' : `Swap to ${c.name}`}</button>}
     </li>; })}</ul></div>}
@@ -235,9 +238,9 @@ export default function Arena() {
   </div>}
   <section aria-labelledby="companions-title" className="collection companions">
    <h2 id="companions-title">Your companions</h2>
-   <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, and Quill at three. Others are gifts from people on the map, for mastering their sidequests.</p>
+   <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, Quill at three, Embi at five, Glint at eight and Mallet at eleven. Others are gifts from people on the map, for mastering their sidequests.</p>
    <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = teamFor(session.tamed.length, giftsIn(readJournal())).includes(id); return <li key={id} className={has ? 'has' : 'missing'}>
-    {has ? <img src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
+    {has ? <img className="sprite" src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
     <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : c.gift ? `A gift from ${c.gift.from}: master ${c.gift.quest}` : `Joins at ${c.joinsAt} tamed`}</small></span></li>; })}</ul>
   </section>
   <section aria-labelledby="collection-title" className="collection">
