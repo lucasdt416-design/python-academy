@@ -120,16 +120,17 @@ test('the battle: the next move is shown, Ward needs no question, and two hits i
  await page.goto('/practice');
  const intent = page.getByLabel('Next move of the Shelfmole'), story = page.locator('.battle-story');
  const pip = (hp: number) => page.getByRole('progressbar', {name: `Pip: ${hp} of 100 health`});
- // The Shelfmole (py.u04) fights to the rhythm rest, strike, heavy.
+ // The Shelfmole (py.u04) fights to the rhythm rest, Drawer Slam (its Shatter), heavy.
  await expect(intent).toContainText('Catching its breath');
  const signature = moves(page).getByRole('button', {name: /^Thorn Halo/});
  await expect(signature).toBeDisabled();
  await answerRight(page, 0);
  await expect(story).toHaveText('Pip lands a hit: 20 damage. The Shelfmole catches its breath.');
  await page.getByRole('button', {name: 'Next turn'}).click();
- await expect(intent).toContainText('Quick hit');
+ await expect(intent).toContainText('Drawer Slam');
+ await expect(intent).toContainText('Breaks any halo or veil');
  await answerRight(page, 1);
- await expect(story).toHaveText('Pip lands a hit: 20 damage. The Shelfmole’s quick hit: 10 taken.');
+ await expect(story).toHaveText('Pip lands a hit: 20 damage. The Shelfmole’s Drawer Slam: 10 taken.');
  await expect(pip(90)).toBeVisible();
  await page.getByRole('button', {name: 'Next turn'}).click();
  // A heavy blow is next: ward. No question is asked and nothing is sent.
@@ -146,8 +147,9 @@ test('the battle: the next move is shown, Ward needs no question, and two hits i
  await page.getByRole('button', {name: 'Next turn'}).click();
  await expect(signature).toBeDisabled();
  await answerRight(page, 3);
- await expect(story).toHaveText('Pip lands a hit: 20 damage. The halo blocks the Shelfmole’s quick hit.');
- await expect(pip(84)).toBeVisible();
+ // Drawer Slam is a Shatter: it breaks the halo instead of being blocked by it.
+ await expect(story).toHaveText('Pip lands a hit: 20 damage. The Shelfmole’s Drawer Slam shatters the guard: 10 taken.');
+ await expect(pip(74)).toBeVisible();
 });
 
 test('swapping: Wick is Ember, strong against the Grove Shelfmole, and steps in for the next blow', async ({page}) => {
@@ -159,9 +161,9 @@ test('swapping: Wick is Ember, strong against the Grove Shelfmole, and steps in 
  await expect(story).toHaveText('Pip steps back and Wick steps in. The Shelfmole catches its breath.');
  await expect(page.getByRole('img', {name: /^Wick, a walking clay kiln/})).toBeVisible();
  await expect(page.getByLabel('Next move of the Shelfmole')).toContainText('Wick is strong here');
- // A strong matchup: one right answer fills the charge, and the quick hit lands softer (10 becomes 8).
+ // A strong matchup: one right answer fills the charge, and the Drawer Slam lands softer (10 becomes 8).
  await answerRight(page, 0);
- await expect(story).toHaveText('Wick lands a hit: 20 damage. It’s strong against the Shelfmole: extra charge. The Shelfmole’s quick hit: 8 taken.');
+ await expect(story).toHaveText('Wick lands a hit: 20 damage. It’s strong against the Shelfmole: extra charge. The Shelfmole’s Drawer Slam: 8 taken.');
  await page.getByRole('button', {name: 'Next turn'}).click();
  await expect(moves(page).getByRole('button', {name: /^Kiln Veil/})).toBeEnabled();
 });
@@ -174,24 +176,28 @@ function fakeWorker(outputs: string[]) {
   self.postMessage({type: 'done'}); };`;
 }
 
-test('Spellcraft: a spell that does not pass costs no turn and says which case is off; one that passes heals and charges', async ({page}) => {
+test('Spellcraft: a spell that does not pass costs no turn and says which case is off; one that passes takes hold with its own effect', async ({page}) => {
  const posted = await mockApi(page);
- let outputs = ['12', '7', '0'];
+ let outputs = ['3', '2', '0'];
  await page.route('**/python-worker.js', route => route.fulfill({contentType: 'text/javascript', body: fakeWorker(outputs)}));
+ // The spell is one of the unit's own, varied by the day: on an even day the Shelfmole's (unit 4) is Mirror mist.
+ await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
  await page.goto('/practice');
- // The Shelfmole is unit 4, so the spell uses a loop.
+ await expect(moves(page).getByRole('button', {name: /^Spellcraft: Mirror mist/})).toContainText('Mist: The next 3 attacks are halved');
  await moves(page).getByRole('button', {name: /^Spellcraft/}).click();
- const spell = page.getByRole('article', {name: 'Rising tide'});
- await expect(spell).toContainText('It is cast when it passes: 3 waves; 5 waves; 1 wave.');
- await spell.getByLabel('Your spell, in Python').fill('waves = int(input())\nprint(sum(range(1, waves + 1)))');
- outputs = ['6', '14', '1'];
+ const spell = page.getByRole('article', {name: 'Mirror mist'});
+ await expect(spell).toContainText('It is cast when it passes: 4 runes: fire, leaf, fire, tide; 2 runes: leaf, leaf; no runes.');
+ await spell.getByLabel('Your spell, in Python').fill('count = int(input())\nprint(len(set(input() for _ in range(count))))');
  await spell.getByRole('button', {name: 'Cast the spell'}).click();
  await expect(spell.getByRole('status')).toContainText('Not yet. No turn was spent.');
- await expect(spell.getByRole('status')).toContainText('Printed 14, but the spell needs 15.');
+ await expect(spell.getByRole('status')).toContainText('Printed 2, but the spell needs 1.');
  await expect(page.locator('.battle-story')).toHaveText('The Shelfmole steps into the ring.');
- outputs = ['6', '15', '1'];
+ outputs = ['3', '1', '0'];
  await spell.getByRole('button', {name: 'Cast the spell'}).click();
- await expect(page.locator('.battle-story')).toHaveText('The spell takes hold: the team heals 0 in all, and the charge is full. The Shelfmole catches its breath.');
+ await expect(page.locator('.battle-story')).toHaveText('The spell takes hold: a mist will halve the next attacks, and the charge is full. The Shelfmole catches its breath.');
+ await expect(page.getByText('Guarded by a veil (3 left)')).toBeVisible();
+ // The spellbook shows the Shelfmole's spells as learned.
+ await expect(page.getByRole('region', {name: 'Your spellbook'}).getByText('Mirror mist')).toBeVisible();
  await expect(moves(page).getByRole('button', {name: /^Spellcraft/})).toBeDisabled();
  await expect(moves(page).getByRole('button', {name: /^Thorn Halo/})).toBeEnabled();
  // Nothing about a spell goes to the API.

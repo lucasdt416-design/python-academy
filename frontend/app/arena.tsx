@@ -8,8 +8,8 @@
 // Cards and answers: backend/app/review.py.
 import {Fragment, useEffect, useRef, useState} from 'react';
 import CodeEditor from './code-editor';
-import {Battle, CHARGE_FULL, COMPANIONS, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
-import {CaseReport, Spell, Verdict, judge, spellFor} from './spells';
+import {Battle, CHARGE_FULL, COMPANIONS, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, SPELL_EFFECTS, activeOf, canUse, intentName, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
+import {CaseReport, SPELLS, Spell, Verdict, judge, spellFor} from './spells';
 import {POWER, lookOf, pictureOf} from './creatures';
 
 type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
@@ -52,40 +52,55 @@ function OrderCard({card, done, onAnswer}: {card: Card; done: Result | null; onA
 const MOVE_TEXT = {
  strike: {name: 'Strike', detail: 'Answer a question. Right lands a hit.'},
  ward: {name: 'Ward', detail: 'No question. Block most of this turn’s attack.'},
- spell: {name: 'Spellcraft', detail: 'Once a battle: write a short program. If it passes, the team heals and the charge fills.'},
+ spell: {name: 'Spellcraft', detail: 'Once a battle: write a short program. If it passes, the spell takes hold.'},
 };
 const moveName = (m: Move, b: Battle) => m === 'signature' ? activeOf(b).signature.name : m === 'swap' ? 'Swap' : MOVE_TEXT[m].name;
 const el = (e: Element) => `${ELEMENT_TEXT[e].mark} ${ELEMENT_TEXT[e].name}`;
 
 /** What happened this turn, in words: the screen reader hears the same story the picture shows. */
-function turnStory(r: Report, foe: string, down: boolean): string {
+function turnStory(r: Report, foe: string, down: boolean, unit = ''): string {
  const who = COMPANIONS[r.actor].name, sig = COMPANIONS[r.actor].signature;
  const fit = r.matchup === 'strong' && r.right ? ' It’s strong against the ' + foe + ': extra charge.' : '';
  const own = r.move === 'ward' ? `${who} wards.`
   : r.move === 'swap' ? `${who} steps back and ${COMPANIONS[r.swappedTo!].name} steps in.`
-  : r.move === 'spell' ? `The spell takes hold: the team heals ${r.healed} in all, and the charge is full.`
+  : r.move === 'spell' ? spellStory(r)
   : !r.right ? `${who}’s spell misses.`
   : r.move === 'signature' ? `${sig.name} lands: ${r.dealt} damage. ${sig.detail.replace(/^A hit, and /, '').replace(/^./, c => c.toUpperCase())}`
   : `${who} lands a hit: ${r.dealt} damage.${fit}`;
  if (down) return `${own} The ${foe} is down before it can move.`;
- const it = INTENT_TEXT[r.intent].name.toLowerCase();
+ const named = intentName(unit, r.intent), it = named === INTENT_TEXT[r.intent].name ? named.toLowerCase() : named;
+ const what = `The ${foe}’s ${it}${r.shattered ? ' shatters the guard' : ''}`, sap = r.sapped ? ' It drains one charge.' : '';
  const foeLine = r.intent === 'rest' ? `The ${foe} catches its breath.`
   : r.pinned ? `The ${foe} is pinned and loses its ${it}.`
   : r.halo ? `The halo blocks the ${foe}’s ${it}.`
-  : r.blocked ? `The ${foe}’s ${it}: ${r.blocked} blocked, ${r.taken} taken.` : `The ${foe}’s ${it}: ${r.taken} taken.`;
+  : (r.blocked ? `${what}: ${r.blocked} blocked, ${r.taken} taken.` : `${what}: ${r.taken} taken.`) + sap;
  const faint = r.fainted ? ` ${COMPANIONS[r.fainted].name} is knocked out.` : '';
  return `${own} ${foeLine}${faint}`;
 }
 
+/** What a cast spell did, in words. */
+function spellStory(r: Report): string {
+ const heal = r.healed ? ` The team heals ${r.healed} in all.` : '';
+ switch (r.spell) {
+  case 'aegis': return `The spell takes hold: a halo rises to block the next attack.${heal}`;
+  case 'mist': return 'The spell takes hold: a mist will halve the next attacks, and the charge is full.';
+  case 'bind': return 'The spell takes hold: the creature is bound and will lose its next attack, and the charge is full.';
+  case 'focus': return 'The spell takes hold: from now on a wrong answer will not break the charge, and the charge is full.';
+  case 'revive': return `The spell takes hold:${r.revived.length ? ` ${r.revived.map(id => COMPANIONS[id].name).join(' and ')} ${r.revived.length > 1 ? 'are' : 'is'} back on their feet.` : ''}${heal || (r.revived.length ? '' : ' The team heals 0 in all.')}`;
+  default: return `The spell takes hold: the team heals ${r.healed} in all, and the charge is full.`;
+ }
+}
+
 function Stage({battle, creature, story, won}: {battle: Battle; creature: Creature; story: string; won: boolean}) {
- const intent = INTENT_TEXT[intentOf(battle)], me = activeOf(battle), hp = battle.team[battle.active].hp, fit = matchup(battle);
+ const intent = {...INTENT_TEXT[intentOf(battle)], name: intentName(creature.unit, intentOf(battle))}, me = activeOf(battle), hp = battle.team[battle.active].hp, fit = matchup(battle);
  const look = lookOf(creature.unit);
- const guards = [battle.halo && 'a thorn halo', battle.veil > 0 && `a kiln veil (${battle.veil} left)`].filter(Boolean).join(' and ');
+ const guards = [battle.halo && 'a halo', battle.veil > 0 && `a veil (${battle.veil} left)`].filter(Boolean).join(' and ');
  return <div className="battle-stage">
   <img className="battle-backdrop" src="/battle/stage-bloom.svg" alt=""/>
   <div className="battle-side pip-side">
    <p className="battle-name">{me.name} <small>{el(me.element)} · {hp} / {me.hp} HP</small></p>
    <progress className="meter hp" value={hp} max={me.hp} aria-label={`${me.name}: ${hp} of ${me.hp} health`}/>
+   {(guards || battle.focus) && <p className="battle-guards">{[guards && `Guarded by ${guards}`, battle.focus && 'Focused'].filter(Boolean).join(' · ')}</p>}
    <img key={me.id} className={'battle-pip' + (guards ? ' haloed' : '')} src={`/battle/${me.id}.svg`} alt={`${me.name}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
   </div>
   {!battle.result && <div className="battle-intent" aria-label={`Next move of the ${creature.name}`}><small>its next move</small><strong>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Pinned' : intent.name}</strong><span>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Lightning Pin stops its next attack.' : intent.detail}</span>
@@ -116,6 +131,7 @@ function Spellcraft({spell, onCast, onBack}: {spell: Spell; onCast: () => void; 
  return <article className="arena-card spellcraft" aria-labelledby="spell-title">
   <p className="kicker">Spellcraft · once a battle · no turn is spent until it works</p>
   <h2 id="spell-title">{spell.name}</h2>
+  <p className={'spell-effect effect-' + spell.effect}><strong>{SPELL_EFFECTS[spell.effect].name}.</strong> {SPELL_EFFECTS[spell.effect].detail}</p>
   <p>{spell.task}</p>
   <ol>{spell.steps.map(step => <li key={step}>{step}</li>)}</ol>
   <p className="muted" id="spell-cases">It is cast when it passes: {spell.cases.map(c => c.description).join('; ')}.</p>
@@ -147,9 +163,9 @@ export default function Arena() {
  const spell = creature ? spellFor(creature.unit) : null;
  function play(m: Move, right: boolean | null, swapTo?: number) {
   if (!battle || !creature) return;
-  const {battle: after, report} = takeTurn(battle, m, right, swapTo);
+  const {battle: after, report} = takeTurn(battle, m, right, swapTo, spell?.effect);
   setBattle(after);
-  setStory(turnStory(report, creature.name, after.result === 'won'));
+  setStory(turnStory(report, creature.name, after.result === 'won', creature.unit));
  }
  async function answer(payload: {choice?: number; lines?: string[]}) {
   if (!card || !move) return;
@@ -196,11 +212,11 @@ export default function Arena() {
   {session.ahead && total > 0 && <p className="muted">Nothing is due today, so these are early practice.</p>}
   {creature && total > 0 && <Stage battle={battle} creature={creature} story={story} won={won}/>}
   {card && !over && !move && <div className="battle-moves" role="group" aria-label="Choose your move">
-   <p className="battle-charge">Charge <span aria-hidden="true">{'◆'.repeat(battle.charge)}{'◇'.repeat(CHARGE_FULL - battle.charge)}</span><span className="visually-hidden">{battle.charge} of {CHARGE_FULL}</span> <small>Two right answers in a row ready {sig.name}. {MATCHUP_RULE}</small></p>
+   <p className="battle-charge">Charge <span aria-hidden="true">{'◆'.repeat(battle.charge)}{'◇'.repeat(CHARGE_FULL - battle.charge)}</span><span className="visually-hidden">{battle.charge} of {CHARGE_FULL}</span> <small>Two right answers in a row ready {sig.name}.{battle.focus ? ' Focused: a miss keeps the charge.' : ''} {MATCHUP_RULE}</small></p>
    <button type="button" className="battle-move move-strike primary" onClick={() => setMove('strike')}><strong>Strike</strong><small>{MOVE_TEXT.strike.detail}</small></button>
    <button type="button" className="battle-move move-signature" disabled={!canUse(battle, 'signature')} onClick={() => setMove('signature')}><strong>{sig.name}</strong><small>{canUse(battle, 'signature') ? 'Answer a question. ' + sig.detail : 'Needs full charge.'}</small></button>
    <button type="button" className="battle-move move-ward" onClick={() => play('ward', null)}><strong>Ward</strong><small>{MOVE_TEXT.ward.detail}</small></button>
-   {spell && <button type="button" className="battle-move move-spell" disabled={!canUse(battle, 'spell')} onClick={() => setMove('spell')}><strong>Spellcraft</strong><small>{canUse(battle, 'spell') ? MOVE_TEXT.spell.detail : 'Already cast this battle.'}</small></button>}
+   {spell && <button type="button" className="battle-move move-spell" disabled={!canUse(battle, 'spell')} onClick={() => setMove('spell')}><strong>Spellcraft: {spell.name}</strong><small>{canUse(battle, 'spell') ? `Once a battle: write a short program. ${SPELL_EFFECTS[spell.effect].name}: ${SPELL_EFFECTS[spell.effect].detail}` : 'Already cast this battle.'}</small></button>}
    {battle.team.length > 1 && <div className="battle-team" role="group" aria-label="Your team"><p><strong>Team</strong> <small>Swapping takes your turn; the creature then attacks whoever steps in.</small></p>
     <ul>{battle.team.map((f, i) => { const c = COMPANIONS[f.id], fit = matchup(battle, f.id); return <li key={f.id} className={i === battle.active ? 'active' : f.hp <= 0 ? 'out' : undefined}>
      <img src={`/battle/${f.id}.svg`} alt=""/>
@@ -238,6 +254,13 @@ export default function Arena() {
    <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = c.joinsAt <= session.tamed.length; return <li key={id} className={has ? 'has' : 'missing'}>
     {has ? <img src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
     <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : `Joins at ${c.joinsAt} tamed`}</small></span></li>; })}</ul>
+  </section>
+  <section aria-labelledby="spellbook-title" className="collection spellbook">
+   <h2 id="spellbook-title">Your spellbook</h2>
+   <p className="muted">Each creature's unit has its own spells, built from what that unit teaches. Meet the creature in the arena and its spells open here.</p>
+   <ul>{SPELLS.map(sp => { const has = session.tamed.includes(sp.unit) || creature?.unit === sp.unit; return <li key={sp.id} className={has ? 'has' : 'missing'}>
+    <span className={'spell-mark effect-' + sp.effect} aria-hidden="true">{has ? SPELL_EFFECTS[sp.effect].mark : '?'}</span>
+    <span>{has ? sp.name : 'Not learned yet'}<small>{sp.unit.startsWith('cs.') ? 'CS unit' : 'Unit'} {Number(sp.unit.split('.u')[1])}{has ? ` · ${SPELL_EFFECTS[sp.effect].name}` : ''}</small></span></li>; })}</ul>
   </section>
   <section aria-labelledby="collection-title" className="collection">
    <h2 id="collection-title">Your collection</h2>
