@@ -486,7 +486,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
  body{font-size:16px}
  .wrap{padding:0 16px}
  .site-header{padding:10px 16px;gap:4px 12px}
- .nav{order:3;flex-basis:100%;margin:0 0 -4px -12px}
+ .nav{order:3;flex-basis:100%;flex-wrap:wrap;margin:0 0 -4px -12px}
  .hero{padding:36px 0}
  .band{padding:48px 0}
  .flow{grid-template-columns:1fr}
@@ -811,3 +811,64 @@ label.ws-open{margin:0;font-family:var(--mono);font-size:16px;color:var(--forest
  .workspace .code-editor textarea{min-height:300px}
  .ws-status{margin-left:0;flex-basis:100%}
 }
+
+/* ---------- Overworld (world.tsx) ---------- */
+.world{max-width:1000px}
+.world-map{position:relative;margin:16px 0;border-radius:var(--radius);overflow:hidden;aspect-ratio:1000/620}
+.world-map:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.world-map svg{position:absolute;inset:0;width:100%;height:100%}
+.world-sea{fill:#3f86a6}
+.world-land{fill:#8fbf72;stroke:#e8dcae;stroke-width:14}
+.world-path{fill:none;stroke:#f4ead2;stroke-width:10;stroke-dasharray:2 16;stroke-linecap:round}
+.world-spots{list-style:none;margin:0;padding:0}
+.world-spot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.world-node{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid #22343a;background:var(--white);font-weight:800;display:grid;place-items:center}
+.world-node.done{background:#cdeedd}
+.world-node.started{background:var(--amber-light)}
+.world-node.soon{background:#d9dedb;color:var(--muted)}
+.world-node.here{box-shadow:0 0 0 5px #f6dc9c}
+.world-label{font-size:12px;font-weight:700;background:rgba(23,35,31,.8);color:#fff;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.world-pip{position:absolute;width:9%;transform:translate(-50%,-105%);pointer-events:none}
+.world-panel{border-top:1px solid var(--line);padding-top:12px}
+.world-panel .actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:620px){.world-label{display:none}.world-node{width:32px;height:32px;min-height:32px;font-size:13px}.world-map{aspect-ratio:auto;height:auto}}
+@media(prefers-reduced-motion:no-preference){.world-pip{transition:left .35s ease,top .35s ease}}
+.world-spot.s-110-520{left:11.0%;top:83.871%}.world-pip.at-110-520{left:11.0%;top:83.871%}.world-spot.s-250-470{left:25.0%;top:75.806%}.world-pip.at-250-470{left:25.0%;top:75.806%}.world-spot.s-380-520{left:38.0%;top:83.871%}.world-pip.at-380-520{left:38.0%;top:83.871%}.world-spot.s-500-440{left:50.0%;top:70.968%}.world-pip.at-500-440{left:50.0%;top:70.968%}.world-spot.s-420-330{left:42.0%;top:53.226%}.world-pip.at-420-330{left:42.0%;top:53.226%}.world-spot.s-270-300{left:27.0%;top:48.387%}.world-pip.at-270-300{left:27.0%;top:48.387%}.world-spot.s-150-210{left:15.0%;top:33.871%}.world-pip.at-150-210{left:15.0%;top:33.871%}.world-spot.s-290-120{left:29.0%;top:19.355%}.world-pip.at-290-120{left:29.0%;top:19.355%}.world-spot.s-450-170{left:45.0%;top:27.419%}.world-pip.at-450-170{left:45.0%;top:27.419%}.world-spot.s-600-250{left:60.0%;top:40.323%}.world-pip.at-600-250{left:60.0%;top:40.323%}.world-spot.s-740-180{left:74.0%;top:29.032%}.world-pip.at-740-180{left:74.0%;top:29.032%}.world-spot.s-870-90{left:87.0%;top:14.516%}.world-pip.at-870-90{left:87.0%;top:14.516%}
+
+/* ---------- People and sidequests on the map (npc-talk.tsx) ---------- */
+.people{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.people h3{margin:0 0 8px}
+.people-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:10px 18px}
+.people-list li{display:flex;align-items:center;gap:10px}
+.person{position:relative}
+.quest-mark,.world-quest{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--amber);color:var(--night);font-weight:800;font-size:14px;line-height:1}
+.world-node{position:relative}
+.world-quest{position:absolute;top:-8px;right:-10px;width:20px;height:20px;border:2px solid #22343a}
+.talk,.quest{background:var(--discover-bg);border-left:5px solid var(--amber);border-radius:10px;padding:14px 16px;margin:10px 0;display:grid;gap:10px;justify-items:start}
+.talk p,.quest p{margin:0}
+.talk-line strong{color:var(--amber-d)}
+.quest h3:focus{outline:none}.quest h3:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.quest .prediction,.quest .feedback,.quest-code,.quest .order-lines{width:100%;margin:0}
+.quest-code figcaption{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.quest-code pre{margin:0}
+.tile-text{font-family:var(--sans)}
+.tile-code code{white-space:pre-wrap;background:none;padding:0}
+.order-lines.plain li code{font-family:var(--sans);white-space:normal}
+.quest-typed{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.quest-typed input{font-family:var(--mono);min-height:48px;max-width:16em}
+.quest-done{color:var(--forest)}
+.keepsake{background:var(--white);border:2px solid var(--amber);border-radius:12px;padding:10px 14px}
+.keepsake strong{font-family:var(--serif);color:var(--amber-d);font-size:18px}
+.journal{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+.keepsakes{list-style:none;padding:0;margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.keepsakes li,.gifted li{display:flex;gap:12px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.keepsakes li>span:last-child,.gifted li>span:last-child{display:grid;gap:2px}
+.keepsakes small,.gifted small{font-size:14px;color:var(--muted)}
+.keepsakes li.missing,.gifted li.missing{background:var(--line-soft);border-style:dashed}
+.keepsake-icon{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--amber-light);border:2px solid var(--amber);font-family:var(--serif);font-weight:800;font-size:22px;color:var(--amber-d);overflow:hidden}
+.keepsake-icon img{width:44px;height:44px}
+.missing .keepsake-icon{background:var(--white);border-color:var(--border);color:var(--muted)}
+.journal h3{margin:20px 0 4px}
+.gifted{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.gifted img{width:72px;height:72px;flex:none}
+.gifted .creature-unknown{flex:none;width:72px;height:72px}

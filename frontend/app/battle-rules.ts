@@ -30,8 +30,9 @@ export const beats = (a: Element, b: Element) => BEATS[a] === b;
 export const MATCHUP_RULE = 'Grove beats Tide, Tide beats Ember, Ember beats Grove. Storm is neutral.';
 
 export type Signature = 'halo' | 'mend' | 'pin' | 'veil';
-export type CompanionId = 'pip' | 'wick' | 'nori' | 'quill';
-export type Companion = {id: CompanionId; name: string; element: Element; hp: number; about: string; signature: {kind: Signature; name: string; detail: string}; joinsAt: number};
+export type CompanionId = 'pip' | 'wick' | 'nori' | 'quill' | 'bristle' | 'lumen' | 'shard';
+/** joinsAt: creatures tamed before it joins. gift: instead, given by a person on the map for mastering a sidequest (app/sidequests.ts). */
+export type Companion = {id: CompanionId; name: string; element: Element; hp: number; about: string; signature: {kind: Signature; name: string; detail: string}; joinsAt: number; gift?: {from: string; quest: string}};
 export const COMPANIONS: Record<CompanionId, Companion> = {
  pip: {id: 'pip', name: 'Pip', element: 'grove', hp: 100, about: 'a jade orchid drake', joinsAt: 0,
   signature: {kind: 'halo', name: 'Thorn Halo', detail: 'A hit, and a halo blocks the next attack.'}},
@@ -41,10 +42,21 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
   signature: {kind: 'mend', name: 'Pearl Mend', detail: `A hit, and Nori's team heals ${MEND} each.`}},
  quill: {id: 'quill', name: 'Quill', element: 'storm', hp: 90, about: 'a storm owl hatchling', joinsAt: 3,
   signature: {kind: 'pin', name: 'Lightning Pin', detail: 'A hit, and the foe loses its next attack.'}},
+ // Gifts: each joins once its sidequest is mastered. Signatures reuse the four kinds, so promise 1 holds.
+ bristle: {id: 'bristle', name: 'Bristle', element: 'ember', hp: 100, about: 'a cinder hedgehog whose quills glow like coals', joinsAt: Infinity,
+  gift: {from: 'Tamsin', quest: 'Tamsin’s crash report'},
+  signature: {kind: 'halo', name: 'Coal Curl', detail: 'A hit, and Bristle curls up to block the next attack.'}},
+ lumen: {id: 'lumen', name: 'Lumen', element: 'tide', hp: 105, about: 'an axolotl from the deep stacks with a bubble lantern', joinsAt: Infinity,
+  gift: {from: 'Wren', quest: 'Wren’s soggy save'},
+  signature: {kind: 'mend', name: 'Bubble Mend', detail: `A hit, and Lumen's team heals ${MEND} each.`}},
+ shard: {id: 'shard', name: 'Shard', element: 'storm', hp: 95, about: 'a small stone guardian carved from a Keystone sliver, humming with light', joinsAt: Infinity,
+  gift: {from: 'Corvane', quest: 'Corvane’s first lesson'},
+  signature: {kind: 'pin', name: 'Keystone Hum', detail: 'A hit, and the foe loses its next attack.'}},
 };
-export const COMPANION_ORDER: CompanionId[] = ['pip', 'wick', 'nori', 'quill'];
-/** Companions join as creatures are tamed: Pip and Wick from the start, Nori after one, Quill after three. */
-export const teamFor = (tamed: number): CompanionId[] => COMPANION_ORDER.filter(id => COMPANIONS[id].joinsAt <= tamed);
+export const COMPANION_ORDER: CompanionId[] = ['pip', 'wick', 'nori', 'quill', 'bristle', 'lumen', 'shard'];
+/** Companions join as creatures are tamed (Pip and Wick from the start, Nori after one, Quill after three),
+ *  and gifted ones once their sidequest is mastered. */
+export const teamFor = (tamed: number, gifts: CompanionId[] = []): CompanionId[] => COMPANION_ORDER.filter(id => COMPANIONS[id].gift ? gifts.includes(id) : COMPANIONS[id].joinsAt <= tamed);
 
 // Each unit's creature has an element, a power and a rhythm (creatures.ts), so a matchup can be planned.
 export const elementOf = (unit: string): Element => lookOf(unit).element;
