@@ -9,6 +9,7 @@ import {Prose, prose} from './prose';
 import SelfReviewPanel,{type SelfReview} from './self-review';
 import Stepper from './stepper';
 import LivePlay from './live-play';
+import {StoryOutro,StoryStrip} from './story-scene';
 import type {SceneRun} from './scene-kit';
 
 type Lesson = {id:string;title:string;concept:string;badge:string;description:string;learnTitle:string;learn:string;detail:string;example:string;exampleFiles?:Record<string,string>;challengeFiles?:Record<string,string>;exampleModules?:Record<string,string>;challengeModules?:Record<string,string>;exampleOutput:string;exampleNote:string;question:string;options:string[];answer:number;why:string;guided:string;starter:string;challenge:string;hints:string[];inputs:string[];exampleInputs:string[];errorHints?:ErrorHint[];similarExample?:Sample|null;otherWays?:Sample[];course?:string;unit?:string;check?:string;selfReview?:SelfReview};
@@ -237,7 +238,7 @@ export default function Adventure({preview,onSaved,lessonId}:{preview:boolean;on
  // The hint button gets a gentle outline after OUTLINE_AFTER failed runs: no popup, no movement.
  const next=nextHint(lesson.hints,lesson.errorHints??[],report?.tag??null,shownHints.map(h=>h.key),lesson.similarExample),outlined=failedRuns>=OUTLINE_AFTER&&next!==null,otherWays=lesson.otherWays??[];
  // Unit 1 keeps its own words and pictures; later units use their catalog title and summary.
- const unitOne=!place||place.unit.id==='py.u01',checked=stage===4&&lesson.check==='browser-tests',unitNo=place?unitNumber(place.unit):1;
+ const unitOne=!place||place.unit.id==='py.u01',storyUnit=place?.unit.id??'py.u01',checked=stage===4&&lesson.check==='browser-tests',unitNo=place?unitNumber(place.unit):1;
  const marks=stage===1?exampleMarks(lesson.example,lesson.exampleOutput):null,plan=stage===4?plans[lesson.id]??null:null;
  return <section className="adventure" aria-label={unitOne?'Build Your Own Adventure':place.unit.title}>
   {place&&<nav className="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/courses">Courses</a></li><li><a href={`/courses/${place.course.id}`}>{place.course.title}</a></li><li aria-current="page">Unit {unitNumber(place.unit)}: {place.unit.title}</li></ol></nav>}
@@ -253,6 +254,7 @@ export default function Adventure({preview,onSaved,lessonId}:{preview:boolean;on
    </div>
   </nav>
   <div className="lesson-main">
+  {stage===0&&<StoryStrip unit={storyUnit} lesson={lesson.id} firstLesson={selected===0}/>}
   <div className={'lhead'+(hasArt(lesson.id)?'':' no-art')}><div>
    <p className="kicker">unit {unitNo} · lesson {selected+1} of {lessons.length}</p>
    <h1>{lesson.title}</h1>
@@ -291,6 +293,7 @@ export default function Adventure({preview,onSaved,lessonId}:{preview:boolean;on
    {passed&&stage===4&&<div className="badge-earned" role="status"><span className="badge-icon" aria-hidden="true">✦</span><div><strong>{lesson.badge} badge earned!</strong><p>{done.includes(lesson.id)?'100 XP for this quest. Repeating it does not add extra XP.':''}{preview?' Preview badge: not saved.':lesson.selfReview?' Your review is saved, as self-reported.':' Your practice is saved.'}</p></div></div>}
    <div className="card-controls"><button disabled={stage===0||running} onClick={()=>move(stage-1)}>← Back</button><span>{stage===2&&prediction!==lesson.answer?'Choose the right answer to go on.':''}</span>{stage<4?<button className="primary" disabled={running||(stage===2&&prediction!==lesson.answer)} onClick={()=>move(stage+1)}>{stage===3?'Start my challenge':'Continue →'}</button>:<button className="primary" disabled={!passed||running} onClick={()=>selected<lessons.length-1?choose(selected+1):move(0)}>{selected<lessons.length-1?'Next quest →':'Revisit this quest'}</button>}</div>
   </article>
+  {completed===lessons.length&&(unitOne||place.unit.complete===true)&&<StoryOutro unit={storyUnit}/>}
   {completed===lessons.length&&(unitOne?<section className="chapter-complete"><h2>You made an adventure.</h2><p>Five badges. Four Python skills. Keep remixing your story, or invite someone to play it.</p></section>:place.unit.complete===true?<section className="chapter-complete"><h2>Unit complete.</h2><p>You finished every lesson in {place.unit.title}. <a href={`/courses/${place.course.id}`}>See the course</a> for what comes next.</p></section>
    :<section className="chapter-complete"><h2>You finished every lesson released so far.</h2><p>That is all of {place.unit.title} for now. <a href={`/courses/${place.course.id}`}>See the course</a> for what comes next.</p></section>)}
   </div>

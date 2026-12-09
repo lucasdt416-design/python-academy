@@ -750,6 +750,26 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .live-end{font-weight:600;margin:10px 0 0}
 .live-row input,.live-row button{height:48px;padding-top:0;padding-bottom:0;margin:0}
 
+/* Story (story-scene.tsx, docs/plan/story.md): a strip above a lesson's first card, and a dialogue scene. Flat, no shadows. */
+.story-strip{border-left:5px solid var(--slate);padding:4px 0 4px 16px;margin:0 0 18px;font-size:15px}
+.story-strip p{margin:0 0 6px}
+.story-place{color:var(--moss2)}
+.story-beat{font-size:17px;color:var(--ink)}
+.story-scene{background:var(--night);color:var(--cream);border-radius:var(--radius);padding:20px 24px;margin:0 0 20px}
+.story-scene .kicker{color:var(--amber-light)}
+.story-line{min-height:4.5em}
+.story-speaker{margin:0 0 4px;font-size:14px;font-family:var(--mono);letter-spacing:.04em;color:var(--amber-light)}
+.story-speaker span{color:#c9d8cc}
+.story-line.villain .story-speaker strong{color:#d8c2e0}
+.story-text{margin:0;font-size:18px;line-height:1.55}
+.story-line.narrator .story-text{font-style:italic;color:#e3ecdf}
+.story-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.story-count{font-family:var(--mono);font-size:13px;color:#c9d8cc;margin-right:auto}
+.story-scene button:not(.primary){background:transparent;color:var(--cream);border:1px solid #c9d8cc}
+.story-scene button:disabled{opacity:.45}
+.story-replay{text-align:center;margin:18px 0 0}
+.story-scene button:not(.primary):hover{background:var(--forest)}
+.story-scene .primary,.story-scene .primary:hover{background:var(--amber);border-color:var(--amber);color:var(--night)}
 /* ---------- Projects (E1) ---------- */
 .btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
 .btn.quiet:hover{background:var(--mint);color:var(--forest)}
