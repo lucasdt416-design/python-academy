@@ -64,7 +64,7 @@ function turnStory(r: Report, foe: string, down: boolean): string {
  const own = r.move === 'ward' ? `${who} wards.`
   : r.move === 'swap' ? `${who} steps back and ${COMPANIONS[r.swappedTo!].name} steps in.`
   : r.move === 'spell' ? `The spell takes hold: the team heals ${r.healed} in all, and the charge is full.`
-  : !r.right ? `${who}’s spell misses.`
+  : !r.right ? (r.move === 'signature' ? `${sig.name} misses.` : `${who}’s strike misses.`)
   : r.move === 'signature' ? `${sig.name} lands: ${r.dealt} damage. ${sig.detail.replace(/^A hit, and /, '').replace(/^./, c => c.toUpperCase())}`
   : `${who} lands a hit: ${r.dealt} damage.${fit}`;
  if (down) return `${own} The ${foe} is down before it can move.`;
@@ -136,8 +136,10 @@ function Spellcraft({spell, onCast, onBack}: {spell: Spell; onCast: () => void; 
 
 export default function Arena() {
  const [session, setSession] = useState<Session | null>(null), [error, setError] = useState('');
- const [queue, setQueue] = useState<Card[]>([]), [retry, setRetry] = useState<Set<string>>(new Set()), [hits, setHits] = useState(0), [done, setDone] = useState<Result | null>(null), [choice, setChoice] = useState<number | null>(null);
+ const [queue, setQueue] = useState<Card[]>([]), [retry, setRetry] = useState<Set<string>>(new Set()), [done, setDone] = useState<Result | null>(null), [choice, setChoice] = useState<number | null>(null);
  const [known, setKnown] = useState<Record<string, Result>>({}), [busy, setBusy] = useState(false);
+ // A ref, not state: a fast double tap reaches answer() twice before the buttons re-render as disabled.
+ const answering = useRef(false);
  const [battle, setBattle] = useState<Battle | null>(null), [move, setMove] = useState<Move | null>(null), [story, setStory] = useState('');
  useEffect(() => { getSession().then(s => { setSession(s); setQueue(s.cards); setBattle(startBattle(s.cards.length, s.creature?.unit ?? '', teamFor(s.tamed.length))); if (s.creature) setStory(`The ${s.creature.name} steps into the ring.`); }).catch(e => setError((e as Error).message)); }, []);
  if (error) return <p className="notice" role="alert">{error}</p>;
@@ -152,7 +154,8 @@ export default function Arena() {
   setStory(turnStory(report, creature.name, after.result === 'won'));
  }
  async function answer(payload: {choice?: number; lines?: string[]}) {
-  if (!card || !move) return;
+  if (!card || !move || answering.current || done) return;
+  answering.current = true;
   setBusy(true);
   try {
    let result: Result;
@@ -169,9 +172,8 @@ export default function Arena() {
     setKnown(old => ({...old, [card.id]: body}));
    }
    setDone(result);
-   if (result.correct) setHits(h => h + 1);
    play(move, result.correct);
-  } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+  } catch (e) { setError((e as Error).message); } finally { setBusy(false); answering.current = false; }
  }
  function next() {
   if (!card || !battle) return;
@@ -196,7 +198,7 @@ export default function Arena() {
   {session.ahead && total > 0 && <p className="muted">Nothing is due today, so these are early practice.</p>}
   {creature && total > 0 && <Stage battle={battle} creature={creature} story={story} won={won}/>}
   {card && !over && !move && <div className="battle-moves" role="group" aria-label="Choose your move">
-   <p className="battle-charge">Charge <span aria-hidden="true">{'◆'.repeat(battle.charge)}{'◇'.repeat(CHARGE_FULL - battle.charge)}</span><span className="visually-hidden">{battle.charge} of {CHARGE_FULL}</span> <small>Two right answers in a row ready {sig.name}. {MATCHUP_RULE}</small></p>
+   <p className="battle-charge">Charge <span aria-hidden="true">{'◆'.repeat(battle.charge)}{'◇'.repeat(CHARGE_FULL - battle.charge)}</span><span className="visually-hidden">{battle.charge} of {CHARGE_FULL}</span> <small>{battle.charge >= CHARGE_FULL ? `${sig.name} is ready.` : `Two right answers in a row ready ${sig.name}.`} {MATCHUP_RULE}</small></p>
    <button type="button" className="battle-move move-strike primary" onClick={() => setMove('strike')}><strong>Strike</strong><small>{MOVE_TEXT.strike.detail}</small></button>
    <button type="button" className="battle-move move-signature" disabled={!canUse(battle, 'signature')} onClick={() => setMove('signature')}><strong>{sig.name}</strong><small>{canUse(battle, 'signature') ? 'Answer a question. ' + sig.detail : 'Needs full charge.'}</small></button>
    <button type="button" className="battle-move move-ward" onClick={() => play('ward', null)}><strong>Ward</strong><small>{MOVE_TEXT.ward.detail}</small></button>
@@ -210,7 +212,7 @@ export default function Arena() {
   </div>}
   {move === 'spell' && spell && !over && <Spellcraft spell={spell} onBack={() => setMove(null)} onCast={() => { play('spell', null); setMove(null); }}/>}
   {card && move && move !== 'spell' && <article className={'arena-card kind-' + card.kind} aria-labelledby="card-prompt">
-   <p className="kicker">{moveName(move, battle)} · {KIND[card.kind]}{retry.has(card.id) ? ' · second try' : ''} · {Math.min(total, hits + (done?.correct ? 0 : 1))} of {total}</p>
+   <p className="kicker">{moveName(move, battle)} · {KIND[card.kind]}{retry.has(card.id) ? ' · second try' : ''} · {session.cards.findIndex(c => c.id === card.id) + 1} of {total}</p>
    <h2 id="card-prompt">{card.prompt}</h2>
    {card.code && <pre className="example-code" tabIndex={0}><code>{card.kind === 'bug' ? card.code.split('\n').map((l, i) => <Fragment key={i}>{`${String(i + 1).padStart(2)}  ${l}`}{'\n'}</Fragment>) : card.code}</code></pre>}
    {card.kind === 'order' ? <OrderCard card={card} done={done} onAnswer={lines => answer({lines})}/> :
@@ -221,7 +223,7 @@ export default function Arena() {
     </fieldset>}
    {done && <div className={'feedback arena-feedback ' + (done.correct ? 'right' : 'wrong')} role="status">
     <p><strong>{done.correct ? 'A hit!' : 'Not this time.'}</strong> {done.why}</p>
-    <p className="muted">{done.correct ? `This one comes back in ${done.back_in_days} ${done.back_in_days === 1 ? 'day' : 'days'}.` : retry.has(card.id) ? 'It comes back tomorrow.' : 'You get one more try at it at the end, and it comes back tomorrow.'}</p>
+    <p className="muted">{done.correct ? `This one comes back in ${done.back_in_days} ${done.back_in_days === 1 ? 'day' : 'days'}.` : retry.has(card.id) || over ? 'It comes back tomorrow.' : 'You get one more try at it at the end, and it comes back tomorrow.'}</p>
     <button type="button" className="primary" onClick={next}>{lastTurn ? 'Finish' : 'Next turn'}</button>
    </div>}
   </article>}
@@ -244,7 +246,7 @@ export default function Arena() {
    <p className="muted">A creature joins when its unit's questions have been answered right five times. It is a record of practice, not a grade.</p>
    <ul>{session.creatures.map(c => { const has = session.tamed.includes(c.unit); return <li key={c.unit} className={has ? 'has' : 'missing'}>
     {has ? <CreaturePicture unit={c.unit} tamed/> : <span className="creature-unknown" aria-hidden="true">?</span>}
-    <span>{has ? c.name : 'Not met yet'}<small>Unit {Number(c.unit.split('.u')[1])}{has ? ` · ${el(lookOf(c.unit).element)}` : ''}</small></span></li>; })}</ul>
+    <span>{has ? c.name : 'Not met yet'}<small>{c.unit.startsWith('cs.') ? 'CS unit' : 'Unit'} {Number(c.unit.split('.u')[1])}{has ? ` · ${el(lookOf(c.unit).element)}` : ''}</small></span></li>; })}</ul>
   </section>
  </section>;
 }
