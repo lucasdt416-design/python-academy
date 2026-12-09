@@ -3,7 +3,7 @@ import {test, expect} from '@playwright/test';
 import {COMPANIONS, teamFor} from '../app/battle-rules';
 import {NPCS, PEOPLE, QUESTS, STYLE_NAMES, choiceOrder, giftsIn, greeting, isRight, mastered, normalize, peopleIn, questStatus, scrambled} from '../app/sidequests';
 
-const UNITS = ['py.u01', 'py.u02', 'py.u03', 'py.u04', 'py.u05', 'py.u06', 'py.u07', 'py.u08', 'py.u09', 'py.u10', 'py.u11', 'py.u12'];
+const UNITS = ['py.u01', 'py.u02', 'py.u03', 'py.u04', 'py.u05', 'py.u06', 'py.u07', 'py.u08', 'py.u09', 'py.u10', 'py.u11', 'py.u12', 'py.archive'];
 
 test('every region has people, every quest giver stands in its region, and every region has a quest', () => {
  for (const unit of UNITS) {
@@ -87,7 +87,7 @@ test('gifted companions join only once their quest is mastered, and every gift n
  expect(gifts.length).toBeGreaterThanOrEqual(3);
  for (const q of gifts) expect(COMPANIONS[q.gift!].gift?.quest, q.id).toBe(q.title);
  expect(giftsIn({})).toEqual([]);
- expect(teamFor(14, giftsIn({}))).toEqual(['pip', 'wick', 'nori', 'quill']);
+ expect(teamFor(14, giftsIn({}))).toEqual(['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet']);
  const journal = {'q.read-the-crash': {mastered: '2026-12-04'}};
  expect(giftsIn(journal)).toEqual(['bristle']);
  expect(teamFor(0, giftsIn(journal))).toEqual(['pip', 'wick', 'bristle']);

@@ -5,7 +5,7 @@ import {Battle, COMPANIONS, CompanionId, HIT, Move, SPELL_HEAL, beats, canUse, e
 import {SPELLS, judge, spellFor} from '../app/spells';
 
 const UNITS = ['py.u01', 'py.u02', 'py.u03', 'py.u04', 'py.u05', 'py.u06', 'py.u07', 'py.u08', 'py.u09', 'py.u10', 'py.u11', 'py.u12', 'cs.u01', 'cs.u03'];
-const LEADS: CompanionId[] = ['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet', 'bristle', 'lumen', 'shard'];
+const LEADS: CompanionId[] = ['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet', 'bristle', 'lumen', 'shard', 'riffle'];
 
 test('every right answer is one hit, and answering every card right always wins, with any lead and no ward', () => {
  for (const unit of UNITS) for (const lead of LEADS) for (let cards = 1; cards <= 5; cards++) for (const useSignature of [false, true]) {

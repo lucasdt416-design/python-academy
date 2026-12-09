@@ -38,7 +38,7 @@ export type TypedStep = StepBase & {kind: 'typed'; label: string; accept: string
 export type OrderStep = StepBase & {kind: 'order'; lang: Lang; lines: string[]};
 export type Step = ChoiceStep | TypedStep | OrderStep;
 
-export type NpcId = 'moss' | 'hollis' | 'oriel' | 'fen' | 'brindle' | 'sela' | 'tamsin' | 'dov' | 'ansel' | 'wren' | 'ren' | 'ilse' | 'corvane' | 'marlo';
+export type NpcId = 'moss' | 'hollis' | 'oriel' | 'fen' | 'brindle' | 'sela' | 'tamsin' | 'dov' | 'ansel' | 'wren' | 'ren' | 'ilse' | 'corvane' | 'marlo' | 'lark' | 'tumble';
 export type Npc = {
  name: string;
  role: string;
@@ -121,6 +121,14 @@ export const NPCS: Record<NpcId, Npc> = {
   open: 'I trade in other tongues. Learn a bit of Python here and I will show you how far islands say the same thing.',
   started: 'Every island writes code in its own tongue. Most of them say the same things you already know. Want to hear one?',
   done: 'You spoke it like a local. Next island, I’ll have another tongue for you.'}},
+ lark: {name: 'Lark', role: 'Page of the Quiet Archive', greet: {
+  open: 'I was mid-shelve when the Hush hit. Years, apparently. My arms are still up. Come back when the Keystone holds.',
+  started: 'Every card in here was shuffled in the Shattering. Nothing can be found. Know anything about putting things in order?',
+  done: 'Shelf by shelf, it’s coming back. I found a card that just says “sorry” in Corvane’s handwriting. I left it on top.'}},
+ tumble: {name: 'Tumble', role: 'Clockwork card-sorter', greet: {
+  open: '*click* SORTER IDLE. *click* AWAITING KEYSTONE.',
+  started: '*click* I compare two cards. I swap two cards. That is all I can do. Corvane says that is enough. *whirr* Is it?',
+  done: '*click* ALL DRAWERS IN ORDER. *whirr* I would like to do it again. Is that allowed?'}},
 };
 
 /** Who stands in each region, in the order they are listed. */
@@ -140,6 +148,11 @@ export const PEOPLE: Record<string, Person[]> = {
   open: 'The shard is under Firstlight, where you started. Whatever happens down there, you will not face it alone.',
   started: 'Plan it, build it, test it, explain it. You already know how. You have been doing it all along.',
   done: 'It held. Corvane is over there, waiting. I think they want to ask you something.'}}, {npc: 'corvane', afterUnit: true}],
+ // The Quiet Archive: Corvane's library, unsealed once the Keystone holds (app/world.tsx, ARCHIVE).
+ 'py.archive': [{npc: 'corvane', greet: {
+  open: '…',
+  started: 'I sealed the Archive so nothing in it could ever change. It worked. Nothing in it can be found, either. Will you help me put it right?',
+  done: 'The catalogue is in order. I can find anything now, even the things I was hiding from. Thank you for staying.'}}, {npc: 'lark'}, {npc: 'tumble'}],
 };
 
 export const QUESTS: Quest[] = [
@@ -401,6 +414,50 @@ export const QUESTS: Quest[] = [
     why: 'Plan, build, test, explain: the four things that held the Keystone together.'},
    {kind: 'choice', style: 'explain', prompt: 'Your program passes all your tests, but a friend finds a bug. What is the best next step?', choices: ['Write a test that shows the bug, then fix the code until it passes', 'Fix it quickly and move on', 'Delete the tests that missed it', 'Tell your friend they used it wrong'], answer: 0,
     why: 'The new test proves the fix and makes sure the same bug can never quietly come back.'},
+  ]},
+ // ---------- The Quiet Archive (after the Keystone): sorting ----------
+ {id: 'q.shuffled-shelf', unit: 'py.archive', npc: 'lark', needs: 'started', title: 'Lark’s shuffled shelf',
+  ask: 'This shelf was alphabetical before the Shattering. Python can sort it in one line, but it has opinions. Check them with me first?',
+  thanks: 'Capitals first, sort() hands back nothing, and key changes what gets compared. I wrote it on my arm. Here, have the pencil.',
+  keepsake: {name: 'Lark’s shelving pencil', about: 'Worn down to a stub from years of catalogue cards. It still smells of cedar.'},
+  steps: [
+   {kind: 'choice', style: 'predict', prompt: 'What does this print?', code: {lang: 'python', text: 'shelf = ["moss", "Corvane", "pip", "Ansel"]\nprint(sorted(shelf))'},
+    choices: ["['Ansel', 'Corvane', 'moss', 'pip']", "['Ansel', 'Corvane', 'Moss', 'Pip']", "['Ansel', 'moss', 'Corvane', 'pip']", "['pip', 'moss', 'Corvane', 'Ansel']"], answer: 0, codeChoices: true,
+    why: 'sorted() returns a new list in order. Text is compared letter by letter by character code, and every capital comes before every lowercase letter, so Ansel and Corvane go first. The names keep their own case.'},
+   {kind: 'choice', style: 'debug', prompt: 'Lark expected [1, 2, 3] but this prints None. What is wrong?', code: {lang: 'python', text: 'books = [3, 1, 2]\nbooks = books.sort()\nprint(books)'},
+    choices: ['.sort() sorts the list in place and returns None, so the second line replaces the list with None', '.sort() only works on text, not numbers', 'print() cannot show a sorted list', 'The list needs to be made with sorted() first'], answer: 0,
+    why: 'list.sort() changes the list itself and returns None. Either write books.sort() on its own line, or use books = sorted(books), which returns a new sorted list.'},
+   {kind: 'choice', style: 'predict', prompt: 'key=len sorts by length instead of alphabet. What does this print?', code: {lang: 'python', text: 'print(sorted(["fig", "kiwi", "apple", "date"], key=len))'},
+    choices: ["['fig', 'kiwi', 'date', 'apple']", "['fig', 'date', 'kiwi', 'apple']", "['apple', 'date', 'fig', 'kiwi']", "['apple', 'kiwi', 'date', 'fig']"], answer: 0, codeChoices: true,
+    why: 'The lengths are 3, 4, 5 and 4. kiwi and date tie at 4, and Python’s sort is stable: ties keep the order they started in, so kiwi stays before date.'},
+  ]},
+ {id: 'q.one-swap', unit: 'py.archive', npc: 'tumble', needs: 'started', gift: 'riffle', title: 'Tumble’s one-swap rule',
+  ask: '*click* RULE: find the smallest card left, swap it to the front of the unsorted part, repeat. *whirr* My gears forgot the order. Rebuild me?',
+  thanks: '*click* SORTER RESTORED. *whirr* Riffle has been folding itself out of spare cards to watch you work. It would like to come with you.',
+  keepsake: {name: 'A brass comparison cog', about: 'From Tumble’s spare-parts drawer. It turns one notch for every pair of cards compared.'},
+  steps: [
+   {kind: 'order', style: 'order', prompt: 'Put Tumble’s lines in order: for each place, find the smallest card from there on, then swap it into that place.', lang: 'python',
+    lines: ['for i in range(len(cards)):', '    smallest = i', '    for j in range(i + 1, len(cards)):', '        if cards[j] < cards[smallest]:', '            smallest = j', '    cards[i], cards[smallest] = cards[smallest], cards[i]'],
+    why: 'The outer loop picks each place in turn. The inner loop only looks at cards after it, remembering where the smallest is, and the swap happens once per place, after the inner loop ends. This is called selection sort.'},
+   {kind: 'typed', style: 'trace', prompt: 'Tumble runs two passes of that sort on cards = [4, 6, 2, 5]. What is the list after the second pass?', code: {lang: 'python', text: 'cards = [4, 6, 2, 5]\n# pass 1: i = 0\n# pass 2: i = 1'},
+    label: 'The list after two passes', accept: ['[2, 4, 6, 5]', '[2,4,6,5]', '2, 4, 6, 5', '2 4 6 5'],
+    why: 'Pass 1 finds 2, the smallest, and swaps it with 4: [2, 6, 4, 5]. Pass 2 looks from place 1 on, finds 4, and swaps it with 6: [2, 4, 6, 5].'},
+   {kind: 'choice', style: 'explain', prompt: 'Corvane asks: “After pass number k, what can we be sure of, every time?”', choices: ['The first k places hold the k smallest cards, in order', 'The whole list is sorted', 'The largest card is at the end', 'Exactly k cards have moved'], answer: 0,
+    why: 'Each pass puts the smallest remaining card in the next place, so the front part only grows and is always sorted. A fact that stays true on every pass is a loop invariant, and it is how you know the sort works.'},
+  ]},
+ {id: 'q.catalogue', unit: 'py.archive', npc: 'corvane', needs: 'started', title: 'Corvane’s catalogue',
+  ask: 'I kept a catalogue of everything I ever paused. I want to find each thing and wake it. First it must be in order. Check my thinking?',
+  thanks: 'Sorted, searched, and the far islands’ tongue explained. I will wake them one by one, and test each one. Take the key. The Archive stays open.',
+  keepsake: {name: 'The Archive key', about: 'Heavy, plain iron. Corvane never used it to lock anything again.'},
+  steps: [
+   {kind: 'choice', style: 'compare', prompt: 'Marlo sent a note from a far island. Why does JavaScript put 10 before 9 here, when Python’s sorted([10, 9, 1]) gives [1, 9, 10]?', code: {lang: 'javascript', text: '[10, 9, 1].sort()\n// gives [1, 10, 9]'},
+    choices: ['By default JavaScript’s sort compares values as text, and "10" comes before "9" letter by letter', 'JavaScript sorts from largest to smallest', 'JavaScript can only sort a list once', 'The 10 is stored as a decimal'], answer: 0,
+    why: 'Without a compare function, JavaScript turns the values into text and compares them, so "10" < "9" just like sorted(["10", "9"]) in Python. In JavaScript, [10, 9, 1].sort((a, b) => a - b) sorts them as numbers.'},
+   {kind: 'choice', style: 'predict', prompt: 'Each card is a (shelf, slot) pair. Tuples sort by their first item, then the next on a tie. What does this print?', code: {lang: 'python', text: 'cards = [("b", 2), ("a", 3), ("b", 1)]\nprint(sorted(cards))'},
+    choices: ["[('a', 3), ('b', 1), ('b', 2)]", "[('b', 1), ('b', 2), ('a', 3)]", "[('a', 3), ('b', 2), ('b', 1)]", "[('b', 1), ('a', 3), ('b', 2)]"], answer: 0, codeChoices: true,
+    why: 'Shelf "a" comes first. The two "b" cards tie on the shelf, so their slots decide: 1 before 2.'},
+   {kind: 'choice', style: 'explain', prompt: 'The catalogue has 100,000 cards. Why sort it once before searching it many times?', choices: ['A sorted list can be searched by halving, so about 17 looks find any card instead of up to 100,000', 'Sorting makes the list shorter', 'Python can only search a sorted list', 'Searching a sorted list never needs a loop'], answer: 0,
+    why: 'Binary search checks the middle card and throws away the half that cannot hold the target. Halving 100,000 reaches one card in about 17 steps, but it only works when the list is in order.'},
   ]},
 ];
 
