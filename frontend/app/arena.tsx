@@ -8,7 +8,7 @@
 // Cards and answers: backend/app/review.py.
 import {Fragment, useEffect, useRef, useState} from 'react';
 import CodeEditor from './code-editor';
-import {Battle, CHARGE_FULL, COMPANIONS, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, matchup, outOfCards, startBattle, takeTurn, teamFor} from './battle-rules';
+import {Battle, CHARGE_FULL, COMPANIONS, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, activeOf, canUse, intentOf, joinOrder, JOINS_AT, matchup, outOfCards, startBattle, STARTERS, takeTurn, teamFor, type CompanionId} from './battle-rules';
 import {CaseReport, Spell, Verdict, judge, spellFor} from './spells';
 import {POWER, lookOf, pictureOf} from './creatures';
 
@@ -134,13 +134,41 @@ function Spellcraft({spell, onCast, onBack}: {spell: Spell; onCast: () => void; 
  </article>;
 }
 
+const STARTER_KEY = 'arena.starter';
+function readStarter(): CompanionId | null {
+ try { const v = localStorage.getItem(STARTER_KEY) as CompanionId | null; return v && STARTERS.includes(v) ? v : null; } catch { return null; }
+}
+function saveStarter(id: CompanionId) { try { localStorage.setItem(STARTER_KEY, id); } catch { /* private mode: the pick lasts this visit */ } }
+
+/** Before the first battle: Pip, the guide, asks which companion comes along. */
+function StarterPick({onPick}: {onPick: (id: CompanionId) => void}) {
+ return <section className="arena starter-pick" aria-labelledby="starter-title">
+  <p className="kicker">practice arena · before your first battle</p>
+  <h1 id="starter-title">Choose your starter</h1>
+  <p className="lead">Pip comes with you whoever you pick. Your starter fights beside Pip from today; the other two join as you tame creatures. Pick the one you like: each element is strong against one other ({MATCHUP_RULE})</p>
+  <ul className="starter-list">{STARTERS.map(id => { const c = COMPANIONS[id]; return <li key={id}>
+   <img src={`/battle/${id}.svg`} alt=""/>
+   <h2>{c.name}</h2>
+   <p className="muted">{el(c.element)} · {c.hp} HP</p>
+   <p>{c.about[0].toUpperCase() + c.about.slice(1)}. Signature: <strong>{c.signature.name}</strong>. {c.signature.detail}</p>
+   <button type="button" className="primary" onClick={() => onPick(id)}>Choose {c.name}</button>
+  </li>; })}</ul>
+  <p className="muted">Your choice is kept in this browser.</p>
+ </section>;
+}
+
 export default function Arena() {
  const [session, setSession] = useState<Session | null>(null), [error, setError] = useState('');
  const [queue, setQueue] = useState<Card[]>([]), [retry, setRetry] = useState<Set<string>>(new Set()), [hits, setHits] = useState(0), [done, setDone] = useState<Result | null>(null), [choice, setChoice] = useState<number | null>(null);
  const [known, setKnown] = useState<Record<string, Result>>({}), [busy, setBusy] = useState(false);
  const [battle, setBattle] = useState<Battle | null>(null), [move, setMove] = useState<Move | null>(null), [story, setStory] = useState('');
- useEffect(() => { getSession().then(s => { setSession(s); setQueue(s.cards); setBattle(startBattle(s.cards.length, s.creature?.unit ?? '', teamFor(s.tamed.length))); if (s.creature) setStory(`The ${s.creature.name} steps into the ring.`); }).catch(e => setError((e as Error).message)); }, []);
+ // The starter is kept in this browser only (STARTER_KEY); until one is chosen, the picker comes first.
+ const [starter, setStarter] = useState<CompanionId | null | undefined>(undefined);
+ useEffect(() => { setStarter(readStarter()); getSession().then(s => { setSession(s); setQueue(s.cards); if (s.creature) setStory(`The ${s.creature.name} steps into the ring.`); }).catch(e => setError((e as Error).message)); }, []);
+const needPick = (s: Session | null) => !!s && s.unlocked && s.cards.length > 0;
+ useEffect(() => { if (session && starter !== undefined && (starter || !needPick(session)) && !battle) setBattle(startBattle(session.cards.length, session.creature?.unit ?? '', teamFor(session.tamed.length, starter ?? null))); }, [session, starter, battle]);
  if (error) return <p className="notice" role="alert">{error}</p>;
+ if (needPick(session) && starter === null) return <StarterPick onPick={id => { saveStarter(id); setStarter(id); }}/>;
  if (!session || !battle) return <p role="status">Opening the arena…</p>;
  const card = queue[0], total = session.cards.length, creature = session.creature;
  const won = battle.result === 'won';
@@ -234,10 +262,10 @@ export default function Arena() {
   </div>}
   <section aria-labelledby="companions-title" className="collection companions">
    <h2 id="companions-title">Your companions</h2>
-   <p className="muted">Pip and Wick start with you. Nori joins when you have tamed one creature, and Quill at three.</p>
-   <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = c.joinsAt <= session.tamed.length; return <li key={id} className={has ? 'has' : 'missing'}>
+   <p className="muted">Pip and your starter are with you from the start. The next companion joins at your first tamed creature, and the last at your second.</p>
+   <ul>{joinOrder(starter ?? null).map((id, i) => { const c = COMPANIONS[id], has = JOINS_AT[i] <= session.tamed.length; return <li key={id} className={has ? 'has' : 'missing'}>
     {has ? <img src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
-    <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : `Joins at ${c.joinsAt} tamed`}</small></span></li>; })}</ul>
+    <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : `Joins at ${JOINS_AT[i]} tamed`}</small></span></li>; })}</ul>
   </section>
   <section aria-labelledby="collection-title" className="collection">
    <h2 id="collection-title">Your collection</h2>
