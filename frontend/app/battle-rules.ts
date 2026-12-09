@@ -10,6 +10,8 @@
 // 3. Ward and Swap need no card: they are the tactical choices. Spellcraft needs no card either: it
 //    needs a program the learner writes, once a battle, and it heals and charges rather than hits.
 // 4. With every answer right and no ward at all, the lead companion cannot faint in a full session.
+// 5. Spells and creature specials never change the number of hits either: a spell guards, heals, binds or
+//    focuses; a creature's special saps the charge or shatters a guard, and never hits harder than a strike.
 
 import {POWER, lookOf} from './creatures';
 
@@ -20,6 +22,9 @@ export const STRONG_TAKEN = 0.8;
 export const WEAK_TAKEN = 1.25;
 export const MEND = 25;
 export const SPELL_HEAL = 30;
+export const SPELL_TOUCH = 15;
+export const REVIVE_SHARE = 0.5;
+export const MIST_TURNS = 3;
 
 export type Element = 'grove' | 'tide' | 'ember' | 'storm';
 export const ELEMENT_TEXT: Record<Element, {name: string; mark: string}> = {
@@ -50,12 +55,27 @@ export const teamFor = (tamed: number): CompanionId[] => COMPANION_ORDER.filter(
 export const elementOf = (unit: string): Element => lookOf(unit).element;
 export const powerOf = (unit: string): number => POWER[lookOf(unit).power].scale;
 
-export type Intent = 'strike' | 'heavy' | 'rest';
-export const INTENT_DAMAGE: Record<Intent, number> = {strike: 10, heavy: 25, rest: 0};
+export type Intent = 'strike' | 'heavy' | 'rest' | 'sap' | 'shatter';
+export const INTENT_DAMAGE: Record<Intent, number> = {strike: 10, heavy: 25, rest: 0, sap: 6, shatter: 10};
 export const INTENT_TEXT: Record<Intent, {name: string; detail: string}> = {
  strike: {name: 'Quick hit', detail: 'A light attack.'},
  heavy: {name: 'Heavy blow', detail: 'A big attack. Ward to block most of it.'},
  rest: {name: 'Catching its breath', detail: 'It will not attack this turn.'},
+ sap: {name: 'Sap', detail: 'A light attack that drains one charge if it lands. Ward or pin to keep it.'},
+ shatter: {name: 'Shatter', detail: 'Breaks any halo or veil, then a light attack. Ward still helps.'},
+};
+/** The name a creature gives its special move (creatures.ts), or the move's own name. */
+export const intentName = (unit: string, intent: Intent): string => (intent === 'sap' || intent === 'shatter') && lookOf(unit).special ? lookOf(unit).special! : INTENT_TEXT[intent].name;
+
+// Spellcraft effects (spells.ts gives each spell one): none of them deals damage (promise 5).
+export type SpellEffect = 'mend' | 'aegis' | 'mist' | 'bind' | 'focus' | 'revive';
+export const SPELL_EFFECTS: Record<SpellEffect, {name: string; mark: string; detail: string}> = {
+ mend: {name: 'Mend', mark: '✚', detail: `The team heals ${SPELL_HEAL} each, and the charge fills.`},
+ aegis: {name: 'Aegis', mark: '◎', detail: `A halo blocks the next attack whole, and the team heals ${SPELL_TOUCH} each.`},
+ mist: {name: 'Mist', mark: '≋', detail: `The next ${MIST_TURNS} attacks are halved, and the charge fills.`},
+ bind: {name: 'Bind', mark: '∞', detail: 'The foe loses its next attack, and the charge fills.'},
+ focus: {name: 'Focus', mark: '◉', detail: 'For the rest of the battle a wrong answer no longer breaks the charge; the charge fills.'},
+ revive: {name: 'Revive', mark: '✦', detail: `Knocked-out companions come back with half their health; the others heal ${SPELL_TOUCH}.`},
 };
 
 // Each unit's creature fights to its own rhythm (creatures.ts), so the intent can be read and planned for.
@@ -75,19 +95,20 @@ export type Battle = {
  halo: boolean;
  veil: number;
  pinned: boolean;
+ focus: boolean;
  spellUsed: boolean;
  pattern: Intent[];
  result: null | 'won' | 'fainted' | 'escaped';
 };
 export type Report = {
  move: Move; right: boolean | null; actor: CompanionId; dealt: number; taken: number; blocked: number; intent: Intent;
- halo: boolean; veil: boolean; pinned: boolean; healed: number; matchup: 'strong' | 'weak' | null; swappedTo: CompanionId | null; fainted: CompanionId | null;
+ halo: boolean; veil: boolean; pinned: boolean; healed: number; revived: CompanionId[]; spell: SpellEffect | null; sapped: boolean; shattered: boolean; matchup: 'strong' | 'weak' | null; swappedTo: CompanionId | null; fainted: CompanionId | null;
 };
 
 export function startBattle(cards: number, unit: string, team: CompanionId[] = ['pip']): Battle {
  const ids = team.length ? team : ['pip' as CompanionId];
  return {turn: 0, team: ids.map(id => ({id, hp: COMPANIONS[id].hp})), active: 0, foe: cards * HIT, foeMax: cards * HIT, foeElement: elementOf(unit), foePower: powerOf(unit),
-  charge: 0, halo: false, veil: 0, pinned: false, spellUsed: false, pattern: patternFor(unit), result: null};
+  charge: 0, halo: false, veil: 0, pinned: false, focus: false, spellUsed: false, pattern: patternFor(unit), result: null};
 }
 
 export const intentOf = (b: Battle): Intent => b.pattern[b.turn % b.pattern.length];
@@ -106,21 +127,31 @@ export function canUse(b: Battle, move: Move, swapTo?: number): boolean {
  return true;
 }
 
-/** One turn: the active companion's move (right is the answer to its card, or null for Ward and Swap),
- * then the foe's intent, against whoever is now in front. */
-export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: number): {battle: Battle; report: Report} {
+/** One turn: the active companion's move (right is the answer to its card, or null for Ward, Swap and a
+ * spell, whose effect is given), then the foe's intent, against whoever is now in front. */
+export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: number, effect: SpellEffect = 'mend'): {battle: Battle; report: Report} {
  if (!canUse(b, move, swapTo)) throw Error(`${move} cannot be used now`);
  const intent = intentOf(b), actor = b.team[b.active].id;
  const team = b.team.map(f => ({...f}));
- let {foe, charge, halo, veil, pinned, active, spellUsed} = b;
+ let {foe, charge, halo, veil, pinned, active, spellUsed, focus} = b;
  let dealt = 0, healed = 0, swappedTo: CompanionId | null = null;
+ const revived: CompanionId[] = [];
+ const heal = (f: Fighter, n: number) => { const add = Math.min(n, COMPANIONS[f.id].hp - f.hp); f.hp += add; healed += add; };
  const answered = move === 'strike' || move === 'signature';
  const fit = matchup(b);
  if (move === 'swap') { active = swapTo!; swappedTo = team[active].id; }
  if (move === 'spell') {
   // Only a spell whose checks passed is cast; a failed one costs no turn, so the page never calls this.
-  spellUsed = true; charge = CHARGE_FULL;
-  for (const f of team) if (f.hp > 0) { const add = Math.min(SPELL_HEAL, COMPANIONS[f.id].hp - f.hp); f.hp += add; healed += add; }
+  spellUsed = true;
+  if (effect !== 'aegis' && effect !== 'revive') charge = CHARGE_FULL;
+  if (effect === 'mend') for (const f of team) if (f.hp > 0) heal(f, SPELL_HEAL);
+  if (effect === 'aegis') { halo = true; for (const f of team) if (f.hp > 0) heal(f, SPELL_TOUCH); }
+  if (effect === 'mist') veil = Math.max(veil, MIST_TURNS);
+  if (effect === 'bind') pinned = true;
+  if (effect === 'focus') focus = true;
+  if (effect === 'revive') for (const f of team) {
+   if (f.hp <= 0) { f.hp = Math.round(COMPANIONS[f.id].hp * REVIVE_SHARE); revived.push(f.id); } else heal(f, SPELL_TOUCH);
+  }
  }
  if (answered) {
   if (right) {
@@ -132,15 +163,18 @@ export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: 
     if (kind === 'halo') halo = true;
     else if (kind === 'veil') veil = 2;
     else if (kind === 'pin') pinned = true;
-    else for (const f of team) if (f.hp > 0) { const add = Math.min(MEND, COMPANIONS[f.id].hp - f.hp); f.hp += add; healed += add; }
+    else for (const f of team) if (f.hp > 0) heal(f, MEND);
    } else charge = Math.min(CHARGE_FULL, charge + (fit === 'strong' ? 2 : 1));
-  } else charge = 0;
+  } else if (!focus) charge = 0;
  }
  // The foe acts on whoever is in front now.
  const target = team[active], against = matchup({...b, active, team}, target.id);
  let raw = foe > 0 ? Math.round(INTENT_DAMAGE[intent] * b.foePower) : 0;
  const usedPin = pinned && raw > 0;
  if (usedPin) { raw = 0; pinned = false; }
+ // Shatter breaks a guard before it lands, so the halo and the veil are gone either way.
+ const shattered = intent === 'shatter' && raw > 0 && (halo || veil > 0);
+ if (shattered) { halo = false; veil = 0; }
  raw = Math.round(raw * (against === 'strong' ? STRONG_TAKEN : against === 'weak' ? WEAK_TAKEN : 1));
  let blocked = 0;
  const usedHalo = halo && raw > 0;
@@ -152,6 +186,9 @@ export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: 
  }
  const taken = Math.min(target.hp, raw - blocked);
  target.hp -= taken;
+ // Sap drains a charge only if some of it lands.
+ const sapped = intent === 'sap' && taken > 0 && charge > 0;
+ if (sapped) charge -= 1;
  let fainted: CompanionId | null = null;
  if (target.hp <= 0 && foe > 0) {
   fainted = target.id;
@@ -159,8 +196,8 @@ export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: 
   if (next >= 0) active = next;
  }
  const result = foe <= 0 ? 'won' : team.every(f => f.hp <= 0) ? 'fainted' : null;
- return {battle: {...b, turn: b.turn + 1, team, active, foe, charge, halo, veil, pinned, spellUsed, result},
-  report: {move, right: answered ? right : null, actor, dealt, taken, blocked, intent, halo: usedHalo, veil: usedVeil, pinned: usedPin, healed, matchup: answered ? fit : null, swappedTo, fainted}};
+ return {battle: {...b, turn: b.turn + 1, team, active, foe, charge, halo, veil, pinned, focus, spellUsed, result},
+  report: {move, right: answered ? right : null, actor, dealt, taken, blocked, intent, halo: usedHalo, veil: usedVeil, pinned: usedPin, healed, revived, spell: move === 'spell' ? effect : null, sapped, shattered, matchup: answered ? fit : null, swappedTo, fainted}};
 }
 
 /** The cards ran out with the foe still standing: it gets away, and the missed cards come back. */

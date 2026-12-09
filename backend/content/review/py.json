@@ -1521,6 +1521,506 @@
    "answer": 0,
    "why": "Three things it must do and one it will not do yet: 3 + 1 is 4.",
    "probe": "size"
+  },
+  {
+   "id": "hello.review.trace-battle",
+   "lesson": "hello",
+   "kind": "trace",
+   "prompt": "What does shout hold at the end?",
+   "code": "shout = \"Pip\"\nshout = shout + \"!\"\nprint(shout)",
+   "options": [
+    "Pip!",
+    "Pip",
+    "shout!"
+   ],
+   "answer": 0,
+   "why": "The second line takes the old value, adds an exclamation mark, and stores the result back in shout.",
+   "probe": "shout"
+  },
+  {
+   "id": "adventure.review.trace-battle",
+   "lesson": "adventure",
+   "kind": "trace",
+   "prompt": "What does gold hold after the story runs?",
+   "code": "gold = 3\nchoice = \"chest\"\nif choice == \"chest\":\n    gold = gold + 5\nelse:\n    gold = gold - 1\nprint(gold)",
+   "options": [
+    "8",
+    "2",
+    "3"
+   ],
+   "answer": 0,
+   "why": "choice is \"chest\", so the if branch runs: 3 + 5 is 8. The else branch is skipped.",
+   "probe": "gold"
+  },
+  {
+   "id": "py.arithmetic.review.trace-battle",
+   "lesson": "py.arithmetic",
+   "kind": "trace",
+   "prompt": "What does left hold?",
+   "code": "sparks = 17\nleft = sparks % 5\nprint(left)",
+   "options": [
+    "2",
+    "3",
+    "3.4"
+   ],
+   "answer": 0,
+   "why": "% gives the remainder: 17 is three fives (15) with 2 left over.",
+   "probe": "left"
+  },
+  {
+   "id": "py.int-float.review.trace-battle",
+   "lesson": "py.int-float",
+   "kind": "trace",
+   "prompt": "What does each hold?",
+   "code": "power = 7\neach = power / 2\nprint(each)",
+   "options": [
+    "3.5",
+    "3",
+    "4"
+   ],
+   "answer": 0,
+   "why": "/ always gives a float, even from two ints. // would give 3.",
+   "probe": "each"
+  },
+  {
+   "id": "py.boolean-logic.review.trace-battle",
+   "lesson": "py.boolean-logic",
+   "kind": "trace",
+   "prompt": "What does ready hold?",
+   "code": "hp = 40\ncharged = False\nready = hp > 30 or charged\nprint(ready)",
+   "options": [
+    "True",
+    "False",
+    "40"
+   ],
+   "answer": 0,
+   "why": "or needs only one side to be True, and hp > 30 is True.",
+   "probe": "ready"
+  },
+  {
+   "id": "py.compare.review.trace-battle",
+   "lesson": "py.compare",
+   "kind": "trace",
+   "prompt": "What does same hold?",
+   "code": "a = \"7\"\nb = 7\nsame = a == b\nprint(same)",
+   "options": [
+    "False",
+    "True",
+    "7"
+   ],
+   "answer": 0,
+   "why": "\"7\" is text and 7 is a number, so they are never equal. int(a) == b would be True.",
+   "probe": "same"
+  },
+  {
+   "id": "py.while-loops.review.trace-battle",
+   "lesson": "py.while-loops",
+   "kind": "trace",
+   "prompt": "What does turns hold when the loop ends?",
+   "code": "hp = 50\nturns = 0\nwhile hp > 0:\n    hp = hp - 20\n    turns = turns + 1\nprint(turns)",
+   "options": [
+    "3",
+    "2",
+    "50"
+   ],
+   "answer": 0,
+   "why": "50, 30, 10, then -10: three hits before hp is no longer above 0.",
+   "probe": "turns"
+  },
+  {
+   "id": "py.iterate-lists.review.trace-battle",
+   "lesson": "py.iterate-lists",
+   "kind": "trace",
+   "prompt": "What does strong hold after the loop?",
+   "code": "blows = [4, 12, 9, 15]\nstrong = 0\nfor blow in blows:\n    if blow > 10:\n        strong = strong + 1\nprint(strong)",
+   "options": [
+    "2",
+    "4",
+    "27"
+   ],
+   "answer": 0,
+   "why": "Only 12 and 15 are more than 10, so the count goes up twice.",
+   "probe": "strong"
+  },
+  {
+   "id": "py.iterate-lists.review.bug",
+   "lesson": "py.iterate-lists",
+   "kind": "bug",
+   "prompt": "The program should print the total of every blow, 40. Which line has the bug?",
+   "code": "blows = [10, 30]\ntotal = 0\nfor blow in blows:\n    total = blow\nprint(total)",
+   "fixed": "blows = [10, 30]\ntotal = 0\nfor blow in blows:\n    total = total + blow\nprint(total)",
+   "options": [
+    "Line 1: blows = [10, 30]",
+    "Line 2: total = 0",
+    "Line 3: for blow in blows:",
+    "Line 4: total = blow",
+    "Line 5: print(total)"
+   ],
+   "answer": 3,
+   "why": "total = blow replaces the total each time, so only the last blow is left. Adding keeps the running total."
+  },
+  {
+   "id": "py.sets.review.trace-battle",
+   "lesson": "py.sets",
+   "kind": "trace",
+   "prompt": "What does kinds hold?",
+   "code": "runes = [\"fire\", \"leaf\", \"fire\", \"tide\"]\nkinds = len(set(runes))\nprint(kinds)",
+   "options": [
+    "3",
+    "4",
+    "2"
+   ],
+   "answer": 0,
+   "why": "A set keeps each value once, so the two \"fire\" runes count as one.",
+   "probe": "kinds"
+  },
+  {
+   "id": "py.functions.review.trace-battle",
+   "lesson": "py.functions",
+   "kind": "trace",
+   "prompt": "What does count hold after the calls?",
+   "code": "count = 0\n\ndef cheer():\n    print(\"Go!\")\n\ncheer()\ncheer()\ncount = count + 2\nprint(count)",
+   "options": [
+    "2",
+    "0",
+    "Go!"
+   ],
+   "answer": 0,
+   "why": "Defining cheer runs nothing; the two calls print, and the last line adds 2 to count.",
+   "probe": "count"
+  },
+  {
+   "id": "py.functions.review.bug",
+   "lesson": "py.functions",
+   "kind": "bug",
+   "prompt": "The program should print Heal! twice. Which line has the bug?",
+   "code": "def heal():\n    print(\"Heal!\")\n\nheal\nheal()",
+   "fixed": "def heal():\n    print(\"Heal!\")\n\nheal()\nheal()",
+   "options": [
+    "Line 1: def heal():",
+    "Line 2: print(\"Heal!\")",
+    "Line 4: heal",
+    "Line 5: heal()"
+   ],
+   "answer": 2,
+   "why": "heal without brackets only names the function. The brackets are what call it."
+  },
+  {
+   "id": "py.parameters.review.trace-battle",
+   "lesson": "py.parameters",
+   "kind": "trace",
+   "prompt": "What does result hold?",
+   "code": "def strike(power, bonus=2):\n    return power + bonus\n\nresult = strike(10, 5)\nprint(result)",
+   "options": [
+    "15",
+    "12",
+    "10"
+   ],
+   "answer": 0,
+   "why": "The 5 given in the call replaces the default bonus of 2.",
+   "probe": "result"
+  },
+  {
+   "id": "py.tracebacks.review.trace-battle",
+   "lesson": "py.tracebacks",
+   "kind": "trace",
+   "prompt": "What does status hold?",
+   "code": "status = \"start\"\ntry:\n    hp = int(\"ten\")\n    status = \"number\"\nexcept ValueError:\n    status = \"caught\"\nprint(status)",
+   "options": [
+    "caught",
+    "number",
+    "start"
+   ],
+   "answer": 0,
+   "why": "int(\"ten\") raises ValueError, so the next line in try never runs and the except block sets \"caught\".",
+   "probe": "status"
+  },
+  {
+   "id": "py.validate-input.review.bug",
+   "lesson": "py.validate-input",
+   "kind": "bug",
+   "prompt": "Typing 5 should print Ready. Which line has the bug?",
+   "code": "level = input()\nif level > 0:\n    print(\"Ready\")",
+   "fixed": "level = int(input())\nif level > 0:\n    print(\"Ready\")",
+   "options": [
+    "Line 1: level = input()",
+    "Line 2: if level > 0:",
+    "Line 3: print(\"Ready\")"
+   ],
+   "answer": 0,
+   "why": "input() always gives text, and text cannot be compared with 0. Turn it into a number first."
+  },
+  {
+   "id": "py.debug-strategy.review.trace-battle",
+   "lesson": "py.debug-strategy",
+   "kind": "trace",
+   "prompt": "A print was added to find the bug. What does total hold at the end?",
+   "code": "total = 0\nfor n in range(3):\n    total = total + n\nprint(total)",
+   "options": [
+    "3",
+    "6",
+    "2"
+   ],
+   "answer": 0,
+   "why": "range(3) is 0, 1, 2, and 0 + 1 + 2 is 3. Printing values like this is how you check a guess.",
+   "probe": "total"
+  },
+  {
+   "id": "py.import.review.trace-battle",
+   "lesson": "py.import",
+   "kind": "trace",
+   "prompt": "What does side hold?",
+   "code": "import math\nside = math.floor(7.9)\nprint(side)",
+   "options": [
+    "7",
+    "8",
+    "7.9"
+   ],
+   "answer": 0,
+   "why": "math.floor rounds down to the whole number below.",
+   "probe": "side"
+  },
+  {
+   "id": "py.math-module.review.trace-battle",
+   "lesson": "py.math-module",
+   "kind": "trace",
+   "prompt": "What does reach hold?",
+   "code": "import math\nreach = math.sqrt(9) + math.ceil(0.2)\nprint(reach)",
+   "options": [
+    "4.0",
+    "3.2",
+    "3"
+   ],
+   "answer": 0,
+   "why": "math.sqrt(9) is 3.0 (a float) and math.ceil(0.2) rounds up to 1, so 4.0.",
+   "probe": "reach"
+  },
+  {
+   "id": "py.random.review.trace-battle",
+   "lesson": "py.random",
+   "kind": "trace",
+   "prompt": "random.seed fixes the dice. Whatever it rolls, what does in_range hold?",
+   "code": "import random\nrandom.seed(4)\nroll = random.randint(1, 6)\nin_range = 1 <= roll <= 6\nprint(in_range)",
+   "options": [
+    "True",
+    "False",
+    "6"
+   ],
+   "answer": 0,
+   "why": "randint(1, 6) includes both ends, so every roll is from 1 to 6.",
+   "probe": "in_range"
+  },
+  {
+   "id": "py.datetime.review.trace-battle",
+   "lesson": "py.datetime",
+   "kind": "trace",
+   "prompt": "What does gap hold?",
+   "code": "from datetime import date\nstart = date(2026, 1, 1)\nend = date(2026, 1, 11)\ngap = (end - start).days\nprint(gap)",
+   "options": [
+    "10",
+    "11",
+    "1"
+   ],
+   "answer": 0,
+   "why": "Subtracting two dates gives a timedelta; .days is the whole days between them: 10.",
+   "probe": "gap"
+  },
+  {
+   "id": "py.assert-tests.review.trace-battle",
+   "lesson": "py.assert-tests",
+   "kind": "trace",
+   "prompt": "Every assert passes. What does checked hold?",
+   "code": "def double(n):\n    return n * 2\n\nchecked = 0\nassert double(2) == 4\nchecked = checked + 1\nassert double(0) == 0\nchecked = checked + 1\nprint(checked)",
+   "options": [
+    "2",
+    "0",
+    "4"
+   ],
+   "answer": 0,
+   "why": "A passing assert does nothing, so both lines after them run.",
+   "probe": "checked"
+  },
+  {
+   "id": "py.boundaries.review.bug",
+   "lesson": "py.boundaries",
+   "kind": "bug",
+   "prompt": "A level of exactly 10 should print Boss. Which line has the bug?",
+   "code": "level = 10\nif level > 10:\n    print(\"Boss\")\nelse:\n    print(\"Minion\")",
+   "fixed": "level = 10\nif level >= 10:\n    print(\"Boss\")\nelse:\n    print(\"Minion\")",
+   "options": [
+    "Line 1: level = 10",
+    "Line 2: if level > 10:",
+    "Line 3: print(\"Boss\")",
+    "Line 5: print(\"Minion\")"
+   ],
+   "answer": 1,
+   "why": "> leaves out 10 itself. Testing the boundary value is how this kind of bug is caught."
+  },
+  {
+   "id": "py.test-cases.review.trace-battle",
+   "lesson": "py.test-cases",
+   "kind": "trace",
+   "prompt": "How many of these cases does the function pass?",
+   "code": "def bigger(a, b):\n    if a > b:\n        return a\n    return b\n\npassed = 0\nfor a, b, want in [(3, 5, 5), (9, 2, 9), (4, 4, 4)]:\n    if bigger(a, b) == want:\n        passed = passed + 1\nprint(passed)",
+   "options": [
+    "3",
+    "2",
+    "1"
+   ],
+   "answer": 0,
+   "why": "Each case gives the bigger number, and for 4 and 4 either answer is 4.",
+   "probe": "passed"
+  },
+  {
+   "id": "py.text-files.review.trace-battle",
+   "lesson": "py.text-files",
+   "kind": "trace",
+   "prompt": "What does lines hold?",
+   "code": "text = \"Pip\\nWick\\nNori\\n\"\nlines = len(text.splitlines())\nprint(lines)",
+   "options": [
+    "3",
+    "4",
+    "1"
+   ],
+   "answer": 0,
+   "why": "splitlines splits at each line break and drops the empty end: three names.",
+   "probe": "lines"
+  },
+  {
+   "id": "py.csv.review.trace-battle",
+   "lesson": "py.csv",
+   "kind": "trace",
+   "prompt": "What does second hold?",
+   "code": "import csv\nrows = list(csv.reader([\"name,hp\", \"Pip,100\", \"Wick,95\"]))\nsecond = rows[2][1]\nprint(second)",
+   "options": [
+    "95",
+    "Wick",
+    "100"
+   ],
+   "answer": 0,
+   "why": "rows[2] is the third row, Wick,95, and [1] is its second column. csv gives text, not numbers.",
+   "probe": "second"
+  },
+  {
+   "id": "py.missing-data.review.trace-battle",
+   "lesson": "py.missing-data",
+   "kind": "trace",
+   "prompt": "What does hp hold?",
+   "code": "save = {\"name\": \"Pip\"}\nhp = save.get(\"hp\", 100)\nprint(hp)",
+   "options": [
+    "100",
+    "None",
+    "Pip"
+   ],
+   "answer": 0,
+   "why": "There is no \"hp\" key, so get returns the default you gave it.",
+   "probe": "hp"
+  },
+  {
+   "id": "py.regex-basics.review.trace-battle",
+   "lesson": "py.regex-basics",
+   "kind": "trace",
+   "prompt": "What does found hold?",
+   "code": "import re\nfound = len(re.findall(r\"\\d\", \"a1b22c\"))\nprint(found)",
+   "options": [
+    "3",
+    "2",
+    "6"
+   ],
+   "answer": 0,
+   "why": "\\d matches one digit each time: 1, 2 and 2.",
+   "probe": "found"
+  },
+  {
+   "id": "py.validate-formats.review.trace-battle",
+   "lesson": "py.validate-formats",
+   "kind": "trace",
+   "prompt": "What does ok hold?",
+   "code": "import re\ncode = \"AB-12\"\nok = re.fullmatch(r\"[A-Z]{2}-\\d{2}\", code) is not None\nprint(ok)",
+   "options": [
+    "True",
+    "False",
+    "AB-12"
+   ],
+   "answer": 0,
+   "why": "Two capitals, a dash and two digits: the whole text fits the pattern.",
+   "probe": "ok"
+  },
+  {
+   "id": "py.composition.review.trace-battle",
+   "lesson": "py.composition",
+   "kind": "trace",
+   "prompt": "What does power hold?",
+   "code": "class Gem:\n    def __init__(self, power):\n        self.power = power\n\nclass Staff:\n    def __init__(self, gem):\n        self.gem = gem\n\nstaff = Staff(Gem(7))\npower = staff.gem.power\nprint(power)",
+   "options": [
+    "7",
+    "Gem",
+    "None"
+   ],
+   "answer": 0,
+   "why": "The staff has a gem, and the gem has a power: two dots reach through both.",
+   "probe": "power"
+  },
+  {
+   "id": "py.methods.review.trace-battle",
+   "lesson": "py.methods",
+   "kind": "trace",
+   "prompt": "What does pip.hp hold after the calls?",
+   "code": "class Hero:\n    def __init__(self):\n        self.hp = 100\n\n    def hurt(self, n):\n        self.hp = max(0, self.hp - n)\n\npip = Hero()\npip.hurt(30)\npip.hurt(90)\nprint(pip.hp)",
+   "options": [
+    "0",
+    "-20",
+    "70"
+   ],
+   "answer": 0,
+   "why": "100 - 30 is 70, then 70 - 90 would be -20, but max keeps it at 0.",
+   "probe": "pip.hp"
+  },
+  {
+   "id": "py.final-brief.review.trace-battle",
+   "lesson": "py.final-brief",
+   "kind": "trace",
+   "prompt": "A final project often starts small. What does done hold?",
+   "code": "tasks = {\"plan\": True, \"build\": False, \"test\": False}\ndone = sum(1 for t in tasks.values() if t)\nprint(done)",
+   "options": [
+    "1",
+    "3",
+    "2"
+   ],
+   "answer": 0,
+   "why": "Only \"plan\" is True, so one task is done.",
+   "probe": "done"
+  },
+  {
+   "id": "py.functions.review.order-battle",
+   "lesson": "py.functions",
+   "kind": "order",
+   "prompt": "Put these lines in order so the program prints what is shown.",
+   "lines": [
+    "def roar():",
+    "    print(\"Roar!\")",
+    "roar()",
+    "print(\"Done\")"
+   ],
+   "inputs": [],
+   "expected": "Roar!\nDone",
+   "why": "A function has to be defined before it is called, and its body is indented under def."
+  },
+  {
+   "id": "py.try-except.review.order-battle",
+   "lesson": "py.try-except",
+   "kind": "order",
+   "prompt": "Put these lines in order so the program prints what is shown.",
+   "lines": [
+    "try:",
+    "    hp = int(\"x\")",
+    "    print(\"Number\")",
+    "except ValueError:",
+    "    print(\"Not a number\")"
+   ],
+   "inputs": [],
+   "expected": "Not a number",
+   "why": "try comes first, its risky line indented under it, then except with its own fallback."
   }
  ]
 }

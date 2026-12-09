@@ -17,28 +17,29 @@ export const POWER: Record<Power, {name: string; scale: number}> = {
  fierce: {name: 'Fierce', scale: 1.2},
 };
 
-export type CreatureLook = {element: Element; power: Power; rhythm: Intent[]; trait: string};
+export type CreatureLook = {element: Element; power: Power; rhythm: Intent[]; trait: string; special?: string};
+// special: the creature's own name for its Sap or Shatter.
 
-const OPENS_GENTLY: Intent[] = ['rest', 'strike', 'heavy'];
+// Each rhythm is one of four beats (opens gently, steady, flurry, pounce) with one light hit swapped for
+// the creature's special: Sap (drains a charge) or Shatter (breaks a halo or veil). Specials never hit
+// harder than a strike, so the rule below still holds.
 const STEADY_BEAT: Intent[] = ['strike', 'heavy', 'rest'];
-const FLURRY: Intent[] = ['strike', 'strike', 'heavy', 'rest'];
-const POUNCE: Intent[] = ['heavy', 'rest', 'strike'];
 
 export const CREATURES: Record<string, CreatureLook> = {
- 'py.u01': {element: 'storm', power: 'gentle', rhythm: OPENS_GENTLY, trait: 'Writes before it strikes: it always takes a breath first.'},
- 'py.u02': {element: 'tide', power: 'steady', rhythm: STEADY_BEAT, trait: 'Weighs every choice, then commits to a heavy one.'},
- 'py.u03': {element: 'grove', power: 'steady', rhythm: FLURRY, trait: 'Goes round and round: two quick hits, a heavy one, then a rest.'},
- 'py.u04': {element: 'grove', power: 'steady', rhythm: OPENS_GENTLY, trait: 'Swings its drawers shut on anything it can grab.'},
- 'py.u05': {element: 'storm', power: 'steady', rhythm: OPENS_GENTLY, trait: 'Silent until it is called, then rings out hard.'},
- 'py.u06': {element: 'ember', power: 'fierce', rhythm: FLURRY, trait: 'Catches every mistake on its burrs and throws it back.'},
- 'py.u07': {element: 'tide', power: 'steady', rhythm: POUNCE, trait: 'Opens with whatever crate it grabs first, heavy or not.'},
- 'py.u08': {element: 'grove', power: 'fierce', rhythm: OPENS_GENTLY, trait: 'Watches once, watches twice, then brings the stone down.'},
- 'py.u09': {element: 'tide', power: 'steady', rhythm: STEADY_BEAT, trait: 'Lures you in with a saved page, then snaps.'},
- 'py.u10': {element: 'ember', power: 'fierce', rhythm: FLURRY, trait: 'Quick bites along the web, then a heavy pull when it finds a match.'},
- 'py.u11': {element: 'ember', power: 'fierce', rhythm: POUNCE, trait: 'Charges with every plate at once, then has to reassemble.'},
- 'py.u12': {element: 'storm', power: 'fierce', rhythm: STEADY_BEAT, trait: 'Every block leans on the keystone: hit the eye.'},
- 'cs.u01': {element: 'storm', power: 'gentle', rhythm: FLURRY, trait: 'Flicks on, flicks off: small shocks, then a big one.'},
- 'cs.u03': {element: 'tide', power: 'steady', rhythm: OPENS_GENTLY, trait: 'Splits the dark in half each turn, closing in.'},
+ 'py.u01': {element: 'storm', power: 'gentle', rhythm: ['rest', 'sap', 'heavy'], special: 'Ink Blot', trait: 'Writes before it strikes: it always takes a breath first.'},
+ 'py.u02': {element: 'tide', power: 'steady', rhythm: ['shatter', 'heavy', 'rest'], special: 'Split Tail', trait: 'Weighs every choice, then commits to a heavy one.'},
+ 'py.u03': {element: 'grove', power: 'steady', rhythm: ['strike', 'sap', 'heavy', 'rest'], special: 'Coil Squeeze', trait: 'Goes round and round: two quick hits, a heavy one, then a rest.'},
+ 'py.u04': {element: 'grove', power: 'steady', rhythm: ['rest', 'shatter', 'heavy'], special: 'Drawer Slam', trait: 'Swings its drawers shut on anything it can grab.'},
+ 'py.u05': {element: 'storm', power: 'steady', rhythm: ['rest', 'sap', 'heavy'], special: 'Echo Drain', trait: 'Silent until it is called, then rings out hard.'},
+ 'py.u06': {element: 'ember', power: 'fierce', rhythm: ['shatter', 'strike', 'heavy', 'rest'], special: 'Burr Snag', trait: 'Catches every mistake on its burrs and throws it back.'},
+ 'py.u07': {element: 'tide', power: 'steady', rhythm: ['heavy', 'rest', 'shatter'], special: 'Crate Crash', trait: 'Opens with whatever crate it grabs first, heavy or not.'},
+ 'py.u08': {element: 'grove', power: 'fierce', rhythm: ['rest', 'sap', 'heavy'], special: 'Second Look', trait: 'Watches once, watches twice, then brings the stone down.'},
+ 'py.u09': {element: 'tide', power: 'steady', rhythm: ['sap', 'heavy', 'rest'], special: 'Lure Glow', trait: 'Lures you in with a saved page, then snaps.'},
+ 'py.u10': {element: 'ember', power: 'fierce', rhythm: ['strike', 'sap', 'heavy', 'rest'], special: 'Web Tangle', trait: 'Quick bites along the web, then a heavy pull when it finds a match.'},
+ 'py.u11': {element: 'ember', power: 'fierce', rhythm: ['heavy', 'rest', 'shatter'], special: 'Plate Charge', trait: 'Charges with every plate at once, then has to reassemble.'},
+ 'py.u12': {element: 'storm', power: 'fierce', rhythm: ['shatter', 'heavy', 'rest'], special: 'Keystone Quake', trait: 'Every block leans on the keystone: hit the eye.'},
+ 'cs.u01': {element: 'storm', power: 'gentle', rhythm: ['sap', 'strike', 'heavy', 'rest'], special: 'Bit Flip', trait: 'Flicks on, flicks off: small shocks, then a big one.'},
+ 'cs.u03': {element: 'tide', power: 'steady', rhythm: ['rest', 'shatter', 'heavy'], special: 'Halving Slash', trait: 'Splits the dark in half each turn, closing in.'},
 };
 
 const FALLBACK: CreatureLook = {element: 'storm', power: 'steady', rhythm: STEADY_BEAT, trait: ''};
