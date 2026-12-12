@@ -130,6 +130,9 @@ The owner's direction: like Prodigy, free, no pay-to-win, same progression pace.
 | GAME-08 | Boss pets sculpted and shown on the boss page | in_review (#95, handoff 78) |
 | GAME-09 | Story scenes on the map, lesson strikes, header avatar, phone map fix | in_review (#96, handoff 79) |
 | GAME-10 | Fill-the-blank arena cards | in_review (#97, handoff 80) |
+| GAME-13 | Play mode: full-screen world, towns, encounters, full-screen battles, Moss the mentor | in_review (#99, handoff 81) |
+| GAME-14 | The story in the world: arrivals, endings, Corvane and Pip | in_review (#100, handoff 82) |
+| GAME-15 | Quest markers, talk to Pip, town bosses; bond moments in battle; position kept; axe audit; team screen | in_review (#101 to #104) |
 | GAME-11 | Playtest with a real learner; record what felt like a chore | proposed |
 | GAME-12 | Owner questions in `game-design.md` section 6 (land on the map after sign-in? more rewards? daily quest board?) | proposed |
 

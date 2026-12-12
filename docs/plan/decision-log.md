@@ -1055,6 +1055,7 @@ The owner asked for the platform to feel like Prodigy: immersive, with character
 | Every companion evolves (77) | A scale transform in the sculptor grows an evolved look from the first one, keeping faces at pixel size; minutes per line instead of hours |
 | Boss pets (78) | Two PRs built in parallel (#78 bosses, #83 pixel pets) never connected: the boss page still drew a placeholder blob. Found while redrawing the pets |
 | Polish (79) | **A phone playtest found the world map invisible**: an older phone rule left the map with no height once the map became a picture. Screenshots at 390 px are now part of checking a page |
+| Play mode (81 to 82, #99 to #104) | **"Make it the game, not a banner."** The owner's verdict on #87 to #98 was that it still felt like a website with a game beside it. Play mode makes the world full screen with free movement, encounters and full-screen battles. The rules and APIs are exactly the arena's; only the screen changed. Positions are set through CSSOM from the frame loop, because the page policy forbids style attributes. Pausing for a dialog restarted the loop and lost track of the current town (found by a test); that state now lives outside the loop. axe found faded text on the battle buttons |
 | Fill the blank (80) | The first arena kind that practises writing. **Run every option**: the new test caught two cards with a second right answer on its first run |
 
 ## Open, awaiting the owner
