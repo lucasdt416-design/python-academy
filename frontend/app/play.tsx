@@ -23,6 +23,7 @@ import BattleScreen from './play-battle';
 
 const W = WALK.width, H = WALK.height;
 const ALL_SPOTS: [number, number][] = [...SPOTS, ARCHIVE_SPOT].map(([x, y]) => [x / 5, y / 5]);
+const POS_KEY = 'play.position';
 const SPEED = 30;             // map pixels a second
 const NEAR = 6;               // how close to a shrine or a person to talk
 const ENCOUNTER_STEP = 9;     // map pixels walked between chances of an encounter
@@ -156,6 +157,8 @@ export default function Play() {
  // Start where the learner left off: the first region not finished.
  useEffect(() => {
   if (!units.length) return;
+  // Back where the learner left off (kept in this browser), or else at the first town not finished.
+  try { const saved = JSON.parse(localStorage.getItem(POS_KEY) ?? "null"); if (saved && walkable(saved.x, saved.y)) { pos.current = saved; pip.current = {x: saved.x - 5, y: saved.y + 1}; setRegion(nearest(saved.x, saved.y)); return; } } catch { /* start fresh */ }
   const i = Math.max(0, units.findIndex((u, k) => stateOf(u, done, k, units) !== 'done'));
   pos.current = {x: ALL_SPOTS[i][0] + 4, y: ALL_SPOTS[i][1] + 4}; pip.current = {x: ALL_SPOTS[i][0], y: ALL_SPOTS[i][1] + 4};
   setRegion(i);
@@ -237,6 +240,7 @@ export default function Play() {
    if (buddy.current) buddy.current.style.transform = `translate(${pip.current.x * s}px, ${pip.current.y * s}px)`;
    me.current?.classList.toggle('walking', !!moving);
    track.frame++;
+   if (track.frame % 60 === 0) { try { localStorage.setItem(POS_KEY, JSON.stringify({x: Math.round(pos.current.x * 10) / 10, y: Math.round(pos.current.y * 10) / 10})); } catch { /* private mode */ } }
    raf = requestAnimationFrame(tick);
   };
   let raf = requestAnimationFrame(tick);

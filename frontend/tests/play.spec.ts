@@ -157,3 +157,45 @@ test('a battle celebrates the bond: a right answer that takes Pip to Friendly an
  if (await tiles.count()) await tiles.first().click(); else await fight.getByRole('button', {name: 'Check the order'}).click();
  await expect(fight.getByText(/Pip is evolving into Briarpip!/)).toBeVisible();
 });
+
+test('coming back to play puts the learner where they left off', async ({page}) => {
+ await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0', 'visited:1']);
+ await page.goto('/play');
+ await page.getByRole('button', {name: 'Map', exact: true}).click();
+ await page.getByRole('button', {name: /^2\. Tallywater Shoals/}).click();
+ await expect(page.locator('.hud-me strong')).toHaveText('Tallywater Shoals');
+ await page.waitForTimeout(1500);
+ await page.reload();
+ await expect(page.locator('.hud-me strong')).toHaveText('Tallywater Shoals');
+});
+
+import path from 'path';
+test.describe('axe', () => {
+ test.use({bypassCSP: true});
+ const AXE = path.join(__dirname, '..', 'node_modules', 'axe-core', 'axe.min.js');
+ const audit = (page: Page) => page.evaluate(async () => {
+  const axe = (window as unknown as {axe: {run: (c: Document, o: object) => Promise<{violations: {id: string; nodes: {target: string[]}[]}[]}>}}).axe;
+  const result = await axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}});
+  return result.violations.map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(', ')}`);
+ });
+ for (const size of [{name: 'desktop', width: 1280, height: 800}, {name: 'phone', width: 375, height: 812}]) {
+  test(`the world, a shrine and a battle question, ${size.name}: no WCAG A or AA findings`, async ({page}) => {
+   await page.setViewportSize(size);
+   await mock(page, [...UNIT1, 'py.lists', 'py.indexing', 'py.dicts'], ['town:0', 'town:1', 'town:2', 'town:3', 'town:4', 'restored:0', 'visited:3']);
+   await page.goto('/play');
+   await page.locator('.play-me').waitFor();
+   await page.addScriptTag({path: AXE});
+   expect(await audit(page)).toEqual([]);
+   await page.getByRole('button', {name: 'Map', exact: true}).click();
+   await page.getByRole('button', {name: /^4\. Hoardhollow Keep/}).click();
+   await page.keyboard.press('e');
+   expect(await audit(page)).toEqual([]);
+   await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
+   const fight = page.getByRole('dialog', {name: 'Battle: the Shelfmole'});
+   await fight.getByRole('button', {name: 'Fight!'}).click();
+   expect(await audit(page)).toEqual([]);
+   await fight.getByRole('button', {name: /^Attack/}).click();
+   expect(await audit(page)).toEqual([]);
+  });
+ }
+});
