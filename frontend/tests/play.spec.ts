@@ -52,7 +52,7 @@ test('the world fills the screen, the avatar walks with the keys, and a shrine o
  await page.getByRole('button', {name: /^1\. Firstlight Village/}).click();
  await dismissMoss(page, false);
  await expect(page.getByRole('button', {name: /Enter Firstlight Village/})).toBeVisible();
- await page.keyboard.press('e');
+ await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
  await expect(page.getByRole('dialog')).toContainText('Firstlight Village');
  await expect(page.getByRole('button', {name: 'Battle the Inkwisp'})).toBeVisible();
  expect(errors).toEqual([]);
@@ -85,7 +85,7 @@ test('a battle fills the screen, an attack asks its question inside the fight, a
  await page.getByRole('button', {name: 'Map', exact: true}).click();
  await page.getByRole('button', {name: /^4\. Hoardhollow Keep/}).click();
  await dismissMoss(page, false);
- await page.keyboard.press('e');
+ await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
  await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
  const fight = page.getByRole('dialog', {name: 'Battle: the Shelfmole'});
  await expect(fight).toContainText('The Shelfmole steps up to fight.');
@@ -135,7 +135,7 @@ test('people with a sidequest for you wear a "!", and Pip talks when you stand b
  await expect(page.getByRole('button', {name: /Talk to Pip|Enter Firstlight Village/})).toBeVisible();
  await page.getByRole('button', {name: 'Map', exact: true}).click();
  await page.getByRole('button', {name: /^1\. Firstlight Village/}).click();
- await page.keyboard.press('e');
+ await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
  await expect(page.getByRole('dialog')).toContainText('Face the Hushwarden');
 });
 
@@ -147,7 +147,7 @@ test('a battle celebrates the bond: a right answer that takes Pip to Friendly an
  await page.getByRole('button', {name: 'Map', exact: true}).click();
  await page.getByRole('button', {name: /^4\. Hoardhollow Keep/}).click();
  await dismissMoss(page, false);
- await page.keyboard.press('e');
+ await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
  await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
  const fight = page.getByRole('dialog', {name: 'Battle: the Shelfmole'});
  await fight.getByRole('button', {name: 'Fight!'}).click();
@@ -188,9 +188,7 @@ test.describe('axe', () => {
    expect(await audit(page)).toEqual([]);
    await page.getByRole('button', {name: 'Map', exact: true}).click();
    await page.getByRole('button', {name: /^4\. Hoardhollow Keep/}).click();
-   // The shrine must have registered before E opens it.
-   await expect(page.locator('.play-prompt')).toContainText('Enter');
-   await page.keyboard.press('e');
+   await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
    expect(await audit(page)).toEqual([]);
    await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
    const fight = page.getByRole('dialog', {name: 'Battle: the Shelfmole'});
@@ -214,4 +212,26 @@ test('the team screen opens inside the game: companions with their looks and bon
  await expect(team.getByRole('heading', {name: 'Creatures freed'})).toBeVisible();
  await team.getByRole('button', {name: 'Back to the world'}).click();
  await expect(team).toHaveCount(0);
+});
+
+test('a shrine opens its lesson inside the game, keys type into the lesson rather than walking, and Back returns to the same spot', async ({page}) => {
+ await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0', 'visited:1']);
+ await page.route(/\/api\/(units\/[^/]+\/lessons|lessons|progress|checks\/.+)$/, r => {
+  const where = new URL(r.request().url()).pathname, unit = /units\/([^/]+)\/lessons/.exec(where)?.[1], plan = /checks\/(.+)$/.exec(where)?.[1];
+  const json = unit ? (units.units as Record<string, unknown>)[unit] ?? [] : plan ? (units.plans as Record<string, unknown>)[plan] ?? null : [];
+  return r.fulfill({contentType: 'application/json', body: JSON.stringify(json)});
+ });
+ await page.goto('/play');
+ await page.getByRole('button', {name: 'Map', exact: true}).click();
+ await page.getByRole('button', {name: /^2\. Tallywater Shoals/}).click();
+ await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
+ await page.getByRole('button', {name: /^Start the lesson:/}).click();
+ const lesson = page.getByRole('dialog', {name: 'Lesson'});
+ await expect(lesson.getByRole('heading', {level: 1})).toBeVisible();
+ const before = await page.locator('.play-me').evaluate(el => el.style.transform);
+ await page.keyboard.press('d'); await page.keyboard.press('ArrowRight');
+ expect(await page.locator('.play-me').evaluate(el => el.style.transform)).toBe(before);
+ await lesson.getByRole('button', {name: 'Back to the world'}).click();
+ await expect(lesson).toHaveCount(0);
+ await expect(page.locator('.hud-me strong')).toHaveText('Tallywater Shoals');
 });

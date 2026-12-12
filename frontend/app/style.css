@@ -1183,3 +1183,6 @@ img.talk-face{image-rendering:pixelated}
 .team-grid img.hushed{filter:grayscale(1) brightness(.3)}
 .team-unknown{display:grid;place-items:center;width:96px;height:96px;font:900 40px/1 var(--sans);color:#9aa3b0}
 .team-grid small{font-size:13px}
+.play-lesson{position:absolute;inset:0;z-index:45;display:grid;grid-template-rows:auto 1fr;background:var(--bg,#f7f6f0);color:var(--ink,#17231f)}
+.play-lesson-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:#22343a;color:#fff}
+.play-lesson-body{overflow:auto;padding:12px 16px 40px;user-select:text;touch-action:auto}
