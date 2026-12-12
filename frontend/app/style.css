@@ -1170,3 +1170,7 @@ img.talk-face{image-rendering:pixelated}
 @media (prefers-reduced-motion:no-preference){.person-quest{animation:quest-bob 1s ease-in-out infinite}}
 @keyframes quest-bob{50%{transform:translate(-50%,calc(var(--px) * -.7))}}
 .play-person{position:absolute}
+.pb-cheer{display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px 10px;border-radius:10px;background:#fff4e0;color:#8a3a1a;font-weight:700}
+.pb-cheer.evolve{background:linear-gradient(135deg,#fff7dc,#f0e7ff);border:2px solid #f2c23c}
+.pb-cheer img{width:64px;height:64px;image-rendering:pixelated}
+@media (prefers-reduced-motion:no-preference){.pb-cheer img.to{animation:evolve-in 1.2s ease-out both}}

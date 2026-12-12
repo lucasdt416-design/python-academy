@@ -8,7 +8,7 @@ import {useEffect, useRef, useState} from 'react';
 import AvatarPicture, {type Avatar} from './avatar';
 import {CreaturePicture, Hearts, KIND, OrderCard, TurnFx, stageFor, turnStory, withBlank, type Card, type Result, type Session} from './arena';
 import {
- Battle, CHARGE_FULL, COMPANIONS, INTENT_TEXT, Move, Report, STARTERS, activeOf, canUse, formName, intentName, intentOf, matchup, outOfCards, spriteOf, startBattle, takeTurn, teamFor, type CompanionId,
+ BOND_LEVELS, Battle, CHARGE_FULL, COMPANIONS, bondLevel, stageOf, INTENT_TEXT, Move, Report, STARTERS, activeOf, canUse, formName, intentName, intentOf, matchup, outOfCards, spriteOf, startBattle, takeTurn, teamFor, type CompanionId,
 } from './battle-rules';
 import {giftsIn, readJournal} from './sidequests';
 import {CREATURE_NAMES} from './creatures';
@@ -26,11 +26,13 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
  const [phase, setPhase] = useState<Phase>('intro'), [move, setMove] = useState<Move>('strike'), [result, setResult] = useState<Result | null>(null), [choice, setChoice] = useState<number | null>(null);
  const [story, setStory] = useState(''), [fx, setFx] = useState<{turn: number; r: Report} | null>(null), [busy, setBusy] = useState(false);
  const panel = useRef<HTMLDivElement>(null);
+ // Bond points as the server counts them, to celebrate level-ups and evolutions as they happen.
+ const [bonds, setBonds] = useState<Partial<Record<CompanionId, number>>>({}), [cheer, setCheer] = useState<{text: string; evolve?: {id: CompanionId; from: number; to: number}} | null>(null);
 
  useEffect(() => {
   if (!student) { setError('Sign in as a learner to battle: your answers are what make the moves land.'); return; }
   fetch(`/api/review?unit=${encodeURIComponent(unit)}`).then(async r => { if (!r.ok) throw Error('The battle could not start. Please try again.'); return r.json(); }).then((s: Session) => {
-   setSession(s); setQueue(s.cards);
+   setSession(s); setQueue(s.cards); setBonds(s.bonds ?? {});
    const team = teamFor(s.tamed.length, giftsIn(readJournal()), readStarter());
    setBattle(startBattle(s.cards.length, unit, team, s.bonds ?? {}));
    setStory(s.cards.length ? (wild ? `A wild ${name} leaps out of the grass!` : `The ${name} steps up to fight.`) : `The ${name} slips away: you have no questions for this region yet. Finish one of its lessons first.`);
@@ -57,6 +59,14 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
    const body = await r.json();
    if (!r.ok) throw Error(typeof body.detail === 'string' ? body.detail : 'That answer could not be checked. Please try again.');
    setResult(body);
+   if (body.bonds) {
+    const after = body.bonds as Partial<Record<CompanionId, number>>, ids = Object.keys(after) as CompanionId[];
+    const up = ids.find(id => bondLevel(after[id]!) > bondLevel(bonds[id] ?? 0));
+    const evo = ids.find(id => stageOf(id, bondLevel(after[id]!)) > stageOf(id, bondLevel(bonds[id] ?? 0)));
+    setCheer(evo ? {text: `${formName(evo, bondLevel(bonds[evo] ?? 0))} is evolving into ${formName(evo, bondLevel(after[evo]!))}! A new look from the next battle; health and moves stay the same.`, evolve: {id: evo, from: bondLevel(bonds[evo] ?? 0), to: bondLevel(after[evo]!)}}
+     : up ? {text: `${COMPANIONS[up].name} is now ${BOND_LEVELS[bondLevel(after[up]!)].name}! ${BOND_LEVELS[bondLevel(after[up]!)].perk?.name ?? ''}`.trim()} : null);
+    setBonds(b => ({...b, ...after}));
+   } else setCheer(null);
    play(move, body.correct);
    setPhase('answered');
   } catch (e) { setStory((e as Error).message); } finally { setBusy(false); }
@@ -67,7 +77,7 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
   const rest = queue.slice(1), again = result && !result.correct && !retried.has(card.id);
   if (again) setRetried(s => new Set(s).add(card.id));
   const q = again ? [...rest, card] : rest;
-  setQueue(q); setResult(null); setChoice(null);
+  setQueue(q); setResult(null); setChoice(null); setCheer(null);
   if (battle.result) setPhase('over');
   else if (!q.length) { setBattle(outOfCards(battle)); setPhase('over'); }
   else setPhase('menu');
@@ -137,6 +147,7 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
      <div className="pb-options">{(card.options ?? []).map((o, i) => <button key={o} type="button" disabled={!!result || busy}
       className={'tile' + (result ? (i === result.answer ? ' right' : i === choice ? ' wrong' : '') : '')} onClick={() => { setChoice(i); answer({choice: i}); }}><code>{o}</code></button>)}</div>}
     {result && <div className={'feedback ' + (result.correct ? 'right' : 'wrong')}><p><strong>{result.correct ? 'A hit!' : 'Missed!'}</strong> {result.why}</p>
+     {cheer && <p className={'pb-cheer' + (cheer.evolve ? ' evolve' : '')}>{cheer.evolve && <><img className="sprite" src={spriteOf(cheer.evolve.id, cheer.evolve.from)} alt=""/><span aria-hidden="true">→</span><img className="sprite to" src={spriteOf(cheer.evolve.id, cheer.evolve.to)} alt=""/></>}<span>♥ {cheer.text}</span></p>}
      <button type="button" className="btn primary" onClick={next}>Continue</button></div>}
    </article>}
 

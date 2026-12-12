@@ -138,3 +138,22 @@ test('people with a sidequest for you wear a "!", and Pip talks when you stand b
  await page.keyboard.press('e');
  await expect(page.getByRole('dialog')).toContainText('Face the Hushwarden');
 });
+
+test('a battle celebrates the bond: a right answer that takes Pip to Friendly announces Briarpip', async ({page}) => {
+ await mock(page, [...UNIT1, 'py.lists', 'py.indexing', 'py.dicts'], ['town:0', 'town:1', 'town:2', 'town:3', 'town:4', 'restored:0']);
+ await page.route('**/api/review', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({...recorded.session, bonds: {pip: 18}})}));
+ await page.route('**/api/review/answer', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({correct: true, why: 'Yes.', back_in_days: 3, answer: 0, bond: {companion: 'pip', points: 20}, bonds: {pip: 20}})}));
+ await page.goto('/play');
+ await page.getByRole('button', {name: 'Map', exact: true}).click();
+ await page.getByRole('button', {name: /^4\. Hoardhollow Keep/}).click();
+ await dismissMoss(page, false);
+ await page.keyboard.press('e');
+ await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
+ const fight = page.getByRole('dialog', {name: 'Battle: the Shelfmole'});
+ await fight.getByRole('button', {name: 'Fight!'}).click();
+ await fight.getByRole('button', {name: /^Attack/}).click();
+ await fight.locator('.pb-options .tile, .order-lines').first().waitFor();
+ const tiles = fight.locator('.pb-options .tile');
+ if (await tiles.count()) await tiles.first().click(); else await fight.getByRole('button', {name: 'Check the order'}).click();
+ await expect(fight.getByText(/Pip is evolving into Briarpip!/)).toBeVisible();
+});
