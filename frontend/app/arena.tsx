@@ -14,11 +14,14 @@ import {giftsIn, readJournal} from './sidequests';
 import {CaseReport, SPELLS, Spell, Verdict, judge, spellFor} from './spells';
 import {CREATURES, POWER, lookOf, pictureOf} from './creatures';
 
-type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
+type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug' | 'fill'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
 type Creature = {unit: string; name: string; about: string};
 type Session = {cards: Card[]; due: number; ahead: boolean; unlocked: boolean; creature: Creature | null; tamed: string[]; creatures: Creature[]; bonds?: Partial<Record<CompanionId, number>>};
 type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]; bond?: {companion: CompanionId; points: number}; bonds?: Partial<Record<CompanionId, number>>};
-const KIND: Record<Card['kind'], string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug'};
+const KIND: Record<Card['kind'], string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug', fill: 'Fill the blank'};
+const BLANK = '____';
+/** A fill card's code with its gap marked, so it is seen (and read out as "blank"). */
+const withBlank = (code: string) => code.split(BLANK).flatMap((part, i) => i ? [<mark key={i} className="code-blank" aria-label="blank">{BLANK}</mark>, part] : [part]);
 
 /** Each region's pixel backdrop (art/build-stages.mjs); a unit without one shows the first region's. */
 export const stageFor = (unit: string) => `/battle/stages/${CREATURES[unit] ? unit : 'py.u01'}.svg`;
@@ -327,7 +330,7 @@ export default function Arena() {
   {card && move && move !== 'spell' && <article className={'arena-card kind-' + card.kind} aria-labelledby="card-prompt">
    <p className="kicker">{moveName(move, battle)} · {KIND[card.kind]}{retry.has(card.id) ? ' · second try' : ''} · {session.cards.findIndex(c => c.id === card.id) + 1} of {total}</p>
    <h2 id="card-prompt">{card.prompt}</h2>
-   {card.code && <pre className="example-code" tabIndex={0}><code>{card.kind === 'bug' ? card.code.split('\n').map((l, i) => <Fragment key={i}>{`${String(i + 1).padStart(2)}  ${l}`}{'\n'}</Fragment>) : card.code}</code></pre>}
+   {card.code && <pre className="example-code" tabIndex={0}><code>{card.kind === 'bug' ? card.code.split('\n').map((l, i) => <Fragment key={i}>{`${String(i + 1).padStart(2)}  ${l}`}{'\n'}</Fragment>) : card.kind === 'fill' ? withBlank(card.code) : card.code}</code></pre>}
    {card.kind === 'order' ? <OrderCard card={card} done={done} onAnswer={lines => answer({lines})}/> :
     <fieldset className="prediction"><legend className="visually-hidden">{card.prompt}</legend>
      {(card.options ?? []).map((option, i) => <button key={option} type="button" disabled={!!done || busy} aria-pressed={choice === i}

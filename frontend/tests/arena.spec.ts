@@ -57,7 +57,7 @@ test.afterEach(async ({page}) => { expect(violations.get(page)).toEqual([]); });
 const cards = recorded.session.cards;
 const card = (page: Page) => page.getByRole('article');
 const option = (i: number, n: number) => (cards[i] as unknown as {options: string[]}).options[n];
-const KINDS: Record<string, string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug'};
+const KINDS: Record<string, string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug', fill: 'Fill the blank'};
 const moves = (page: Page) => page.getByRole('group', {name: 'Choose your move'});
 async function strike(page: Page) { await moves(page).getByRole('button', {name: /^Strike/}).click(); }
 async function answerRight(page: Page, i: number) {
@@ -326,4 +326,16 @@ test('evolution: at Friendly, Pip takes its second look, Briarpip, and every bat
  await expect(page.locator('.evolve-card img.to')).toHaveAttribute('src', '/battle/evo/pip-2.svg');
  // The battle in progress keeps Pip's first look; the collection shows the new one.
  await expect(page.locator('.collection.companions li.has img').first()).toHaveAttribute('src', '/battle/evo/pip-2.svg');
+});
+
+test('a fill-the-blank card marks the gap in the code, and a right piece lands a hit', async ({page}) => {
+ const fill = {id: 'py.lists.review.fill', lesson: 'py.lists', kind: 'fill', prompt: 'Fill the blank so it prints the last item: lantern', code: 'bag = ["map", "key", "lantern"]\nprint(bag[____])', options: ['-1', '3', '1']};
+ await mockApi(page, {session: {...recorded.session, cards: [fill]}});
+ await page.route('**/api/review/answer', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({correct: true, why: 'Index -1 counts from the end.', back_in_days: 1, answer: 0})}));
+ await page.goto('/practice');
+ await strike(page);
+ await expect(card(page).getByText('Strike · Fill the blank · 1 of 1')).toBeVisible();
+ await expect(card(page).locator('mark.code-blank')).toHaveText('____');
+ await card(page).getByRole('button', {name: '-1', exact: true}).click();
+ await expect(page.getByText('A hit! Index -1 counts from the end.')).toBeVisible();
 });

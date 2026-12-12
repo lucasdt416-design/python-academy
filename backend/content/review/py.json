@@ -2021,6 +2021,335 @@
    "inputs": [],
    "expected": "Not a number",
    "why": "try comes first, its risky line indented under it, then except with its own fallback."
+  },
+  {
+   "id": "hello.review.fill",
+   "lesson": "hello",
+   "kind": "fill",
+   "prompt": "Fill the blank so the program prints: Welcome, traveller!",
+   "code": "____(\"Welcome, traveller!\")",
+   "options": [
+    "print",
+    "say",
+    "echo"
+   ],
+   "answer": 0,
+   "why": "print is the function that shows text; Python has no say or echo built in.",
+   "expected": "Welcome, traveller!"
+  },
+  {
+   "id": "variables.review.fill",
+   "lesson": "variables",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints: Nova",
+   "code": "hero = \"Nova\"\nprint(____)",
+   "options": [
+    "hero",
+    "\"hero\"",
+    "Nova"
+   ],
+   "answer": 0,
+   "why": "Without quotes, hero is the name, so its value is printed. \"hero\" is just the word, and Nova alone is a name nobody made.",
+   "expected": "Nova"
+  },
+  {
+   "id": "py.arithmetic.review.fill",
+   "lesson": "py.arithmetic",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints: 3",
+   "code": "coins = 17\nprint(coins ____ 5)",
+   "options": [
+    "//",
+    "/",
+    "%"
+   ],
+   "answer": 0,
+   "why": "// divides and drops what is left over: 17 // 5 is 3. / gives 3.4, and % gives the 2 left over.",
+   "expected": "3"
+  },
+  {
+   "id": "py.elif.review.fill",
+   "lesson": "py.elif",
+   "kind": "fill",
+   "prompt": "Fill the blank so a score of 95 prints only: gold",
+   "code": "score = 95\nif score >= 90:\n    print(\"gold\")\n____ score >= 70:\n    print(\"silver\")\nelse:\n    print(\"bronze\")",
+   "options": [
+    "elif",
+    "if",
+    "else"
+   ],
+   "answer": 0,
+   "why": "elif is checked only when the conditions before it were False. With a second if, 95 >= 70 is checked too, so silver is printed as well; else cannot take a condition.",
+   "expected": "gold"
+  },
+  {
+   "id": "py.for-range.review.fill",
+   "lesson": "py.for-range",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints 1, 2 and 3, each on its own line",
+   "code": "for n in range(____):\n    print(n)",
+   "options": [
+    "1, 4",
+    "1, 3",
+    "3"
+   ],
+   "answer": 0,
+   "why": "range stops just before its end: range(1, 4) gives 1, 2, 3. range(1, 3) stops at 2, and range(3) starts at 0.",
+   "expected": "1\n2\n3"
+  },
+  {
+   "id": "py.accumulate.review.fill",
+   "lesson": "py.accumulate",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints the total: 10",
+   "code": "total = 0\nfor n in [1, 2, 3, 4]:\n    total ____ n\nprint(total)",
+   "options": [
+    "+=",
+    "=",
+    "=="
+   ],
+   "answer": 0,
+   "why": "+= adds each number to what total already holds. = would keep only the last number, and == only compares.",
+   "expected": "10"
+  },
+  {
+   "id": "py.indexing.review.fill",
+   "lesson": "py.indexing",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints the last item: lantern",
+   "code": "bag = [\"map\", \"key\", \"lantern\"]\nprint(bag[____])",
+   "options": [
+    "-1",
+    "3",
+    "1"
+   ],
+   "answer": 0,
+   "why": "Index -1 counts from the end. Index 3 is past the end of a three-item list, and 1 is the second item.",
+   "expected": "lantern"
+  },
+  {
+   "id": "py.dicts.review.fill",
+   "lesson": "py.dicts",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints: 7",
+   "code": "stock = {\"apples\": 7, \"pears\": 2}\nprint(stock[____])",
+   "options": [
+    "\"apples\"",
+    "apples",
+    "0"
+   ],
+   "answer": 0,
+   "why": "A dictionary is looked up by its key, written as the same string: \"apples\". Without quotes it is a name, and 0 is not a key here.",
+   "expected": "7"
+  },
+  {
+   "id": "py.return-values.review.fill",
+   "lesson": "py.return-values",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints: 12",
+   "code": "def double(n):\n    ____ n * 2\n\nprint(double(6))",
+   "options": [
+    "return",
+    "print",
+    "yield"
+   ],
+   "answer": 0,
+   "why": "return hands the value back to whoever called the function. With print, double(6) prints 12 but gives back None, so None is printed too.",
+   "expected": "12"
+  },
+  {
+   "id": "py.parameters.review.fill",
+   "lesson": "py.parameters",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints: Hello, Kai",
+   "code": "def greet(____):\n    print(\"Hello, \" + name)\n\ngreet(\"Kai\")",
+   "options": [
+    "name",
+    "\"name\"",
+    "Kai"
+   ],
+   "answer": 0,
+   "why": "A parameter is a name the function uses for what it is given. It is written without quotes.",
+   "expected": "Hello, Kai"
+  },
+  {
+   "id": "py.try-except.review.fill",
+   "lesson": "py.try-except",
+   "kind": "fill",
+   "prompt": "Fill the blank so a bad number prints: That is not a number",
+   "code": "text = \"ten\"\ntry:\n    print(int(text))\nexcept ____:\n    print(\"That is not a number\")",
+   "options": [
+    "ValueError",
+    "TypeError",
+    "ZeroDivisionError"
+   ],
+   "answer": 0,
+   "why": "int(\"ten\") raises a ValueError: the type is right (text) but the value cannot be a number. The other exceptions are not caught here, so the program would stop.",
+   "expected": "That is not a number"
+  },
+  {
+   "id": "py.raise.review.fill",
+   "lesson": "py.raise",
+   "kind": "fill",
+   "prompt": "Fill the blank so the check stops the program with a clear message",
+   "code": "age = -3\nif age < 0:\n    ____ ValueError(\"age cannot be negative\")\nprint(\"ok\")",
+   "options": [
+    "raise",
+    "return",
+    "print"
+   ],
+   "answer": 0,
+   "why": "raise stops the program with that exception. return is only allowed inside a function, and print would just show the message and carry on."
+  },
+  {
+   "id": "py.math-module.review.fill",
+   "lesson": "py.math-module",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints: 4.0",
+   "code": "import math\nprint(math.____(16))",
+   "options": [
+    "sqrt",
+    "pow",
+    "floor"
+   ],
+   "answer": 0,
+   "why": "math.sqrt finds the square root. math.pow needs two numbers, and math.floor(16) is just 16.",
+   "expected": "4.0"
+  },
+  {
+   "id": "py.import.review.fill",
+   "lesson": "py.import",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints: 3.14",
+   "code": "____ math import pi\nprint(round(pi, 2))",
+   "options": [
+    "from",
+    "import",
+    "use"
+   ],
+   "answer": 0,
+   "why": "from math import pi brings in just the name pi. import math import pi is not valid Python, and there is no use keyword.",
+   "expected": "3.14"
+  },
+  {
+   "id": "py.assert-tests.review.fill",
+   "lesson": "py.assert-tests",
+   "kind": "fill",
+   "prompt": "Fill the blank so the test passes and the program prints: tests passed",
+   "code": "def add(a, b):\n    return a + b\n\nassert add(2, 3) ____ 5\nprint(\"tests passed\")",
+   "options": [
+    "==",
+    "=",
+    "!="
+   ],
+   "answer": 0,
+   "why": "assert needs a comparison that is True: add(2, 3) == 5. A single = is not allowed in an assert, and != would fail.",
+   "expected": "tests passed"
+  },
+  {
+   "id": "py.boundaries.review.fill",
+   "lesson": "py.boundaries",
+   "kind": "fill",
+   "prompt": "Fill the blank so 18 counts as an adult and it prints: adult",
+   "code": "age = 18\nif age ____ 18:\n    print(\"adult\")\nelse:\n    print(\"child\")",
+   "options": [
+    ">=",
+    ">",
+    "<"
+   ],
+   "answer": 0,
+   "why": "The boundary itself matters: 18 >= 18 is True, but 18 > 18 is False. Boundaries are where bugs hide.",
+   "expected": "adult"
+  },
+  {
+   "id": "py.json.review.fill",
+   "lesson": "py.json",
+   "kind": "fill",
+   "prompt": "Fill the blank so the saved text turns back into a dictionary and it prints: Kai",
+   "code": "import json\nsaved = '{\"name\": \"Kai\"}'\ndata = json.____(saved)\nprint(data[\"name\"])",
+   "options": [
+    "loads",
+    "dumps",
+    "load"
+   ],
+   "answer": 0,
+   "why": "json.loads reads a string into Python values. dumps goes the other way, and load reads from a file, not a string.",
+   "expected": "Kai"
+  },
+  {
+   "id": "py.csv.review.fill",
+   "lesson": "py.csv",
+   "kind": "fill",
+   "prompt": "Fill the blank so the row splits into its three parts and it prints: 3",
+   "code": "row = \"Kai,12,blue\"\nparts = row.____(\",\")\nprint(len(parts))",
+   "options": [
+    "split",
+    "join",
+    "strip"
+   ],
+   "answer": 0,
+   "why": "split cuts a string at each comma into a list. join does the opposite, and strip only trims the ends.",
+   "expected": "3"
+  },
+  {
+   "id": "py.string-methods.review.fill",
+   "lesson": "py.string-methods",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints: HELLO",
+   "code": "word = \"hello\"\nprint(word.____())",
+   "options": [
+    "upper",
+    "capitalize",
+    "title"
+   ],
+   "answer": 0,
+   "why": "upper turns every letter into a capital. capitalize and title only change the first letter: Hello.",
+   "expected": "HELLO"
+  },
+  {
+   "id": "py.regex-basics.review.fill",
+   "lesson": "py.regex-basics",
+   "kind": "fill",
+   "prompt": "Fill the blank so it finds every number and prints: ['12', '7']",
+   "code": "import re\nprint(re.findall(r\"____\", \"12 cats and 7 dogs\"))",
+   "options": [
+    "\\d+",
+    "\\d",
+    "\\w+"
+   ],
+   "answer": 0,
+   "why": "\\d+ matches one or more digits together. \\d alone finds single digits (1, 2, 7), and \\w+ matches whole words too.",
+   "expected": "['12', '7']"
+  },
+  {
+   "id": "py.classes.review.fill",
+   "lesson": "py.classes",
+   "kind": "fill",
+   "prompt": "Fill the blank so the new creature keeps its name and it prints: Pip",
+   "code": "class Companion:\n    def __init__(self, name):\n        ____ = name\n\npip = Companion(\"Pip\")\nprint(pip.name)",
+   "options": [
+    "self.name",
+    "name",
+    "self.title"
+   ],
+   "answer": 0,
+   "why": "self.name stores the name on this one object, where pip.name finds it. A plain name is forgotten when __init__ ends, and self.title is kept under a different name.",
+   "expected": "Pip"
+  },
+  {
+   "id": "py.methods.review.fill",
+   "lesson": "py.methods",
+   "kind": "fill",
+   "prompt": "Fill the blank so it prints: Pip says hi",
+   "code": "class Companion:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(____):\n        print(self.name + \" says hi\")\n\nCompanion(\"Pip\").greet()",
+   "options": [
+    "self",
+    "name",
+    ""
+   ],
+   "answer": 0,
+   "why": "A method always gets the object first, by convention called self. Without it, Python has nowhere to put the object, and the call fails.",
+   "expected": "Pip says hi"
   }
  ]
 }

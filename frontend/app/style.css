@@ -1072,3 +1072,6 @@ label.ws-open{margin:0;font-family:var(--mono);font-size:16px;color:var(--forest
 
 @media (prefers-reduced-motion:no-preference){.lesson-battle .lb-buddy.lunge{animation:lunge .45s ease-out}}
 .world-scenes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* Fill-the-blank cards (arena.tsx): the gap in the code */
+.code-blank{background:#ffe27a;color:#5a3a08;border-radius:3px;padding:0 2px;box-shadow:0 0 0 2px #f2c23c inset}

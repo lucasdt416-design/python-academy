@@ -1,7 +1,8 @@
 """The Practice Arena: spaced review cards (teaching-design.md sections 2.7 and 5).
 
-Cards live in content/review/<course>.json, one or more per lesson, of four kinds: predict (what does it
-print?), trace (what does a name hold?), order (put the lines in order) and bug (which line is wrong?).
+Cards live in content/review/<course>.json, one or more per lesson, of five kinds: predict (what does it
+print?), trace (what does a name hold?), order (put the lines in order), bug (which line is wrong?) and
+fill (which piece completes the program? handoff 80: writing practice at the pace of a quick question).
 Only cards from lessons the learner has finished are offered. Each card moves through boxes: a right
 answer moves it on and brings it back later (1, 3, 7, then 30 days); a wrong answer brings it back
 tomorrow. Nothing here changes XP, badges or progress, and nothing is ever taken away.
@@ -59,11 +60,15 @@ CREATURES = {
 }
 
 
+# The gap in a fill card's code; the page shows it, and each option is what could go there.
+BLANK = '____'
+
+
 class Card(BaseModel):
     model_config = ConfigDict(extra='forbid')
     id: str
     lesson: str
-    kind: Literal['predict', 'trace', 'order', 'bug']
+    kind: Literal['predict', 'trace', 'order', 'bug', 'fill']
     prompt: str = Field(min_length=1)
     why: str = Field(min_length=1)
     code: str | None = None
@@ -89,6 +94,8 @@ def load(root, lessons):
             if card.kind == 'order':
                 if len(card.lines) < 3 or len(set(card.lines)) != len(card.lines) or card.expected is None:
                     errors.append(f'{card.id} needs three or more different lines and an expected output')
+            elif card.kind == 'fill' and (card.code or '').count(BLANK) != 1:
+                errors.append(f'{card.id} needs exactly one {BLANK} in its code')
             elif not (card.code and len(card.options) >= 2 and len(set(card.options)) == len(card.options) and card.answer is not None and 0 <= card.answer < len(card.options)):
                 errors.append(f'{card.id} needs code, different options and an answer among them')
             cards[card.id] = card

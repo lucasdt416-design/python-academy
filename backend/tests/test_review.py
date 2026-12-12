@@ -23,9 +23,9 @@ import test_unit4_lessons as u4
 CARDS = list(REVIEW_CARDS.values())
 
 
-def test_there_are_cards_for_every_lesson_and_four_kinds():
+def test_there_are_cards_for_every_lesson_and_five_kinds():
     assert {c.lesson for c in CARDS} == set(CONTENT)
-    assert {c.kind for c in CARDS} == {'predict', 'trace', 'order', 'bug'}
+    assert {c.kind for c in CARDS} == {'predict', 'trace', 'order', 'bug', 'fill'}
     assert len(CARDS) >= 99
 
 
@@ -52,6 +52,25 @@ def test_a_bug_card_points_at_the_only_line_that_changes_and_the_fix_behaves_dif
     assert run_program(card.fixed, ['5'])[1] is None
     line = int(card.options[card.answer].split(':')[0].removeprefix('Line '))
     assert card.code.split('\n')[line - 1] != card.fixed.split('\n')[line - 1]
+
+
+@pytest.mark.parametrize('card', [c for c in CARDS if c.kind == 'fill'], ids=lambda c: c.id)
+def test_a_fill_card_has_exactly_one_piece_that_makes_the_program_do_what_it_says(card):
+    runs = [run_program(card.code.replace(review.BLANK, option), card.inputs) for option in card.options]
+    right = runs[card.answer]
+    if card.expected is not None:
+        assert right == (card.expected + '\n', None)
+    else:
+        # A card about raising: the right piece stops the program with the error, before "ok".
+        assert right[1] is not None and 'ok' not in right[0]
+    for i, run in enumerate(runs):
+        if i != card.answer:
+            assert run != right, card.options[i]
+
+
+def test_fill_cards_cover_units_one_to_eleven():
+    units = {review.unit_of(c.lesson, CATALOG) for c in CARDS if c.kind == 'fill'}
+    assert {f'py.u{n:02d}' for n in range(1, 12)} <= units
 
 
 def test_a_predict_card_is_the_lessons_own_checked_predict_card():

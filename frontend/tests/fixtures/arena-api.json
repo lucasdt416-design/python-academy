@@ -2,6 +2,18 @@
  "session": {
   "cards": [
    {
+    "id": "py.lists.review.bug",
+    "lesson": "py.lists",
+    "kind": "bug",
+    "prompt": "This prints None. Which line has the bug?",
+    "code": "pack = [\"rope\"]\npack = pack.append(\"map\")\nprint(pack)",
+    "options": [
+     "Line 1: pack = [\"rope\"]",
+     "Line 2: pack = pack.append(\"map\")",
+     "Line 3: print(pack)"
+    ]
+   },
+   {
     "id": "py.dicts.review.predict",
     "lesson": "py.dicts",
     "kind": "predict",
@@ -11,18 +23,6 @@
      "Print nothing",
      "Stop with a KeyError",
      "Print None"
-    ]
-   },
-   {
-    "id": "py.dicts.review.trace",
-    "lesson": "py.dicts",
-    "kind": "trace",
-    "prompt": "What is stock[\"rope\"] at the end?",
-    "code": "stock = {\"rope\": 2}\nstock[\"map\"] = 1\nstock[\"rope\"] = stock[\"rope\"] + 3\nprint(stock[\"rope\"])",
-    "options": [
-     "5",
-     "3",
-     "2"
     ]
    },
    {
@@ -38,6 +38,17 @@
     ]
    },
    {
+    "id": "py.indexing.review.bug",
+    "lesson": "py.indexing",
+    "kind": "bug",
+    "prompt": "This should print the last item. Which line has the bug?",
+    "code": "pack = [\"rope\", \"map\", \"lamp\"]\nprint(pack[3])",
+    "options": [
+     "Line 1: pack = [\"rope\", \"map\", \"lamp\"]",
+     "Line 2: print(pack[3])"
+    ]
+   },
+   {
     "id": "py.lists.review.trace",
     "lesson": "py.lists",
     "kind": "trace",
@@ -47,18 +58,6 @@
      "3",
      "2",
      "1"
-    ]
-   },
-   {
-    "id": "py.lists.review.bug",
-    "lesson": "py.lists",
-    "kind": "bug",
-    "prompt": "This prints None. Which line has the bug?",
-    "code": "pack = [\"rope\"]\npack = pack.append(\"map\")\nprint(pack)",
-    "options": [
-     "Line 1: pack = [\"rope\"]",
-     "Line 2: pack = pack.append(\"map\")",
-     "Line 3: print(pack)"
     ]
    }
   ],
@@ -173,6 +172,22 @@
   "inputs": []
  },
  "results": {
+  "py.lists.review.bug": {
+   "right": {
+    "correct": true,
+    "why": "append() changes the list and gives back None, which was stored in pack.",
+    "back_in_days": 1,
+    "answer": 1
+   },
+   "wrong": {
+    "correct": false,
+    "why": "append() changes the list and gives back None, which was stored in pack.",
+    "back_in_days": 1,
+    "answer": 1
+   },
+   "answer": 1,
+   "lines": null
+  },
   "py.dicts.review.predict": {
    "right": {
     "correct": true,
@@ -187,22 +202,6 @@
     "answer": 1
    },
    "answer": 1,
-   "lines": null
-  },
-  "py.dicts.review.trace": {
-   "right": {
-    "correct": true,
-    "why": "rope starts at 2, and 2 + 3 is 5. Adding map does not change it.",
-    "back_in_days": 1,
-    "answer": 0
-   },
-   "wrong": {
-    "correct": false,
-    "why": "rope starts at 2, and 2 + 3 is 5. Adding map does not change it.",
-    "back_in_days": 1,
-    "answer": 0
-   },
-   "answer": 0,
    "lines": null
   },
   "py.indexing.review.trace": {
@@ -221,6 +220,22 @@
    "answer": 0,
    "lines": null
   },
+  "py.indexing.review.bug": {
+   "right": {
+    "correct": true,
+    "why": "Positions start at 0, so the last of three is at 2 (or -1).",
+    "back_in_days": 1,
+    "answer": 1
+   },
+   "wrong": {
+    "correct": false,
+    "why": "Positions start at 0, so the last of three is at 2 (or -1).",
+    "back_in_days": 1,
+    "answer": 1
+   },
+   "answer": 1,
+   "lines": null
+  },
   "py.lists.review.trace": {
    "right": {
     "correct": true,
@@ -235,22 +250,6 @@
     "answer": 0
    },
    "answer": 0,
-   "lines": null
-  },
-  "py.lists.review.bug": {
-   "right": {
-    "correct": true,
-    "why": "append() changes the list and gives back None, which was stored in pack.",
-    "back_in_days": 1,
-    "answer": 1
-   },
-   "wrong": {
-    "correct": false,
-    "why": "append() changes the list and gives back None, which was stored in pack.",
-    "back_in_days": 1,
-    "answer": 1
-   },
-   "answer": 1,
    "lines": null
   },
   "cs.hexadecimal.review.order1": {
