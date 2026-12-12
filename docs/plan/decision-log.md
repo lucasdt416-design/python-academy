@@ -1041,6 +1041,22 @@ Each handoff holds its own decisions, bugs and tests.
 | --- | --- |
 | Unit bosses (68) | **The program is the attack, and a boss has one hit per test case.** Every phase has a hidden case, so printing the visible answers cannot win. The seal is given once, for the whole unit, and the server judges every phase again before giving it. A hint ladder whose last rung was a full line of code passed the check in six phases; those rungs now describe the approach instead. A test that imported the app before the test environment was set used another session secret, so a signed-in learner looked signed out. **The companion is judged on first tries only**, 90% of the boss's cases, with a rematch a day later (or sooner, after 3 of the unit's review cards in the arena) rather than a lockout; first tries are account events, so no migration collides with #74's 0014 |
 
+## The Prodigy direction (handoffs 72 to 80, 2026-12-12)
+
+The owner asked for the platform to feel like Prodigy: immersive, with characters that have "zing", free with no pay-to-win, and progression at the same pace. The nine open game PRs were brought together first (#87, with one real bug found: the server refused answers for most companions once starters and gifts existed). Design: `docs/plan/game-design.md`.
+
+| Stage | What was learned |
+| --- | --- |
+| Character glow-up (72) | **Generate the art from shapes instead of placing pixels by hand.** A small sculptor lights each shape from the top left, shades with hue-shifted ramps, darkens where parts overlap and draws coloured outlines; faces come from a kit of eye and mouth styles, so each character can be cute or cool. **Evolutions are only a drawing and a name**, taken at two bond levels, so no battle promise moves; a test plays two bonds in the same perk band and gets identical turns |
+| Avatar and world (73) | **Layers with colour slots** make one drawing serve every colour a learner picks. New avatar parts were made **optional**, so every avatar saved before still loads. The pixel world map is one picture behind the same buttons, so keyboard use and tests for the regions did not change. Trees would not grow at first: the space kept clear around the path covered most of the narrow islands |
+| Lesson battles (74) | **Do not shorten the code; make it the finishing blow.** A Prodigy answer takes seconds and a program takes minutes, and timers are against the teaching rules, so each card is a quick hit and the learner's program is the charged spell. The strip is a picture of progress the page already had: no XP, nothing saved. Region battles reuse the review session with a unit filter |
+| Battle feel (75) | Effects are drawn from the turn's report and never decide anything; restarting a shake by remounting the stage would have redrawn every sprite, so it alternates two identical animations |
+| Region rewards (76) | **Progression without pay-to-win:** looks are earned by restoring a region and checked on the server, everything else stays open, and there is no currency at all |
+| Every companion evolves (77) | A scale transform in the sculptor grows an evolved look from the first one, keeping faces at pixel size; minutes per line instead of hours |
+| Boss pets (78) | Two PRs built in parallel (#78 bosses, #83 pixel pets) never connected: the boss page still drew a placeholder blob. Found while redrawing the pets |
+| Polish (79) | **A phone playtest found the world map invisible**: an older phone rule left the map with no height once the map became a picture. Screenshots at 390 px are now part of checking a page |
+| Fill the blank (80) | The first arena kind that practises writing. **Run every option**: the new test caught two cards with a second right answer on its first run |
+
 ## Open, awaiting the owner
 
 Nothing in this table is decided. Each recommendation is the implementer's or the planning chat's, **recommended, not yet confirmed**. The master run's Part 2 boxes were all empty on 2026-11-02 and still were on 2026-11-09, so none of these was answered there.
@@ -1100,6 +1116,9 @@ Plain-language meanings, in alphabetical order, with the chapter where each firs
 
 | Term | Meaning | Chapter |
 | --- | --- | --- |
+| Evolution | A companion's new look and name at a bond level; cosmetic, no battle number changes | Prodigy direction |
+| Sculptor (pixel) | The script that draws sprites from lit shapes (`frontend/art/sculpt/`) | Prodigy direction |
+| Stacked pull requests | Pull requests where each is based on the one before, merged in order | Prodigy direction |
 | Abstract syntax tree (AST) | The structure Python builds when it reads code: statements, expressions, names. Reading it tells you what code *says* without running it | 0 |
 | Accessibility (axe-core, WCAG) | Making the app usable for everyone, including with a keyboard or screen reader. WCAG is the standard; axe-core is a tool that checks pages against it automatically | 4 |
 | Advisory lock | A lock in PostgreSQL that programs agree to respect, so only one deploy migrates at a time | 3 |
