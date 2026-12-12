@@ -968,9 +968,9 @@ label.ws-open{margin:0;font-family:var(--mono);font-size:16px;color:var(--forest
 .boss-end{background:var(--pass-bg);border:1px solid var(--pass-line);border-radius:var(--radius);padding:16px 20px}
 
 .pet-line{display:flex;align-items:center;gap:10px;margin:8px 0}.pet-line span{flex:1}
-.pet{width:44px;height:40px;flex:none}.pet:not(.held){opacity:.45;filter:grayscale(.8)}
+.pet{width:64px;height:64px;flex:none;image-rendering:pixelated}.pet:not(.held){opacity:.45;filter:grayscale(.8)}
 .boss-pet{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-small);padding:8px 12px}
-.boss-end .pet{width:64px;height:58px}
+.boss-end .pet{width:96px;height:96px}
 @media (max-width:700px){.boss-stage{grid-template-columns:1fr 1fr}.boss-bolts{grid-column:1 / -1;grid-row:2;min-height:0}.boss-card{grid-template-columns:72px 1fr}}
 @media (prefers-reduced-motion:reduce){.bolt{animation:none}.boss-hp .seg{transition:none}}
 

@@ -10,12 +10,13 @@ sys.path.insert(0, os.path.dirname(__file__))
 from sculpt import to_grid, to_png  # noqa: E402
 import companions  # noqa: E402
 import creatures  # noqa: E402
+import pets  # noqa: E402
 
 ART = os.path.join(os.path.dirname(__file__), '..')
 
 
 def all_sprites():
-    return companions.sprites() + creatures.sprites()
+    return companions.sprites() + creatures.sprites() + pets.sprites()
 
 
 def main(argv):

@@ -36,15 +36,10 @@ const unitNo = (unit: string) => Number(unit.split('.u')[1]);
 const ELEMENT: Record<Element, {name: string; tone: string}> = {grove: {name: 'Grove', tone: 'outfit-moss'}, tide: {name: 'Tide', tone: 'outfit-slate'}, ember: {name: 'Ember', tone: 'outfit-clay'}, storm: {name: 'Storm', tone: 'outfit-plum'}};
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', {weekday: 'long', hour: 'numeric', minute: '2-digit'});
 
-/** A boss's companion pet: a small, friendly shape in its element's colour, until it gets its own drawing. */
+/** A boss's companion pet: its own pixel drawing (art/sculpt/pets.py), greyed until it is earned. */
 export function PetPicture({pet, held}: {pet: Pet; held: boolean}) {
- return <svg viewBox="-30 -30 60 54" className={'pet' + (held ? ' held' : '')} role="img" aria-label={`${pet.name}, ${ELEMENT[pet.element].name}${held ? '' : ', not earned yet'}`}>
-  <ellipse className="creature-shadow" cx="0" cy="19" rx="20" ry="4"/>
-  <path className={ELEMENT[pet.element].tone + ' s-ink'} d="M-18 16q-4-30 18-32q22 2 18 32z"/>
-  <circle className="f-white s-ink-s" cx="-6" cy="-2" r="5"/><circle className="f-white s-ink-s" cx="6" cy="-2" r="5"/>
-  <circle className="f-ink" cx="-5" cy="-1" r="2"/><circle className="f-ink" cx="7" cy="-1" r="2"/>
-  <path className="s-ink-s" d="M-5 7q5 4 10 0"/>
- </svg>;
+ const unit = pet.id.replace(/\.companion$/, '');
+ return <img className={'pet sprite' + (held ? ' held' : '')} src={`/battle/pets/${unit}.svg`} alt={`${pet.name}, ${ELEMENT[pet.element].name}${held ? '' : ', not earned yet'}`}/>;
 }
 
 /** What the companion needs, and how this learner stands, in one sentence. */

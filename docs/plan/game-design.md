@@ -51,7 +51,7 @@ A Prodigy question takes ten seconds; writing a program takes minutes. Cutting p
 
 ## 5. Art
 
-Every character is sculpted (`frontend/art/sculpt/`, rules in `frontend/art/STYLE.md`): shapes lit from the top left, hue-shifted tones, coloured outlines, faces with attitude. Companions 64 × 64, creatures 48 × 48, the avatar 40 × 40 in recolourable layers, the world map 200 × 124. Boss pets are still hand-drawn 24 × 24 grids.
+Every character is sculpted (`frontend/art/sculpt/`, rules in `frontend/art/STYLE.md`): shapes lit from the top left, hue-shifted tones, coloured outlines, faces with attitude. Companions 64 × 64, creatures 48 × 48, boss pets 32 × 32, the avatar 40 × 40 in recolourable layers, the world map 200 × 124.
 
 ## 6. Open questions for the owner
 
@@ -63,7 +63,6 @@ Every character is sculpted (`frontend/art/sculpt/`, rules in `frontend/art/STYL
 
 ## 7. Next, in order
 
-1. Redraw the boss pets with the sculptor, so the whole cast matches.
-2. Hit animations on the lesson strip, so each card visibly strikes the creature.
-3. The avatar in the site header.
-4. A playtest with a real learner: does the loop feel fun, or like chores with pictures? Record what they say in the decision log.
+1. Hit animations on the lesson strip, so each card visibly strikes the creature.
+2. The avatar in the site header.
+3. A playtest with a real learner: does the loop feel fun, or like chores with pictures? Record what they say in the decision log.

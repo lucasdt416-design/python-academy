@@ -10,11 +10,11 @@ const PUBLIC = join(__dirname, '..', 'public');
 const sprites = loadSprites(), palette = readPalette();
 const byOut = new Map(sprites.map(s => [s.meta.out, s]));
 
-test('every sprite is a square grid (64 for companions and their evolved looks, 48 for creatures, 24 for boss pets) with a tight set of colours', () => {
+test('every sprite is a square grid (64 for companions and their evolved looks, 48 for creatures, 32 for boss pets) with a tight set of colours', () => {
  expect(sprites.length).toBeGreaterThanOrEqual(32);
  for (const s of sprites) {
-  expect([24, 48, 64], s.file).toContain(s.size);
-  if (s.size === 24) expect(s.meta.out, s.file).toMatch(/^battle\/pets\//);
+  expect([32, 48, 64], s.file).toContain(s.size);
+  if (s.size === 32) expect(s.meta.out, s.file).toMatch(/^battle\/pets\//);
   if (s.size === 48) expect(s.meta.out, s.file).toMatch(/^battle\/creatures\//);
   if (s.size === 64) expect(s.meta.out, s.file).toMatch(/^battle\/([a-z]+|evo\/[a-z]+-[23])\.svg$/);
   const used = new Set(s.grid.join('').replace(/\./g, ''));
