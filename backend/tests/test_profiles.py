@@ -185,3 +185,14 @@ def test_the_recorded_profiles_are_the_real_view():
     recorded = build_recordings()
     assert json.loads(RECORDED_FILE.read_text()) == recorded
     assert recorded['student']['level']['title'] == 'Pathfinder' and recorded['student']['streak'] == 1
+
+
+def test_the_pixel_avatar_parts_are_optional_and_checked(client):
+    sign_in(client)
+    full = {**AVATAR, 'outfit_style': 'hoodie', 'hat': 'goggles', 'eyes': 'violet'}
+    r = client.put('/api/profile', json={'nickname': '', 'avatar': full}, headers=helpers.HEADERS)
+    assert r.status_code == 200 and r.json()['avatar'] == full
+    # An avatar saved before the new parts existed is still accepted as it is.
+    assert client.put('/api/profile', json={'nickname': '', 'avatar': AVATAR}, headers=helpers.HEADERS).json()['avatar'] == AVATAR
+    for bad in ({**full, 'hat': 'crown'}, {**full, 'eyes': '#ff0000'}, {**full, 'cape': 'red'}):
+        assert client.put('/api/profile', json={'nickname': '', 'avatar': bad}, headers=helpers.HEADERS).status_code == 422

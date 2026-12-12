@@ -20,8 +20,15 @@ AVATAR_CHOICES = {
     'hair_colour': ['black', 'brown', 'auburn', 'blond', 'grey', 'teal'],
     'outfit': ['plum', 'moss', 'slate', 'clay', 'amber'],
     'item': ['lantern', 'map', 'key', 'wand', 'shield', 'none'],
+    # Added with the pixel avatar (handoff 73). Optional, so avatars saved before keep working unchanged:
+    # a missing one is drawn with the first choice (frontend/app/avatar.tsx AVATAR_DEFAULTS).
+    'outfit_style': ['robe', 'hoodie', 'jacket', 'tunic'],
+    'hat': ['none', 'wizard', 'beanie', 'headphones', 'goggles'],
+    'eyes': ['brown', 'blue', 'green', 'violet', 'amber'],
 }
-DEFAULT_AVATAR = {'skin': 'peach', 'hair': 'short', 'hair_colour': 'brown', 'outfit': 'plum', 'item': 'lantern'}
+REQUIRED_PARTS = {'skin', 'hair', 'hair_colour', 'outfit', 'item'}
+DEFAULT_AVATAR = {'skin': 'peach', 'hair': 'short', 'hair_colour': 'brown', 'outfit': 'plum', 'item': 'lantern',
+                  'outfit_style': 'robe', 'hat': 'wizard', 'eyes': 'brown'}
 NICKNAME = re.compile(r"[\w .'-]{0,24}")
 # Each level takes 300 XP more than the one before: 600 XP for level 2, 900 more for level 3, 1,200 more
 # for level 4, and so on, so the 61 lessons released on 2026-11-24 (6,100 XP) reach level 6.
@@ -46,7 +53,7 @@ def clean_nickname(value):
 
 
 def clean_avatar(value):
-    if not isinstance(value, dict) or set(value) != set(AVATAR_CHOICES):
+    if not isinstance(value, dict) or not REQUIRED_PARTS <= set(value) <= set(AVATAR_CHOICES):
         raise ValueError('Choose one option for each part of the avatar.')
     for part, choice in value.items():
         if choice not in AVATAR_CHOICES[part]:

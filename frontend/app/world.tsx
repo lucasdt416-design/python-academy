@@ -1,10 +1,12 @@
 'use client';
 // The overworld (/world): Python Foundations as an island chain, one region per unit, joined by a path.
-// Pip walks the path with the arrow keys or a click; each region says how far its lessons have got and
+// The learner's own avatar (app/avatar.tsx) walks the pixel map (public/world/map.svg, drawn by
+// art/sculpt/worldmap.py) with the arrow keys or a click, Pip trotting behind; each region says how far its lessons have got and
 // links to its next lesson and to the Practice Arena. It reads only the catalog and the learner's own
 // completed lessons. People in each region talk and give sidequests (app/npc-talk.tsx, app/sidequests.ts);
 // mastered sidequests are kept in this browser's journal, never sent to the server.
 import {useEffect, useState, type KeyboardEvent} from 'react';
+import AvatarPicture, {type Avatar} from './avatar';
 import {lessonHref, useCatalog, type Unit} from './catalog-data';
 import RegionPeople from './npc-talk';
 import {NPCS, QUESTS, type Journal, questStatus, readJournal, recordMastery} from './sidequests';
@@ -34,8 +36,15 @@ const STATE_TEXT: Record<RegionState, string> = {done: 'Restored: every lesson f
 const stateText = (unit: Unit, s: RegionState) => unit.id !== ARCHIVE_ID ? STATE_TEXT[s] : s === 'soon' ? 'Sealed until the Keystone is restored' : 'Unsealed';
 const SPOT_OF = (i: number): [number, number] => SPOTS[i] ?? ARCHIVE_SPOT;
 
+const DEFAULT_LOOK: Avatar = {skin: 'peach', hair: 'short', hair_colour: 'brown', outfit: 'plum', item: 'lantern', outfit_style: 'robe', hat: 'wizard', eyes: 'brown'};
+
 export default function World({student, done}: {student: boolean; done: string[]}) {
  const {catalog, error} = useCatalog();
+ // A signed-in learner walks as their own avatar; anyone else as a default one. The profile is only read.
+ const [look, setLook] = useState<Avatar>(DEFAULT_LOOK);
+ useEffect(() => { if (student) fetch('/api/profile').then(r => r.ok ? r.json() : null).then(p => { if (p?.avatar) setLook(p.avatar); }).catch(() => {}); }, [student]);
+ // Facing: the walker turns to face the way it last walked.
+ const [facingLeft, setFacingLeft] = useState(false);
  const course = catalog?.courses.find(c => c.id === 'py')?.units.slice(0, SPOTS.length) ?? [];
  const keystone = course[SPOTS.length - 1];
  const units = course.length ? [...course, archiveUnit(!!keystone && regionState(keystone, done) === 'done')] : [];
@@ -51,7 +60,11 @@ export default function World({student, done}: {student: boolean; done: string[]
  const here = units[at], state = regionState(here, done);
  const finished = here.lessons.filter(l => done.includes(l.id)).length;
  const next = here.lessons.find(l => !done.includes(l.id));
- const walk = (to: number) => { setScene(false); setAt(Math.max(0, Math.min(units.length - 1, to))); };
+ const walk = (to: number) => {
+  const next = Math.max(0, Math.min(units.length - 1, to)), [nx] = SPOT_OF(next), [cx] = SPOT_OF(at!);
+  if (nx !== cx) setFacingLeft(nx < cx);
+  setScene(false); setAt(next);
+ };
  function keys(e: KeyboardEvent<HTMLDivElement>) {
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); walk(at! + 1); }
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); walk(at! - 1); }
@@ -59,24 +72,21 @@ export default function World({student, done}: {student: boolean; done: string[]
   else if (e.key === 'End') { e.preventDefault(); walk(units.length - 1); }
  }
  const [px, py] = SPOT_OF(at), archive = here.id === ARCHIVE_ID;
- const path = units.map((_, i) => SPOT_OF(i)).map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
  return <section className="world" aria-labelledby="world-title">
   <p className="kicker">the archipelago</p>
   <h1 id="world-title">Python Foundations map</h1>
-  <p className="lead">Each island is a unit. Walk Pip along the path with the arrow keys or by clicking a region, then start its next lesson or battle its creature in the arena.</p>
-  <div className="world-map" tabIndex={0} role="group" aria-label={`Map. Pip is at ${PLACES[at]}, ${archive ? 'after the last unit' : `unit ${at + 1}`}: ${here.title}. Arrow keys walk along the path.`} onKeyDown={keys}>
-   <svg viewBox="0 0 1000 620" aria-hidden="true" focusable="false">
-    <rect width="1000" height="620" className="world-sea"/>
-    <path className="world-land" d="M40 560c20-90 90-120 160-150 60-30 40-120 20-200-10-70 60-130 170-120 120 10 200 0 280 60 70 50 150 30 220-20 50-40 90-20 100 40 10 70-40 120-120 160-90 50-150 80-220 140-70 60-160 120-300 120-160 0-330 20-310-30Z"/>
-    <path className="world-land" d="M860 300c0-40 30-62 64-60 36 2 60 26 58 60-2 34-30 56-62 54-34-2-60-20-60-54Z"/>
-    <path className="world-path" d={path}/>
-   </svg>
+  <p className="lead">Each island is a unit. Walk along the path with the arrow keys or by clicking a region, then start its next lesson or battle its creature in the arena.</p>
+  <div className="world-map" tabIndex={0} role="group" aria-label={`Map. You are at ${PLACES[at]}, ${archive ? 'after the last unit' : `unit ${at + 1}`}: ${here.title}. Arrow keys walk along the path.`} onKeyDown={keys}>
+   <img className="world-art" src="/world/map.svg" alt=""/>
    <ol className="world-spots">{units.map((u, i) => { const s = regionState(u, done), waiting = QUESTS.filter(q => q.unit === u.id && questStatus(q, s, journal) === 'available').length; const [sx, sy] = SPOT_OF(i), last = u.id === ARCHIVE_ID; return <li key={u.id} className={`world-spot s-${sx}-${sy}`}>
     <button type="button" className={'world-node ' + s + (i === at ? ' here' : '')} aria-current={i === at ? 'location' : undefined} onClick={() => walk(i)}
      aria-label={`${last ? 'After the last unit' : `Unit ${i + 1}`}, ${PLACES[i]}: ${u.title}. ${stateText(u, s)}.${waiting ? ` ${waiting === 1 ? 'A sidequest is' : `${waiting} sidequests are`} waiting.` : ''}`}>
      <span aria-hidden="true">{last ? (s === 'soon' ? '🔒' : '✦') : s === 'done' ? '✓' : i + 1}</span>{waiting ? <span className="world-quest" aria-hidden="true">!</span> : null}</button>
     <span className="world-label" aria-hidden="true">{PLACES[i]}</span></li>; })}</ol>
-   <img className={`world-pip at-${px}-${py}`} src="/battle/pip.svg" alt=""/>
+   <div className={`world-pip world-walker at-${px}-${py}`} aria-hidden="true">
+    <img className="walker-pip sprite" src="/battle/pip.svg" alt=""/>
+    <AvatarPicture avatar={look} label={false} flip={facingLeft} className="walker-me"/>
+   </div>
   </div>
   <article className="world-panel" aria-live="polite" aria-labelledby="region-title">
    <img className="region-backdrop" src={`/battle/stages/${here.id}.svg`} alt=""/>

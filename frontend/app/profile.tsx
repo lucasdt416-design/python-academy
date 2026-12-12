@@ -2,7 +2,7 @@
 // The profile page (/profile): your avatar and nickname, and everything you have earned, kept with
 // the Google account you signed in with. Shown only to you.
 import {useEffect, useState} from 'react';
-import AvatarPicture, {AVATAR_LABELS, type Avatar} from './avatar';
+import AvatarPicture, {AVATAR_LABELS, withDefaults, type Avatar} from './avatar';
 import {Icon} from './lesson-art';
 
 export type Profile = {
@@ -32,6 +32,9 @@ function Calendar({start, today, active}: {start: string; today: string; active:
   <figcaption>{active.length ? `You earned XP on ${active.length} ${active.length === 1 ? 'day' : 'days'} in the last twelve weeks.` : 'Days you earn XP will fill in here.'}</figcaption>
  </figure>;
 }
+
+/** Parts whose buttons show a small avatar wearing that choice, rather than a colour swatch. */
+const SHAPES = new Set<keyof Avatar>(['hair', 'outfit_style', 'hat', 'item']);
 
 export default function ProfileView() {
  const [profile, setProfile] = useState<Profile | null>(null), [draft, setDraft] = useState<{nickname: string; avatar: Avatar} | null>(null);
@@ -76,10 +79,12 @@ export default function ProfileView() {
    <label htmlFor="nickname">Nickname <span className="muted">(optional; letters, digits and spaces, up to 24)</span></label>
    <input id="nickname" maxLength={24} autoComplete="nickname" value={draft.nickname} onChange={e => setDraft({...draft, nickname: e.target.value})}/>
    <p className="muted">Use a nickname, not your full name. It is shown only to you.</p>
-   {(Object.keys(AVATAR_LABELS) as (keyof Avatar)[]).map(part => <fieldset key={part} className="choice-row">
+   {(Object.keys(AVATAR_LABELS) as (keyof Avatar)[]).filter(part => profile.choices[part]).map(part => <fieldset key={part} className="choice-row">
     <legend>{AVATAR_LABELS[part]}</legend>
-    {profile.choices[part].map(option => <button key={option} type="button" className={'choice choice-' + part + '-' + option} aria-pressed={draft.avatar[part] === option}
-     onClick={() => setDraft({...draft, avatar: {...draft.avatar, [part]: option}})}><span className={'swatch swatch-' + part + ' ' + part + '-' + option} aria-hidden="true"/>{words(option)}</button>)}
+    {profile.choices[part].map(option => <button key={option} type="button" className={'choice choice-' + part + '-' + option} aria-pressed={withDefaults(draft.avatar)[part] === option}
+     onClick={() => setDraft({...draft, avatar: {...draft.avatar, [part]: option}})}>{SHAPES.has(part)
+      ? <AvatarPicture avatar={{...draft.avatar, [part]: option}} label={false} still className="mini-avatar"/>
+      : <span className={'swatch swatch-' + part + ' ' + part + '-' + option} aria-hidden="true"/>}{words(option)}</button>)}
    </fieldset>)}
    <div className="actions"><button className="primary" disabled={saving || !changed}>{saving ? 'Saving…' : profile.saved ? 'Save changes' : 'Save my profile'}</button>
     <span role="status" className="muted">{status}</span></div>

@@ -7,6 +7,7 @@
 // still be won. Nothing here changes XP or progress.
 // Cards and answers: backend/app/review.py.
 import {Fragment, useEffect, useRef, useState} from 'react';
+import AvatarPicture, {type Avatar} from './avatar';
 import CodeEditor from './code-editor';
 import {BOND_LEVELS, BOND_MAX, Battle, FRONT_POINTS, CHARGE_FULL, COMPANIONS, bondLevel, bondProgress, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, SPELL_EFFECTS, activeOf, canUse, formName, nextForm, spriteOf, stageOf, EVOLVE_AT, intentName, intentOf, joinsAtFor, matchup, outOfCards, startBattle, STARTERS, takeTurn, teamFor, type CompanionId} from './battle-rules';
 import {giftsIn, readJournal} from './sidequests';
@@ -101,7 +102,7 @@ function spellStory(r: Report): string {
  }
 }
 
-function Stage({battle, creature, story, won}: {battle: Battle; creature: Creature; story: string; won: boolean}) {
+function Stage({battle, creature, story, won, trainer}: {battle: Battle; creature: Creature; story: string; won: boolean; trainer: Avatar | null}) {
  const intent = {...INTENT_TEXT[intentOf(battle)], name: intentName(creature.unit, intentOf(battle))}, me = activeOf(battle), hp = battle.team[battle.active].hp, fit = matchup(battle);
  const look = lookOf(creature.unit);
  const guards = [battle.halo && 'a halo', battle.veil > 0 && `a veil (${battle.veil} left)`].filter(Boolean).join(' and ');
@@ -110,6 +111,7 @@ function Stage({battle, creature, story, won}: {battle: Battle; creature: Creatu
   <div className="battle-side pip-side">
    <p className="battle-name">{me.name} <small>{el(me.element)} · {hp} / {me.hp} HP · <Hearts level={battle.team[battle.active].bond}/></small></p>
    <progress className="meter hp" value={hp} max={me.hp} aria-label={`${me.name}: ${hp} of ${me.hp} health`}/>
+   {trainer && <AvatarPicture avatar={trainer} label={false} className="battle-trainer"/>}
    {(guards || battle.focus) && <p className="battle-guards">{[guards && `Guarded by ${guards}`, battle.focus && 'Focused'].filter(Boolean).join(' · ')}</p>}
    <img key={me.id + stageOf(me.id, battle.team[battle.active].bond)} className={'battle-pip sprite' + (guards ? ' haloed' : '')} src={spriteOf(me.id, battle.team[battle.active].bond)} alt={`${formName(me.id, battle.team[battle.active].bond)}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
   </div>
@@ -190,6 +192,9 @@ export default function Arena() {
  // A ref, not state: a fast double tap reaches answer() twice before the buttons re-render as disabled.
  const answering = useRef(false);
  const [bonds, setBonds] = useState<Partial<Record<CompanionId, number>>>({}), [grew, setGrew] = useState('');
+ // The learner's own avatar stands behind the companion (read from their profile; nothing is sent).
+ const [trainer, setTrainer] = useState<Avatar | null>(null);
+ useEffect(() => { fetch('/api/profile').then(r => r.ok ? r.json() : null).then(p => { if (p?.avatar) setTrainer(p.avatar); }).catch(() => {}); }, []);
  // A companion that just reached a new look: shown as a small celebration under the answer.
  const [evolved, setEvolved] = useState<{id: CompanionId; from: number; to: number} | null>(null);
  const [battle, setBattle] = useState<Battle | null>(null), [move, setMove] = useState<Move | null>(null), [story, setStory] = useState('');
@@ -270,7 +275,7 @@ export default function Arena() {
   {!session.unlocked && <p className="notice">Finish a lesson's challenge, and questions about it will appear here, spaced out over days so they stick.</p>}
   {session.unlocked && total === 0 && <p className="notice">Nothing to review right now. Come back tomorrow.</p>}
   {session.ahead && total > 0 && <p className="muted">Nothing is due today, so these are early practice.</p>}
-  {creature && total > 0 && <Stage battle={battle} creature={creature} story={story} won={won}/>}
+  {creature && total > 0 && <Stage battle={battle} creature={creature} story={story} won={won} trainer={trainer}/>}
   {card && !over && !move && <div className="battle-moves" role="group" aria-label="Choose your move">
    <p className="battle-charge">Charge <span aria-hidden="true">{'◆'.repeat(battle.charge)}{'◇'.repeat(CHARGE_FULL - battle.charge)}</span><span className="visually-hidden">{battle.charge} of {CHARGE_FULL}</span> <small>{battle.charge >= CHARGE_FULL ? `${sig.name} is ready.` : `Two right answers in a row ready ${sig.name}.`}{battle.focus ? ' Focused: a miss keeps the charge.' : ''} {MATCHUP_RULE}</small></p>
    <button type="button" className="battle-move move-strike primary" onClick={() => setMove('strike')}><strong>Strike</strong><small>{MOVE_TEXT.strike.detail}</small></button>

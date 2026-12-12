@@ -303,7 +303,7 @@ class Canvas:
                 if mm.glow:
                     out[y][x] = mm.tones[1]
                 elif lit_side and mname not in ('ink', 'white'):
-                    out[y][x] = shift(mm.outline, +0.10, 0, None)
+                    out[y][x] = shift(mm.outline, +0.10, 0, None) if mm.outline.startswith('#') else mm.outline[:-1] + 'l'
                 else:
                     out[y][x] = mm.outline
         if shadow:

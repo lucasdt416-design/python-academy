@@ -1,28 +1,68 @@
-// The profile avatar: drawn from a few fixed choices (backend/app/profiles.py AVATAR_CHOICES), never an
-// uploaded picture. Colours are classes in style.css; the page policy allows no style attributes.
-import {Item} from './scene-kit';
+// The player's avatar: a chibi coder-wizard drawn in pixel layers (art/sculpt/avatar.py writes
+// avatar-art.ts). The learner picks from fixed choices (backend/app/profiles.py AVATAR_CHOICES), never an
+// uploaded picture. Layers hold slot tokens ("skin:2", "hair:o"), so one drawing serves every colour.
+// The page policy allows no style attributes, so colours are SVG fill attributes, and the idle
+// animation is two frames swapped by classes in style.css (still for people who ask for less motion).
+import {useMemo} from 'react';
+import {AVATAR_ART} from './avatar-art';
 
-export type Avatar = {skin: string; hair: string; hair_colour: string; outfit: string; item: string};
-export const AVATAR_LABELS: Record<keyof Avatar, string> = {skin: 'Skin', hair: 'Hair', hair_colour: 'Hair colour', outfit: 'Outfit', item: 'Carries'};
-
-const HAIR: Record<string, string> = {
- short: 'M-15 -56q0-14 15-14t15 14q-6-6-15-6t-15 6z',
- long: 'M-16 -54q0-16 16-16t16 16v22q-3 4-6 0v-18q-10-6-20 0v18q-3 4-6 0z',
- curly: 'M-16 -56a6 6 0 0 1 6-9a7 7 0 0 1 10-4a7 7 0 0 1 10 4a6 6 0 0 1 6 9q-4-4-8-2q-4-4-8-2q-4-4-8 2q-4-2-8 2z',
- bun: 'M-15 -56q0-14 15-14t15 14q-6-6-15-6t-15 6zM-6 -74a6 6 0 1 0 12 0a6 6 0 1 0-12 0z',
- none: '',
+export type Avatar = {skin: string; hair: string; hair_colour: string; outfit: string; item: string; outfit_style?: string; hat?: string; eyes?: string};
+export const AVATAR_LABELS: Record<keyof Avatar, string> = {
+ skin: 'Skin', eyes: 'Eyes', hair: 'Hair', hair_colour: 'Hair colour', outfit_style: 'Outfit', outfit: 'Outfit colour', hat: 'Hat', item: 'Carries',
 };
+/** The parts added with the pixel avatar are optional on the server; a missing one is drawn as this. */
+export const AVATAR_DEFAULTS = {outfit_style: 'robe', hat: 'none', eyes: 'brown'};
+export const withDefaults = (a: Avatar): Required<Avatar> => ({...AVATAR_DEFAULTS, ...a} as Required<Avatar>);
 
-/** The avatar in a 120 by 120 box. label: its accessible name, or false when text beside it says the same. */
-export default function AvatarPicture({avatar, label, className}: {avatar: Avatar; label?: string | false; className?: string}) {
- const named = label !== false;
- return <svg viewBox="-60 -100 120 120" className={'avatar ' + (className ?? '')} role={named ? 'img' : undefined} aria-label={named ? label ?? 'Your avatar' : undefined} aria-hidden={named ? undefined : true}>
-  <circle className="avatar-bg" cx="0" cy="-40" r="58"/>
-  <path className={`outfit-${avatar.outfit} s-ink`} d="M-30 18q0-50 30-50t30 50z"/>
-  <circle className={`skin-${avatar.skin} s-ink`} cx="0" cy="-52" r="17"/>
-  {HAIR[avatar.hair] && <path className={`hair-${avatar.hair_colour} s-ink-s`} d={HAIR[avatar.hair]}/>}
-  <circle className="f-ink" cx="-6" cy="-52" r="2"/><circle className="f-ink" cx="6" cy="-52" r="2"/>
-  <path className="s-ink-s" d="M-5 -45q5 4 10 0"/>
-  {avatar.item !== 'none' && <Item x={30} y={2} name={avatar.item} size={1.3}/>}
+type Layer = {legend: string[]; frames: string[][]};
+const KEY = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+=?@^~!<>:;';
+
+function colourOf(token: string, a: Required<Avatar>): string {
+ if (token.startsWith('#')) return token;
+ const [slot, tone] = token.split(':');
+ const choice = slot === 'skin' ? a.skin : slot === 'hair' ? a.hair_colour : slot === 'cloth' ? a.outfit : a.eyes;
+ const ramp = AVATAR_ART.ramps[slot]?.[choice] ?? Object.values(AVATAR_ART.ramps[slot])[0];
+ return tone === 'o' ? ramp.outline : tone === 'l' ? ramp.lit : ramp.tones[Number(tone)];
+}
+
+/** One frame of one layer as one path per colour, from runs of equal pixels. */
+function paths(layer: Layer, frame: number, a: Required<Avatar>): {fill: string; d: string}[] {
+ const byColour = new Map<string, string>();
+ layer.frames[frame].forEach((row, y) => {
+  for (let x = 0; x < row.length; x++) {
+   const ch = row[x];
+   if (ch === '.') continue;
+   let end = x;
+   while (row[end + 1] === ch) end++;
+   const fill = colourOf(layer.legend[KEY.indexOf(ch)], a);
+   byColour.set(fill, (byColour.get(fill) ?? '') + `M${x} ${y}h${end - x + 1}v1h${x - end - 1}z`);
+   x = end;
+  }
+ });
+ return [...byColour].map(([fill, d]) => ({fill, d}));
+}
+
+export function avatarLayers(a: Required<Avatar>): {group: string; name: string; layer: Layer}[] {
+ const order: [string, string][] = [['base', '_'], ['outfit_style', a.outfit_style], ['hair', a.hair], ['hat', a.hat], ['item', a.item]];
+ return order.map(([group, name]) => ({group, name, layer: AVATAR_ART.layers[group]?.[name] as Layer | null})).filter(l => l.layer) as {group: string; name: string; layer: Layer}[];
+}
+
+/** Words for the avatar, for its accessible name. */
+export function describeAvatar(avatar: Avatar): string {
+ const a = withDefaults(avatar), w = (s: string) => s.replace(/_/g, ' ');
+ const hair = a.hair === 'none' ? 'no hair' : `${w(a.hair_colour)} ${w(a.hair)} hair`;
+ return `A pixel coder with ${hair}, ${w(a.eyes)} eyes, a ${w(a.outfit)} ${w(a.outfit_style)}${a.hat !== 'none' ? `, ${w(a.hat)}` : ''}${a.item !== 'none' ? `, carrying a ${w(a.item)}` : ''}`;
+}
+
+/** The avatar. label: its accessible name, or false when text beside it says the same. flip: faces left. */
+export default function AvatarPicture({avatar, label, className, flip, still}: {avatar: Avatar; label?: string | false; className?: string; flip?: boolean; still?: boolean}) {
+ const a = withDefaults(avatar);
+ const drawn = useMemo(() => avatarLayers(a).map(l => ({...l, frames: [paths(l.layer, 0, a), paths(l.layer, 1, a)]})), [JSON.stringify(a)]); // eslint-disable-line react-hooks/exhaustive-deps
+ const named = label !== false, n = AVATAR_ART.size;
+ const group = (frame: number) => drawn.map(l => <g key={l.group} className={l.group === 'hair' && frame === 0 ? `hair-${a.hair_colour}` : l.group}>{l.frames[frame].map(p => <path key={p.fill} fill={p.fill} d={p.d}/>)}</g>);
+ return <svg viewBox={`0 0 ${n} ${n}`} shape-rendering="crispEdges" className={'avatar pixel-avatar ' + (still ? 'still ' : '') + (flip ? 'flip ' : '') + (className ?? '')}
+  role={named ? 'img' : undefined} aria-label={named ? label ?? describeAvatar(avatar) : undefined} aria-hidden={named ? undefined : true}>
+  <g className="f1">{group(0)}</g>
+  {!still && <g className="f2">{group(1)}</g>}
  </svg>;
 }

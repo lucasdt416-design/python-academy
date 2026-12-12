@@ -7,7 +7,10 @@
    "hair": "short",
    "hair_colour": "brown",
    "outfit": "plum",
-   "item": "lantern"
+   "item": "lantern",
+   "outfit_style": "robe",
+   "hat": "wizard",
+   "eyes": "brown"
   },
   "choices": {
    "skin": [
@@ -46,6 +49,26 @@
     "wand",
     "shield",
     "none"
+   ],
+   "outfit_style": [
+    "robe",
+    "hoodie",
+    "jacket",
+    "tunic"
+   ],
+   "hat": [
+    "none",
+    "wizard",
+    "beanie",
+    "headphones",
+    "goggles"
+   ],
+   "eyes": [
+    "brown",
+    "blue",
+    "green",
+    "violet",
+    "amber"
    ]
   },
   "email": "learner@example.com",
@@ -206,7 +229,10 @@
    "hair": "short",
    "hair_colour": "brown",
    "outfit": "plum",
-   "item": "lantern"
+   "item": "lantern",
+   "outfit_style": "robe",
+   "hat": "wizard",
+   "eyes": "brown"
   },
   "choices": {
    "skin": [
@@ -245,6 +271,26 @@
     "wand",
     "shield",
     "none"
+   ],
+   "outfit_style": [
+    "robe",
+    "hoodie",
+    "jacket",
+    "tunic"
+   ],
+   "hat": [
+    "none",
+    "wizard",
+    "beanie",
+    "headphones",
+    "goggles"
+   ],
+   "eyes": [
+    "brown",
+    "blue",
+    "green",
+    "violet",
+    "amber"
    ]
   },
   "email": "parent@example.com",

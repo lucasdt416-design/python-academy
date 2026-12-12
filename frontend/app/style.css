@@ -541,7 +541,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .profile-head h1{margin-bottom:8px}
 .profile-level{display:flex;gap:12px;align-items:baseline;margin:0 0 8px;font-size:18px}
 .profile-level span{color:var(--muted)}
-.avatar{display:block}.avatar-large{width:150px;height:150px}
+.avatar{display:block}.avatar-large{width:160px;height:160px;background:radial-gradient(circle at 50% 60%,#dff3e6 0 58%,transparent 59%);border-radius:50%}
 .avatar-bg{fill:var(--mint2)}
 .skin-sand{fill:#f3d9b5}.skin-peach{fill:#f6c9a8}.skin-honey{fill:#d9a46f}.skin-bronze{fill:#a96f45}.skin-umber{fill:#6f4a2f}
 .hair-black{fill:#24211f}.hair-brown{fill:#6b4428}.hair-auburn{fill:#9a3f22}.hair-blond{fill:#e3c27a}.hair-grey{fill:#a7aaa5}.hair-teal{fill:#2f7f7a}
@@ -555,7 +555,8 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .choice{display:inline-flex;align-items:center;gap:8px;text-transform:capitalize}
 .choice[aria-pressed="true"]{border-color:var(--moss);background:var(--mint);box-shadow:inset 0 0 0 1px var(--moss)}
 .swatch{width:16px;height:16px;border-radius:50%;border:1px solid var(--border);display:none}
-.swatch-skin,.swatch-hair_colour,.swatch-outfit{display:inline-block}
+.swatch-skin,.swatch-hair_colour,.swatch-outfit,.swatch-eyes{display:inline-block}
+.swatch.eyes-brown{background:#6a3a1a}.swatch.eyes-blue{background:#2a5ad0}.swatch.eyes-green{background:#2a9a5a}.swatch.eyes-violet{background:#7a3ad0}.swatch.eyes-amber{background:#d08a10}
 .swatch.skin-sand{background:#f3d9b5}.swatch.skin-peach{background:#f6c9a8}.swatch.skin-honey{background:#d9a46f}.swatch.skin-bronze{background:#a96f45}.swatch.skin-umber{background:#6f4a2f}
 .swatch.hair_colour-black{background:#24211f}.swatch.hair_colour-brown{background:#6b4428}.swatch.hair_colour-auburn{background:#9a3f22}.swatch.hair_colour-blond{background:#e3c27a}.swatch.hair_colour-grey{background:#a7aaa5}.swatch.hair_colour-teal{background:#2f7f7a}
 .swatch.outfit-plum{background:#82668e}.swatch.outfit-moss{background:#5f8f7e}.swatch.outfit-slate{background:#4b686d}.swatch.outfit-clay{background:#b5432f}.swatch.outfit-amber{background:#e0a940}
@@ -860,7 +861,10 @@ label.ws-open{margin:0;font-family:var(--mono);font-size:16px;color:var(--forest
 .world-node.soon{background:#d9dedb;color:var(--muted)}
 .world-node.here{box-shadow:0 0 0 5px #f6dc9c}
 .world-label{font-size:12px;font-weight:700;background:rgba(23,35,31,.8);color:#fff;padding:1px 6px;border-radius:6px;white-space:nowrap}
-.world-pip{position:absolute;width:9%;transform:translate(-50%,-105%);pointer-events:none}
+.world-pip{position:absolute;width:7%;transform:translate(-50%,-96%);pointer-events:none}
+.world-art{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.world-walker .walker-me{width:100%;height:auto;position:relative;z-index:1;filter:drop-shadow(0 2px 0 rgba(20,30,40,.35))}
+.world-walker .walker-pip{position:absolute;width:62%;left:-48%;bottom:2%;image-rendering:pixelated}
 .world-panel{border-top:1px solid var(--line);padding-top:12px}
 .world-panel .actions{display:flex;gap:10px;flex-wrap:wrap}
 .region-backdrop{display:block;width:100%;aspect-ratio:160/40;object-fit:cover;object-position:50% 25%;image-rendering:pixelated;border-radius:var(--radius);margin-bottom:8px}
@@ -979,3 +983,25 @@ label.ws-open{margin:0;font-family:var(--mono);font-size:16px;color:var(--forest
 .evolve-card>span{font-size:28px;color:#b8801c}
 @media (prefers-reduced-motion:no-preference){.evolve-card .to{animation:evolve-in 1.2s ease-out both}}
 @keyframes evolve-in{0%{filter:brightness(4) saturate(0);transform:scale(.6)}60%{filter:brightness(2.2) saturate(.5);transform:scale(1.08)}100%{filter:none;transform:scale(1)}}
+
+/* Pixel avatar (avatar.tsx): two idle frames, still for people who ask for less motion. */
+.pixel-avatar{image-rendering:pixelated}
+.pixel-avatar.flip{transform:scaleX(-1)}
+.pixel-avatar .f2{opacity:0}
+@media (prefers-reduced-motion:no-preference){.pixel-avatar .f1{animation:f1 1s step-end infinite}.pixel-avatar .f2{animation:f2 1s step-end infinite}}
+@keyframes f1{0%{opacity:1}50%{opacity:0}}@keyframes f2{0%{opacity:0}50%{opacity:1}}
+.choice-row .choice .mini-avatar{width:40px;height:40px;margin:-6px 0 -6px -6px}
+.header-avatar{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:inherit;font-weight:700}
+.header-avatar svg{width:36px;height:36px;margin:-6px 0}
+.battle-trainer{position:absolute;left:0;bottom:12%;width:min(116px,25%);height:auto;z-index:0;opacity:.95}
+@media(max-width:620px){.battle-trainer{display:none}}
+
+/* The world banner on the student home (home.tsx WorldBanner) */
+.world-banner{position:relative;display:flex;align-items:flex-end;min-height:220px;margin:18px 0 26px;border-radius:var(--radius);overflow:hidden;background:#3f86b0}
+.world-banner .wb-map{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 70%;image-rendering:pixelated}
+.world-banner .wb-text{position:relative;max-width:520px;margin:16px;padding:16px 18px;border-radius:14px;background:rgba(255,253,246,.94)}
+.world-banner .wb-text h2{margin:0 0 6px}
+.world-banner .wb-text p{margin:0 0 10px}
+.world-banner .cta{display:flex;flex-wrap:wrap;gap:8px}
+.world-banner .wb-avatar{position:absolute;right:6%;bottom:8px;width:min(150px,28%);height:auto;filter:drop-shadow(0 3px 0 rgba(20,30,40,.4))}
+@media(max-width:620px){.world-banner .wb-avatar{display:none}}

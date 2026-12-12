@@ -16,7 +16,7 @@ test('the map shows each unit as a region, Pip walks with the arrow keys, and th
  await expect(page.getByRole('heading', {level: 1, name: 'Python Foundations map'})).toBeVisible();
  const map = page.getByRole('group', {name: /^Map\./});
  // Unit 1 is finished, so Pip starts at unit 2.
- await expect(map).toHaveAttribute('aria-label', /Pip is at Tallywater Shoals, unit 2/);
+ await expect(map).toHaveAttribute('aria-label', /You are at Tallywater Shoals, unit 2/);
  await expect(page.getByRole('button', {name: /^Unit 1, Firstlight Village: .*Restored/})).toBeVisible();
  await map.focus();
  await page.keyboard.press('ArrowLeft');
@@ -178,7 +178,7 @@ test('with every unit finished, Pip walks into the Archive: the scene plays, and
  await mockWorld(page, EVERY_LESSON);
  await page.goto('/world');
  const map = page.getByRole('group', {name: /^Map\./});
- await expect(map).toHaveAttribute('aria-label', /Pip is at The Quiet Archive, after the last unit/);
+ await expect(map).toHaveAttribute('aria-label', /You are at The Quiet Archive, after the last unit/);
  await expect(page.getByRole('button', {name: /^After the last unit, The Quiet Archive: .*Unsealed\. 3 sidequests are waiting/})).toBeVisible();
  await expect(page.locator('.region-backdrop')).toHaveAttribute('src', '/battle/stages/py.archive.svg');
  await page.getByRole('button', {name: 'Play the scene: behind the grey door'}).click();
