@@ -48,7 +48,10 @@
     "key",
     "wand",
     "shield",
-    "none"
+    "none",
+    "bell",
+    "scroll",
+    "hammer"
    ],
    "outfit_style": [
     "robe",
@@ -61,7 +64,10 @@
     "wizard",
     "beanie",
     "headphones",
-    "goggles"
+    "goggles",
+    "leafcrown",
+    "captain",
+    "crown"
    ],
    "eyes": [
     "brown",
@@ -74,6 +80,44 @@
   "email": "learner@example.com",
   "role": "student",
   "member_since": "2026-10-01",
+  "rewards": [
+   {
+    "part": "hat",
+    "choice": "leafcrown",
+    "unit": "py.u03",
+    "earned": false
+   },
+   {
+    "part": "item",
+    "choice": "bell",
+    "unit": "py.u05",
+    "earned": false
+   },
+   {
+    "part": "hat",
+    "choice": "captain",
+    "unit": "py.u07",
+    "earned": false
+   },
+   {
+    "part": "item",
+    "choice": "scroll",
+    "unit": "py.u09",
+    "earned": false
+   },
+   {
+    "part": "item",
+    "choice": "hammer",
+    "unit": "py.u11",
+    "earned": false
+   },
+   {
+    "part": "hat",
+    "choice": "crown",
+    "unit": "py.u12",
+    "earned": false
+   }
+  ],
   "xp": 700,
   "level": {
    "number": 2,
@@ -270,7 +314,10 @@
     "key",
     "wand",
     "shield",
-    "none"
+    "none",
+    "bell",
+    "scroll",
+    "hammer"
    ],
    "outfit_style": [
     "robe",
@@ -283,7 +330,10 @@
     "wizard",
     "beanie",
     "headphones",
-    "goggles"
+    "goggles",
+    "leafcrown",
+    "captain",
+    "crown"
    ],
    "eyes": [
     "brown",
@@ -295,6 +345,44 @@
   },
   "email": "parent@example.com",
   "role": "parent",
-  "member_since": null
+  "member_since": null,
+  "rewards": [
+   {
+    "part": "hat",
+    "choice": "leafcrown",
+    "unit": "py.u03",
+    "earned": false
+   },
+   {
+    "part": "item",
+    "choice": "bell",
+    "unit": "py.u05",
+    "earned": false
+   },
+   {
+    "part": "hat",
+    "choice": "captain",
+    "unit": "py.u07",
+    "earned": false
+   },
+   {
+    "part": "item",
+    "choice": "scroll",
+    "unit": "py.u09",
+    "earned": false
+   },
+   {
+    "part": "item",
+    "choice": "hammer",
+    "unit": "py.u11",
+    "earned": false
+   },
+   {
+    "part": "hat",
+    "choice": "crown",
+    "unit": "py.u12",
+    "earned": false
+   }
+  ]
  }
 }

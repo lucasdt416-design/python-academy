@@ -191,3 +191,14 @@ test.describe('axe', () => {
   });
  }
 });
+
+test('region rewards: a crown or keepsake not yet earned is shown, locked, with the region that earns it', async ({page}) => {
+ await mockApi(page, {role: 'student'});
+ await page.goto('/profile');
+ const hats = page.getByRole('group', {name: 'Hat'});
+ await expect(hats.getByRole('button', {name: /leafcrown/i})).toBeDisabled();
+ await expect(hats.getByRole('button', {name: /leafcrown/i})).toContainText('Restore The Wheelwood');
+ await expect(page.getByRole('group', {name: 'Carries'}).getByRole('button', {name: /hammer/i})).toContainText('Restore The Kindred Forge');
+ // Everything that is not a reward stays open.
+ await expect(hats.getByRole('button', {name: /goggles/i})).toBeEnabled();
+});

@@ -26,7 +26,7 @@ SLOT_M = {'skin': slot('skin'), 'hair': slot('hair'), 'cloth': slot('cloth'), 't
           'shoe': mat('#4a3a5a'), 'pants': mat('#3a3f5e'), 'leather': mat('#9a5a34'), 'metal': mat('#a8aec4'),
           'glow': Material(['#e0a21c', '#ffd84a', '#ffe98a', '#fff4c0', '#ffffff'], '#8a5a08', glow=True),
           'paper': mat('#f4e6c0', 0.6), 'wood': mat('#a8703c'), 'gem': mat('#9e84e6'), 'red': mat('#e0473a'),
-          'blue': mat('#3a6ad8'), 'lens': Material(['#3a8ad8', '#6cc0ee', '#a8e0ff', '#e0f6ff', '#ffffff'], '#1a3a6a', glow=True)}
+          'blue': mat('#3a6ad8'), 'leaf': mat('#5fd35a'), 'leafd': mat('#2f9a5a'), 'flower': mat('#ff86b4'), 'navy': mat('#2a3a6a'), 'lens': Material(['#3a8ad8', '#6cc0ee', '#a8e0ff', '#e0f6ff', '#ffffff'], '#1a3a6a', glow=True)}
 
 # Ramps for every colour a learner can pick. Keys match AVATAR_CHOICES on the server.
 SKIN = {'sand': '#f4d2b0', 'peach': '#f3b994', 'honey': '#d99a64', 'bronze': '#b0703e', 'umber': '#7a4a2e'}
@@ -165,6 +165,31 @@ def hat_goggles(c, f):
     c.px(16, 6 + b, '#ffffff'); c.px(23, 6 + b, '#ffffff')
 
 
+def hat_leafcrown(c, f):
+    """Reward for restoring the Wheelwood (unit 3): a crown of leaves."""
+    b = f
+    for k, x in enumerate((11, 14.5, 18, 21.5, 25, 28.5)):
+        c.ellipse('leaf' if k % 2 else 'leafd', x, 6 + b - (1 if k in (2, 3) else 0), 2.2, 3.4, rot=(-25 + k * 10))
+    c.ellipse('flower', 20, 3 + b, 1.6, 1.6)
+
+
+def hat_captain(c, f):
+    """Reward for restoring Gearwharf Harbor (unit 7): a harbour captain's cap."""
+    b = f
+    c.ellipse('navy', 20, 6 + b, 10.5, 5.0)
+    c.ellipse('navy', 24, 10 + b, 8.0, 1.6, tone_bias=-0.2)
+    c.decal('paper', c.ellipse_mask(20, 8.5 + b, 10.5, 1.0), tone=2)
+    c.ellipse('trim', 20, 5 + b, 2.0, 1.6)
+
+
+def hat_crown(c, f):
+    """Reward for restoring the Keystone (unit 12): the keystone crown."""
+    b = f
+    c.poly('trim', [(11, 9 + b), (11, 1 + b), (14.5, 5 + b), (17, -1 + b), (20, 4 + b), (23, -1 + b), (25.5, 5 + b), (29, 1 + b), (29, 9 + b)], bulge=0.6)
+    c.paint(c.poly_mask([(18.5, 5 + b), (21.5, 5 + b), (21, 8 + b), (19, 8 + b)]), 'gem')
+    c.px(19, 5 + b, '#ffffff')
+
+
 def hat_none(c, f):
     pass
 
@@ -201,6 +226,30 @@ def item_shield(c, f):
     c.decal('trim', c.poly_mask([(33.5, 26 + b), (34.5, 26 + b), (34.5, 36 + b), (33.5, 36 + b)]))
 
 
+def item_bell(c, f):
+    """Reward for restoring Callwing Cliffs (unit 5): a little echo bell."""
+    b = f
+    c.stroke('leather', [(32, 30 + b), (33, 32 + b)], 0.5, line=False)
+    c.poly('trim', [(31, 38 + b), (32, 33 + b), (34, 32 + b), (36, 33 + b), (37, 38 + b)], bulge=1.2)
+    c.px(34, 38 + b + f, '#a8701c')
+
+
+def item_scroll(c, f):
+    """Reward for restoring the Drowned Stacks (unit 9): a saved scroll."""
+    b = f
+    c.poly('paper', [(30, 27 + b), (36, 27 + b), (36, 36 + b), (30, 36 + b)], bulge=0.3)
+    c.ellipse('wood', 33, 27 + b, 4.0, 1.2)
+    c.ellipse('wood', 33, 36 + b, 4.0, 1.2)
+    c.px(32, 30 + b, '#6a5a8a'); c.px(33, 31 + b, '#6a5a8a'); c.px(32, 33 + b, '#6a5a8a')
+
+
+def item_hammer(c, f):
+    """Reward for restoring the Kindred Forge (unit 11): a smith's hammer."""
+    b = f
+    c.stroke('wood', [(31, 33 + b), (35, 24 + b)], 0.7)
+    c.poly('metal', [(32, 24 + b), (38, 22 + b), (39, 25 + b), (33, 27 + b)], bulge=0.5)
+
+
 def item_none(c, f):
     pass
 
@@ -209,8 +258,10 @@ LAYERS = {
     'base': {'_': base},
     'outfit_style': {'robe': outfit_robe, 'hoodie': outfit_hoodie, 'jacket': outfit_jacket, 'tunic': outfit_tunic},
     'hair': {'short': hair_short, 'long': hair_long, 'curly': hair_curly, 'bun': hair_bun, 'none': hair_none},
-    'hat': {'none': hat_none, 'wizard': hat_wizard, 'beanie': hat_beanie, 'headphones': hat_headphones, 'goggles': hat_goggles},
-    'item': {'lantern': item_lantern, 'map': item_map, 'key': item_key, 'wand': item_wand, 'shield': item_shield, 'none': item_none},
+    'hat': {'none': hat_none, 'wizard': hat_wizard, 'beanie': hat_beanie, 'headphones': hat_headphones, 'goggles': hat_goggles,
+            'leafcrown': hat_leafcrown, 'captain': hat_captain, 'crown': hat_crown},
+    'item': {'lantern': item_lantern, 'map': item_map, 'key': item_key, 'wand': item_wand, 'shield': item_shield, 'none': item_none,
+             'bell': item_bell, 'scroll': item_scroll, 'hammer': item_hammer},
 }
 
 
@@ -319,7 +370,9 @@ def preview():
         dict(skin='sand', hair='long', hair_colour='blond', outfit='moss', outfit_style='tunic', hat='none', item='shield', eyes='green'),
         dict(skin='bronze', hair='bun', hair_colour='teal', outfit='slate', outfit_style='jacket', hat='goggles', item='map', eyes='violet'),
         dict(skin='honey', hair='short', hair_colour='auburn', outfit='clay', outfit_style='hoodie', hat='beanie', item='key', eyes='amber'),
-        dict(skin='peach', hair='none', hair_colour='grey', outfit='plum', outfit_style='jacket', hat='none', item='none', eyes='brown'),
+        dict(skin='peach', hair='long', hair_colour='auburn', outfit='moss', outfit_style='robe', hat='leafcrown', item='bell', eyes='green'),
+        dict(skin='umber', hair='short', hair_colour='black', outfit='slate', outfit_style='jacket', hat='captain', item='scroll', eyes='brown'),
+        dict(skin='sand', hair='bun', hair_colour='grey', outfit='amber', outfit_style='tunic', hat='crown', item='hammer', eyes='violet'),
     ]
     scale = 6
     img = Image.new('RGB', (len(combos) * N * scale, N * scale), (232, 226, 208))

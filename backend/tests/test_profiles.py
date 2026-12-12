@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 import test_unit2_lessons as helpers
 from app import profiles
 from app.db import Event, Profile, User, XpAward
-from app.main import engine
+from app.main import CATALOG, engine
 from lesson_suite import attempt
 from test_unit2_lessons import client  # noqa: F401
 
@@ -196,3 +196,18 @@ def test_the_pixel_avatar_parts_are_optional_and_checked(client):
     assert client.put('/api/profile', json={'nickname': '', 'avatar': AVATAR}, headers=helpers.HEADERS).json()['avatar'] == AVATAR
     for bad in ({**full, 'hat': 'crown'}, {**full, 'eyes': '#ff0000'}, {**full, 'cape': 'red'}):
         assert client.put('/api/profile', json={'nickname': '', 'avatar': bad}, headers=helpers.HEADERS).status_code == 422
+
+
+def test_region_rewards_are_worn_only_once_earned_by_finishing_the_unit(client):
+    sign_in(client)
+    put = lambda avatar: client.put('/api/profile', json={'nickname': '', 'avatar': avatar}, headers=helpers.HEADERS)
+    view = client.get('/api/profile').json()
+    assert {(r['part'], r['choice']): r['earned'] for r in view['rewards']}[('hat', 'leafcrown')] is False
+    r = put({**AVATAR, 'hat': 'leafcrown'})
+    assert r.status_code == 422 and 'reward' in r.json()['detail']
+    # Finish every released lesson of unit 3 (the Wheelwood), and the leaf crown is earned.
+    unit3 = next(u for c in CATALOG.courses for u in c.units if u.id == 'py.u03')
+    assert profiles.restored_units(set(unit3.lessons), CATALOG) == {'py.u03'}
+    assert profiles.clean_avatar({**AVATAR, 'hat': 'leafcrown'}, {'py.u03'})['hat'] == 'leafcrown'
+    # Every other look stays open to everyone.
+    assert put({**AVATAR, 'hat': 'goggles', 'item': 'shield'}).status_code == 200

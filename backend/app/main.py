@@ -275,7 +275,8 @@ def save_profile(data: ProfileChoice, request: Request):
     with Session(engine) as db:
         u = profile_user(request, db)
         try:
-            nickname, avatar = profiles.clean_nickname(data.nickname), profiles.clean_avatar(data.avatar)
+            done = set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER)) if u.role == 'student' else set()
+            nickname, avatar = profiles.clean_nickname(data.nickname), profiles.clean_avatar(data.avatar, profiles.restored_units(done, CATALOG))
         except ValueError as error:
             raise HTTPException(422, str(error))
         profiles.save(db, u, nickname, avatar)
