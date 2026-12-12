@@ -18,7 +18,7 @@ import {lessonHref, useAccount, useCatalog, type Unit} from './catalog-data';
 import {CREATURE_NAMES} from './creatures';
 import {regionFor, ARCHIVE, SPEAKERS, type SpeakerId} from './story';
 import RegionPeople from './npc-talk';
-import {NPCS, peopleIn, readJournal, recordMastery, type Journal, type NpcId} from './sidequests';
+import {NPCS, peopleIn, questStatus, questsFor, readJournal, recordMastery, type Journal, type NpcId} from './sidequests';
 import BattleScreen from './play-battle';
 
 const W = WALK.width, H = WALK.height;
@@ -92,7 +92,7 @@ const SEEN_KEY = 'play.charted';
 function readSeen(): string[] { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]'); } catch { return []; } }
 function saveSeen(ids: string[]) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids)); } catch { /* private mode: Moss may repeat himself */ } }
 
-type Thing = {kind: 'shrine'; region: number} | {kind: 'person'; region: number; npc: NpcId};
+type Thing = {kind: 'shrine'; region: number} | {kind: 'person'; region: number; npc: NpcId} | {kind: 'buddy'; region: number};
 
 export default function Play() {
  const {user, awards, loading} = useAccount();
@@ -222,6 +222,7 @@ export default function Play() {
    const [sx, sy] = ALL_SPOTS[i];
    if (Math.hypot(pos.current.x - sx, pos.current.y - sy) < NEAR) thing = {kind: 'shrine', region: i};
    people[i]?.forEach((npc, n) => { const [ox, oy] = PERSON_OFFSETS[n % PERSON_OFFSETS.length]; if (Math.hypot(pos.current.x - sx - ox, pos.current.y - sy - oy) < NEAR - 1.5) thing = {kind: 'person', region: i, npc}; });
+   if (!thing && Math.hypot(pos.current.x - pip.current.x, pos.current.y - pip.current.y) < 6 && !moving) thing = {kind: 'buddy', region: i};
    const key = thing ? JSON.stringify(thing) : '';
    if (key !== lastNear) { lastNear = key; setNear(thing); }
    // Draw: the camera follows, clamped to the map; sprites are placed by transform.
@@ -248,7 +249,17 @@ export default function Play() {
  function onKey(e: ReactKey<HTMLDivElement>, down: boolean) {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(k)) { e.preventDefault(); if (down) keys.current.add(k); else keys.current.delete(k); target.current = null; }
-  else if (down && (k === 'e' || k === 'Enter' || k === ' ') && near) { e.preventDefault(); keys.current.clear(); setOpen(near); }
+  else if (down && (k === 'e' || k === 'Enter' || k === ' ') && near) { e.preventDefault(); keys.current.clear(); act(near); }
+ }
+ /** Talk to Pip, or open a shrine or a person. */
+ function act(t: Thing) {
+  if (t.kind !== 'buddy') { setOpen(t); return; }
+  const u = units[t.region], st = stateOf(u, done, t.region, units), creature = u ? CREATURE_NAMES[u.id] : undefined, town = t.region === ALL_SPOTS.length - 1 ? ARCHIVE.name : PLACES[t.region];
+  const line = st === 'done' ? `${town} is wide awake, and that was you! Where shall we go next? Press Map to fast travel.`
+   : st === 'started' && creature ? `I can smell a ${creature} in the grass around here. Let's find it, or battle it at the shrine. My claws are ready!`
+   : st === 'open' ? `${town} is still grey. The shrine has its first lesson: one program, and the lights come back.`
+   : 'This way is still sealed. We will get there.';
+  setMentor([{who: 'pip', text: line}]);
  }
  function onTap(e: React.PointerEvent<HTMLDivElement>) {
   if (paused || !map.current) return;
@@ -268,6 +279,7 @@ export default function Play() {
      <span className="shrine-stone">{!known ? '?' : i === ALL_SPOTS.length - 1 ? (st === 'soon' ? '🔒' : '✦') : st === 'done' ? '✓' : i + 1}</span>
      <span className="shrine-name">{known ? place(i) : '???'}</span></div>; })}
     {people.flatMap((list, i) => list.map((npc, n) => { const [ox, oy] = PERSON_OFFSETS[n % PERSON_OFFSETS.length], [sx, sy] = ALL_SPOTS[i]; return <div key={npc + i} className={'play-person' + (npc === 'corvane' ? ' villain' : '')} ref={placeAt(sx + ox, sy + oy)} aria-hidden="true">
+     {questsFor(units[i]?.id ?? '', npc).some(q => questStatus(q, stateOf(units[i], done, i, units), journal) === 'available') && <span className="person-quest">!</span>}
      <AvatarPicture avatar={LOOKS[npc] ?? DEFAULT_LOOK} label={false}/>{NPCS[npc] && <span className="person-tag">{NPCS[npc].name}</span>}</div>; }))}
     <img className="play-pip sprite" ref={buddy} src="/battle/pip.svg" alt="" aria-hidden="true"/>
     <div className="play-me" ref={me} aria-hidden="true"><AvatarPicture avatar={look} label={false} flip={faceLeft}/></div>
@@ -282,12 +294,12 @@ export default function Play() {
    </nav>
   </header>
   {toast && <p className="play-toast" role="status">{toast}</p>}
-  {near && !paused && <button type="button" className="play-prompt" onClick={() => setOpen(near)}>
-   <kbd>E</kbd> {near.kind === 'shrine' ? `Enter ${place(near.region)}` : `Talk to ${NPCS[near.npc]?.name ?? 'them'}`}</button>}
+  {near && !paused && <button type="button" className="play-prompt" onClick={() => act(near)}>
+   <kbd>E</kbd> {near.kind === 'shrine' ? `Enter ${place(near.region)}` : near.kind === 'buddy' ? 'Talk to Pip' : `Talk to ${NPCS[near.npc]?.name ?? 'them'}`}</button>}
   <p className="play-help" aria-hidden="true">Walk: arrow keys, WASD, or tap · Talk or enter: E</p>
   {flash && <div className="play-flash" aria-hidden="true"/>}
 
-  {open && <div className="play-dialog-back" role="dialog" aria-modal="true" aria-labelledby="play-dialog-title" onKeyDown={e => { if (e.key === 'Escape') setOpen(null); }}>
+  {open && open.kind !== 'buddy' && <div className="play-dialog-back" role="dialog" aria-modal="true" aria-labelledby="play-dialog-title" onKeyDown={e => { if (e.key === 'Escape') setOpen(null); }}>
    <div className="play-dialog">
     {open.kind === 'shrine' && !charted(open.region, units, done) ? <><h2 id="play-dialog-title">An uncharted town</h2>
       <p>Moss hasn't charted this town yet. Finish a lesson in {PLACES[open.region - 1]} and he'll add it to your map.</p>
@@ -339,6 +351,8 @@ function Shrine({i, unit, state, student, done, studied, onBattle, onClose}: {i:
    {next && state !== 'soon' && <a className="btn warm" href={lessonHref(next.id, student)}>{finished ? 'Continue' : 'Start'} the lesson: {next.title}</a>}
    {creature && state !== 'soon' && (student && studied ? <button type="button" className="btn primary" onClick={() => onBattle(unit!.id)}>Battle the {creature}</button>
     : <span className="muted">{student ? `Finish a lesson here and the ${creature} will fight you.` : `Sign in to battle the ${creature}.`}</span>)}
+   {unit && !archive && state === 'done' && <a className="btn" href={`/bosses?boss=${unit.id}.boss`}>Face the Hushwarden</a>}
+   {unit && !archive && state !== 'done' && state !== 'soon' && <span className="muted">Restore every lesson here and the town's Hushwarden comes out to fight.</span>}
    {archive && state !== 'soon' && <a className="btn" href="/world">Visit the Archive's people</a>}
    <button type="button" className="btn" onClick={onClose} autoFocus>Back to the world</button>
   </div>

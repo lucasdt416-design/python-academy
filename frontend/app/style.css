@@ -1166,3 +1166,7 @@ label.ws-open{margin:0;font-family:var(--mono);font-size:16px;color:var(--forest
 .talk-text.narration{font-style:italic}
 .talk-skip{margin-left:8px}
 img.talk-face{image-rendering:pixelated}
+.person-quest{position:absolute;top:calc(var(--px) * -2.6);left:50%;transform:translateX(-50%);display:grid;place-items:center;width:calc(var(--px) * 2.8);height:calc(var(--px) * 2.8);border-radius:50%;background:#ffcf4d;border:2px solid #22343a;color:#22343a;font:900 calc(var(--px) * 2)/1 var(--sans);z-index:2}
+@media (prefers-reduced-motion:no-preference){.person-quest{animation:quest-bob 1s ease-in-out infinite}}
+@keyframes quest-bob{50%{transform:translate(-50%,calc(var(--px) * -.7))}}
+.play-person{position:absolute}

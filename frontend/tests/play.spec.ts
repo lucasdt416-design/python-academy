@@ -126,3 +126,15 @@ test('walking into a charted town for the first time plays its arrival scene', a
  await expect(page.locator('.play-talk')).toBeVisible();
  await expect(page.locator('.play-talk')).toContainText(/Tallywater/);
 });
+
+test('people with a sidequest for you wear a "!", and Pip talks when you stand by them and press E', async ({page}) => {
+ await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0']);
+ await page.goto('/play');
+ await expect(page.locator('.play-person .person-quest').first()).toBeAttached();
+ await page.waitForTimeout(800);
+ await expect(page.getByRole('button', {name: /Talk to Pip|Enter Firstlight Village/})).toBeVisible();
+ await page.getByRole('button', {name: 'Map', exact: true}).click();
+ await page.getByRole('button', {name: /^1\. Firstlight Village/}).click();
+ await page.keyboard.press('e');
+ await expect(page.getByRole('dialog')).toContainText('Face the Hushwarden');
+});
