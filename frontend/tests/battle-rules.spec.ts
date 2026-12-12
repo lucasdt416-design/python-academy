@@ -1,7 +1,7 @@
 import {test, expect} from '@playwright/test';
 // The battle rules (app/battle-rules.ts) and spell judging (app/spells.ts), checked as plain functions:
 // no page, no server.
-import {formName, nextForm, spriteOf, stageOf, BOND_LEVELS, BOND_MAX, Battle, CHARGE_FULL, CHEER_HEAL, COMPANIONS, CompanionId, HIT, INTENT_DAMAGE, MIST_TURNS, Move, SPELL_EFFECTS, SPELL_HEAL, SPELL_TOUCH, SpellEffect, beats, bondLevel, bondProgress, canUse, elementOf, hasPerk, intentOf, matchup, outOfCards, patternFor, startBattle, takeTurn, teamFor} from '../app/battle-rules';
+import {EVOLUTIONS, formName, nextForm, spriteOf, stageOf, BOND_LEVELS, BOND_MAX, Battle, CHARGE_FULL, CHEER_HEAL, COMPANIONS, CompanionId, HIT, INTENT_DAMAGE, MIST_TURNS, Move, SPELL_EFFECTS, SPELL_HEAL, SPELL_TOUCH, SpellEffect, beats, bondLevel, bondProgress, canUse, elementOf, hasPerk, intentOf, matchup, outOfCards, patternFor, startBattle, takeTurn, teamFor} from '../app/battle-rules';
 import {SPELLS, judge, pyRepr, spellFor, spellsFor} from '../app/spells';
 import {CREATURES} from '../app/creatures';
 
@@ -286,7 +286,8 @@ test('evolutions: a new look at Friendly and Bonded, and nothing else changes', 
  expect([0, 1, 2, 3, 4].map(l => stageOf('pip', l))).toEqual([1, 1, 2, 2, 3]);
  expect([0, 2, 4].map(l => formName('wick', l))).toEqual(['Wick', 'Kilnwick', 'Forgeheart']);
  expect([0, 2, 4].map(l => spriteOf('nori', l))).toEqual(['/battle/nori.svg', '/battle/evo/nori-2.svg', '/battle/evo/nori-3.svg']);
- expect(stageOf('embi', 4)).toBe(1);
+ expect(Object.keys(COMPANIONS).every(id => EVOLUTIONS[id as CompanionId])).toBe(true);
+ expect(formName('riffle', 4)).toBe('Archivulpine');
  expect(nextForm('quill', 0)).toEqual({name: 'Quillbolt', at: 2});
  expect(nextForm('quill', 4)).toBeNull();
  // Same bond, same battle: the look is not an input to any rule.

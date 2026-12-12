@@ -3,7 +3,7 @@ import {test, expect} from '@playwright/test';
 import {readFileSync, existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {loadSprites, readPalette, spriteSvg, secondFrame} from '../art/build-sprites.mjs';
-import {COMPANIONS} from '../app/battle-rules';
+import {COMPANIONS, EVOLUTIONS, type CompanionId} from '../app/battle-rules';
 import {CREATURES} from '../app/creatures';
 
 const PUBLIC = join(__dirname, '..', 'public');
@@ -39,6 +39,8 @@ test('every sprite has a two-frame idle, and the built SVGs are up to date', () 
 
 test('each companion and each unit creature has its sprite, described for screen readers', () => {
  for (const id of Object.keys(COMPANIONS)) expect(byOut.get(`battle/${id}.svg`), id).toBeTruthy();
+ // Every evolved look has its drawing.
+ for (const id of Object.keys(EVOLUTIONS)) for (const st of [2, 3]) expect(byOut.get(`battle/evo/${id}-${st}.svg`), `${id}-${st}`).toBeTruthy();
  for (const unit of Object.keys(CREATURES)) expect(byOut.get(`battle/creatures/${unit}.svg`), unit).toBeTruthy();
  for (const s of sprites) {
   const svg = readFileSync(join(PUBLIC, s.meta.out), 'utf8');

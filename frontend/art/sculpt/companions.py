@@ -650,6 +650,153 @@ SPECS = [
 ]
 
 
+# ---------------------------------------------------------------- evolutions for the other seven
+def evolve(base, s, behind=None, front=None, anchor=(32, 61)):
+    """An evolved look: the first look drawn larger (about its feet), with new parts behind and in front."""
+    def draw(c, f):
+        if behind:
+            behind(c, f)
+        c.s, c.ax, c.ay = s, anchor[0], anchor[1]
+        base(c, f)
+        c.s, c.ax, c.ay = 1.0, 0.0, 0.0
+        if front:
+            front(c, f)
+    return draw
+
+
+def sparks(c, pts, f, colour='#fff09a'):
+    for i, (x, y) in enumerate(pts):
+        if (i + f) % 2 == 0:
+            sparkle(c, x, y, colour, big=i % 3 == 0)
+        else:
+            c.px(x, y, colour)
+
+
+def coral_wings(c, f, big=False):
+    k = 1.4 if big else 1.0
+    for side, x0 in ((-1, 22), (1, 40)):
+        tip = (x0 + side * 16 * k, 20 - 8 * k - f)
+        c.stroke('corald', [(x0, 34), ((x0 + tip[0]) / 2, 22 - 4 * k), tip], 2.2, 0.8)
+        c.stroke('corald', [((x0 + tip[0]) / 2, 26), ((x0 + tip[0]) / 2 + side * 6 * k, 30 - 2 * k)], 1.4, 0.6)
+
+
+def embi_tail_flame(c, f):
+    flame(c, 5, 44, 9, 3.4, f)
+
+
+EMBI2 = evolve(embi, 1.12, behind=lambda c, f: coral_wings(c, f), front=lambda c, f: (embi_tail_flame(c, f), sparks(c, [(54, 30), (58, 38)], f, '#ffd060')))
+EMBI3 = evolve(embi, 1.22, behind=lambda c, f: (coral_wings(c, f, True), sparks(c, [(4, 10), (60, 8), (58, 30)], f, '#ffd060')),
+               front=lambda c, f: (c.stroke('corald', [(24, 9), (20, 2), (14, 0)], 1.6, 0.6), c.stroke('corald', [(42, 8), (47, 1), (53, 0)], 1.6, 0.6), embi_tail_flame(c, f)))
+
+
+def glint_crest(c, f, n=3):
+    for i in range(n):
+        x = 20 + i * 6
+        bolt(c, [(x, 30), (x - 2, 22 - i), (x + 1, 23 - i), (x - 1, 15 - i * 2), (x + 4, 25 - i), (x + 1, 24 - i), (x + 3, 30)])
+
+
+GLINT2 = evolve(glint, 1.08, behind=lambda c, f: glint_crest(c, f, 2), front=lambda c, f: sparks(c, [(4, 20), (10, 14), (60, 24)], f), anchor=(34, 58))
+GLINT3 = evolve(glint, 1.14, behind=lambda c, f: (glint_crest(c, f, 4), c.stroke('aurora', [(2, 40), (10, 30), (6, 20), (12, 12)], 2.2, 0.6, line=False)),
+                front=lambda c, f: sparks(c, [(4, 6), (60, 22), (56, 4), (20, 8)], f), anchor=(34, 58))
+
+
+def mallet_fin(c, f, big=False):
+    k = 1.5 if big else 1.0
+    c.poly('fin', [(22, 36), (26 - 2 * k, 18 - 6 * k), (36, 34)])
+    c.poly('fin', [(14, 40), (8, 28 - 4 * k), (20, 38)])
+
+
+def mallet_armour(c, f):
+    c.poly('head', [(36, 26), (56, 26), (60, 30), (32, 30)], bulge=0.4)
+    for x in (38, 44, 50, 56):
+        c.px(x, 27, '#f2c23c')
+
+
+MALLET2 = evolve(mallet, 1.06, behind=lambda c, f: mallet_fin(c, f), front=lambda c, f: sparks(c, [(6, 22), (12, 16)], f, '#c9ecfb'), anchor=(34, 60))
+MALLET3 = evolve(mallet, 1.12, behind=lambda c, f: mallet_fin(c, f, True), front=lambda c, f: (mallet_armour(c, f), sparks(c, [(4, 14), (10, 8), (60, 12)], f, '#c9ecfb')), anchor=(34, 60))
+
+
+def flame_ring(c, f, n=7, big=False):
+    for i in range(n):
+        a = math.radians(170 + i * (190 / (n - 1)))
+        r = 30 if big else 25
+        flame(c, 27 + math.cos(a) * r, 44 + math.sin(a) * r * 0.9 + 4, 8 if big else 6, 3.0, (f + i) % 2, tilt=math.cos(a) * 3)
+
+
+BRISTLE2 = evolve(bristle, 1.06, behind=lambda c, f: flame_ring(c, f, 5))
+BRISTLE3 = evolve(bristle, 1.12, behind=lambda c, f: flame_ring(c, f, 8, True), front=lambda c, f: sparks(c, [(58, 20), (60, 30)], f, '#ffd060'))
+
+
+def bubbles(c, pts, f):
+    for i, (x, y, r) in enumerate(pts):
+        y = y - (f if i % 2 else 0)
+        c.paint(c.ellipse_mask(x, y, r + 0.6, r + 0.6) & ~c.ellipse_mask(x, y, r - 0.3, r - 0.3), 'bubble', line=False, tones=(3, 3))
+
+
+LUMEN2 = evolve(lumen, 1.08, front=lambda c, f: bubbles(c, [(8, 20, 1.6), (4, 30, 1.0), (14, 12, 1.2)], f))
+LUMEN3 = evolve(lumen, 1.15, behind=lambda c, f: c.paint(c.ellipse_mask(30, 26, 22, 20) & ~c.ellipse_mask(30, 26, 20.5, 18.5), 'light', line=False, tones=(2, 2)),
+                front=lambda c, f: bubbles(c, [(6, 12, 2.0), (4, 26, 1.2), (12, 6, 1.4), (58, 40, 1.4)], f))
+
+
+def floating_stones(c, f, big=False):
+    for (x, y, r) in ((8, 26, 3.4), (56, 24, 3.4)) + (((6, 10, 2.6), (58, 8, 2.6)) if big else ()):
+        c.poly('stone', [(x - r, y + f), (x, y - r * 1.3 + f), (x + r, y + f), (x, y + r * 1.1 + f)], bulge=0.6)
+        c.px(int(x), int(y + f), '#c9b8ff')
+
+
+def keystone_halo(c, f):
+    c.stroke('gem', [(9, 34), (7, -9), (57, -9), (55, 34)], 0.9, 0.9, line=False)
+    c.poly('gem', [(29, 0), (35, 0), (34, 5), (30, 5)])
+    c.px(30, 1, '#ffffff')
+
+
+SHARD2 = evolve(shard, 1.08, front=lambda c, f: floating_stones(c, f))
+SHARD3 = evolve(shard, 1.0, behind=lambda c, f: keystone_halo(c, f), front=lambda c, f: (floating_stones(c, f, True), sparks(c, [(32, 8), (20, 14)], f, '#ddd0ff')))
+
+
+def card_fan(c, f, n=2):
+    for k in range(n):
+        dy = -6 - k * 5
+        c.poly('paper' if k % 2 else 'paperd', [(20, 48 + dy), (2 + k, 36 + dy - f), (8, 52 + dy)])
+
+
+def page_cape(c, f):
+    # a ribbon bookmark tied round the neck, its tails flying back
+    c.stroke('cape', [(30, 41), (38, 43), (46, 41)], 1.6, 1.6)
+    c.stroke('cape', [(32, 42), (24, 46 + f), (18, 44 + f)], 1.4, 0.8)
+
+
+RIFFLE2 = evolve(riffle, 1.06, behind=lambda c, f: card_fan(c, f, 2))
+RIFFLE3 = evolve(riffle, 1.12, behind=lambda c, f: card_fan(c, f, 3), front=lambda c, f: (page_cape(c, f), c.stroke('quillpen', [(56, 22), (60, 10)], 0.8, 0.4), c.px(60, 9, '#4a3a6a')))
+
+GLINT['aurora'] = Material(['#3ab878', '#6ae0a0', '#a8f0d0', '#d8fff0', '#ffffff'], '#123a2a', glow=True)
+GLINT['bolt'] = QUILL['bolt']
+EMBI['corald'] = EMBI['corald']
+LUMEN.setdefault('bubble', LUMEN['bubble'])
+SHARD['stonel'] = SHARD['stonel']
+RIFFLE['cape'] = mat('#8a6ad0')
+RIFFLE['quillpen'] = mat('#f4f0e8')
+BRISTLE['flame'] = WICK['flame']
+SHARD['gem'] = SHARD['gem']
+
+SPECS += [
+    ('embi-2', 'Coralflare', 'Coralflare, Embi grown bigger with branching coral wings and a flame at the tip of its tail', EMBI2, EMBI, 'battle/evo/embi-2.svg'),
+    ('embi-3', 'Reefdrake', 'Reefdrake, Embi as a proud reef dragon with great coral wings and antlers, embers drifting round it', EMBI3, EMBI, 'battle/evo/embi-3.svg'),
+    ('glint-2', 'Sparkhorn', 'Sparkhorn, Glint grown bigger with a crest of lightning along its back', GLINT2, GLINT, 'battle/evo/glint-2.svg'),
+    ('glint-3', 'Tempestusk', 'Tempestusk, Glint as a storm narwhal with a tall lightning crest and an aurora trailing from its tail', GLINT3, GLINT, 'battle/evo/glint-3.svg'),
+    ('mallet-2', 'Hammerjaw', 'Hammerjaw, Mallet grown bigger with sharp new fins', MALLET2, MALLET, 'battle/evo/mallet-2.svg'),
+    ('mallet-3', 'Anvilshark', 'Anvilshark, Mallet with a plated hammer head studded with gold and towering fins', MALLET3, MALLET, 'battle/evo/mallet-3.svg'),
+    ('bristle-2', 'Cinderquill', 'Cinderquill, Bristle grown bigger, flames dancing along its quills', BRISTLE2, BRISTLE, 'battle/evo/bristle-2.svg'),
+    ('bristle-3', 'Kilnspine', 'Kilnspine, Bristle wearing a full ring of fire along its quills', BRISTLE3, BRISTLE, 'battle/evo/bristle-3.svg'),
+    ('lumen-2', 'Lanternlot', 'Lanternlot, Lumen grown bigger, bubbles rising round it', LUMEN2, LUMEN, 'battle/evo/lumen-2.svg'),
+    ('lumen-3', 'Abyssglow', 'Abyssglow, Lumen glowing inside a ring of light, bubbles all around', LUMEN3, LUMEN, 'battle/evo/lumen-3.svg'),
+    ('shard-2', 'Keyward', 'Keyward, Shard grown bigger with two stone shards floating at its shoulders', SHARD2, SHARD, 'battle/evo/shard-2.svg'),
+    ('shard-3', 'Archsentinel', 'Archsentinel, Shard under a floating stone arch with the keystone gem at its top', SHARD3, SHARD, 'battle/evo/shard-3.svg'),
+    ('riffle-2', 'Foldfox', 'Foldfox, Riffle grown bigger with a wider fan of catalogue cards for a tail', RIFFLE2, RIFFLE, 'battle/evo/riffle-2.svg'),
+    ('riffle-3', 'Archivulpine', 'Archivulpine, Riffle with a ribbon bookmark tied at its neck and a quill pen, its card tail fanned wide', RIFFLE3, RIFFLE, 'battle/evo/riffle-3.svg'),
+]
+
+
 def sprites():
     out = []
     for id_, name, label, draw, mats, file in SPECS:

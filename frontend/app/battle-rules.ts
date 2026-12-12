@@ -47,6 +47,8 @@ export const BOND_MAX = BOND_LEVELS.length - 1;
  * Friendly and at Bonded; health, signature and every battle number stay the same (promises 1 to 5). */
 export const EVOLUTIONS: Partial<Record<CompanionId, [string, string]>> = {
  pip: ['Briarpip', 'Orchidrake'], wick: ['Kilnwick', 'Forgeheart'], nori: ['Norishell', 'Moontide'], quill: ['Quillbolt', 'Tempestowl'],
+ embi: ['Coralflare', 'Reefdrake'], glint: ['Sparkhorn', 'Tempestusk'], mallet: ['Hammerjaw', 'Anvilshark'], bristle: ['Cinderquill', 'Kilnspine'],
+ lumen: ['Lanternlot', 'Abyssglow'], shard: ['Keyward', 'Archsentinel'], riffle: ['Foldfox', 'Archivulpine'],
 };
 /** Bond levels at which a companion with EVOLUTIONS takes its second and third look. */
 export const EVOLVE_AT = [2, 4] as const;

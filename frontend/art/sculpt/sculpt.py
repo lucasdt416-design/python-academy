@@ -109,9 +109,29 @@ class Canvas:
         yy, xx = np.mgrid[0:size, 0:size]
         self.xx = xx + 0.5
         self.yy = yy + 0.5
+        # A scale about an anchor, for evolved looks drawn from their first look (companions.py evolve()).
+        self.s, self.ax, self.ay = 1.0, 0.0, 0.0
+
+    def T(self, x, y):
+        return self.ax + (x - self.ax) * self.s, self.ay + (y - self.ay) * self.s
+
+    def identity(self):
+        """Context: draw in pixel coordinates for a moment (faces keep their pixel size when scaled)."""
+        c = self
+
+        class _Id:
+            def __enter__(self_):
+                self_.saved = (c.s, c.ax, c.ay)
+                c.s, c.ax, c.ay = 1.0, 0.0, 0.0
+
+            def __exit__(self_, *a):
+                c.s, c.ax, c.ay = self_.saved
+        return _Id()
 
     # ---------- shape masks (pixel centres) ----------
     def ellipse_mask(self, cx, cy, rx, ry, rot=0.0):
+        cx, cy = self.T(cx, cy)
+        rx, ry = rx * self.s, ry * self.s
         x, y = self.xx - cx, self.yy - cy
         if rot:
             c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
@@ -120,14 +140,15 @@ class Canvas:
 
     def poly_mask(self, pts):
         from matplotlib.path import Path
-        p = Path(pts)
+        p = Path([self.T(x, y) for x, y in pts])
         inside = p.contains_points(np.stack([self.xx.ravel(), self.yy.ravel()], axis=1))
         return inside.reshape(self.size, self.size)
 
     def stroke_mask(self, pts, r0, r1=None, samples=80):
         """A tapered stroke along a quadratic or cubic Bezier (3 or 4 points), radius r0 -> r1."""
         r1 = r0 if r1 is None else r1
-        pts = np.array(pts, dtype=float)
+        pts = np.array([self.T(x, y) for x, y in pts], dtype=float)
+        r0, r1 = r0 * self.s, r1 * self.s
         m = np.zeros((self.size, self.size), dtype=bool)
         for i in range(samples + 1):
             t = i / samples
@@ -154,6 +175,8 @@ class Canvas:
         return n
 
     def _normals_ellipse(self, cx, cy, rx, ry, rot=0.0):
+        cx, cy = self.T(cx, cy)
+        rx, ry = rx * self.s, ry * self.s
         x, y = (self.xx - cx), (self.yy - cy)
         if rot:
             c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
@@ -219,6 +242,9 @@ class Canvas:
 
     def px(self, x, y, colour):
         """One exact pixel (faces, sparkles). colour: '#hex' or 'material:tone'."""
+        if self.s != 1.0:
+            X, Y = self.T(x + 0.5, y + 0.5)
+            x, y = int(math.floor(X)), int(math.floor(Y))
         if 0 <= x < self.size and 0 <= y < self.size:
             if self.part[y, x] < 0:
                 pid = len(self.parts)
@@ -231,6 +257,10 @@ class Canvas:
             self.noline[y, x] = True
 
     def pixels(self, x0, y0, rows: list[str], key: dict[str, str]):
+        if self.s != 1.0:   # the pattern keeps its pixel size; only where it sits moves
+            X, Y = self.T(x0 + 0.5, y0 + 0.5)
+            with self.identity():
+                return self.pixels(int(math.floor(X)), int(math.floor(Y)), rows, key)
         for j, row in enumerate(rows):
             for i, ch in enumerate(row):
                 if ch in key:
@@ -465,6 +495,10 @@ def big_eye(c: Canvas, cx: float, cy: float, rx: float = 3.0, ry: float = 4.0, i
     a big catch-light toward the light (top left) and a small one opposite.
     style: round | fierce (lid cut on a slant, inner corner low) | sleepy (half lid) | wide (no lid cut)
            | happy (closed arc) | shut (blink line) | wink."""
+    if c.s != 1.0:
+        X, Y = c.T(cx, cy)
+        with c.identity():
+            return big_eye(c, X, Y, rx * 1.0, ry * 1.0, iris, style, facing, lid, lash, glint)
     n = c.size
     yy, xx = np.mgrid[0:n, 0:n] + 0.5
     if style in ('happy', 'shut', 'wink'):
@@ -529,6 +563,10 @@ def brow(c: Canvas, x, y, length=3, slope=1, colour=INK):
 
 
 def blush(c: Canvas, x, y, colour='#ff8fae', w=2):
+    if c.s != 1.0:
+        X, Y = c.T(x + 0.5, y + 0.5)
+        with c.identity():
+            return blush(c, int(X), int(Y), colour, w)
     for i in range(w):
         c.px(x + i, y, colour)
 
