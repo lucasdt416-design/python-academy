@@ -201,3 +201,17 @@ test.describe('axe', () => {
   });
  }
 });
+
+test('the team screen opens inside the game: companions with their looks and bond, and the creatures freed', async ({page}) => {
+ await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0', 'visited:0']);
+ await page.addInitScript(() => localStorage.setItem('arena.starter', 'wick'));
+ await page.goto('/play');
+ await page.getByRole('button', {name: 'Team', exact: true}).click();
+ const team = page.getByRole('dialog', {name: 'Your team'});
+ await expect(team.getByText('Pip', {exact: true})).toBeVisible();
+ await expect(team.getByText('Wick', {exact: true})).toBeVisible();
+ await expect(team.getByText('Evolves into Briarpip at Friendly')).toBeVisible();
+ await expect(team.getByRole('heading', {name: 'Creatures freed'})).toBeVisible();
+ await team.getByRole('button', {name: 'Back to the world'}).click();
+ await expect(team).toHaveCount(0);
+});

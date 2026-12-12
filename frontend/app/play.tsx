@@ -20,6 +20,8 @@ import {regionFor, ARCHIVE, SPEAKERS, type SpeakerId} from './story';
 import RegionPeople from './npc-talk';
 import {NPCS, peopleIn, questStatus, questsFor, readJournal, recordMastery, type Journal, type NpcId} from './sidequests';
 import BattleScreen from './play-battle';
+import {BOND_LEVELS, COMPANIONS, COMPANION_ORDER, STARTERS, bondProgress, formName, nextForm, spriteOf, teamFor, type CompanionId} from './battle-rules';
+import {giftsIn} from './sidequests';
 
 const W = WALK.width, H = WALK.height;
 const ALL_SPOTS: [number, number][] = [...SPOTS, ARCHIVE_SPOT].map(([x, y]) => [x / 5, y / 5]);
@@ -148,8 +150,8 @@ export default function Play() {
  const [scale, setScale] = useState(6), [mounted, setMounted] = useState(false);
  const [region, setRegion] = useState(0), [near, setNear] = useState<Thing | null>(null), [open, setOpen] = useState<Thing | null>(null);
  const [battle, setBattle] = useState<{unit: string; wild: boolean} | null>(null), [flash, setFlash] = useState(false), [toast, setToast] = useState('');
- const [travel, setTravel] = useState(false), [faceLeft, setFaceLeft] = useState(false);
- const paused = !!(open || battle || travel || mentor.length);
+ const [travel, setTravel] = useState(false), [faceLeft, setFaceLeft] = useState(false), [teamOpen, setTeamOpen] = useState(false);
+ const paused = !!(open || battle || travel || teamOpen || mentor.length);
 
  const studied = useCallback((i: number) => !!units[i] && units[i].lessons.some(l => done.includes(l.id)), [units, done]);
   const people = useMemo(() => ALL_SPOTS.map((_, i) => i < SPOTS.length && units[i] && charted(i, units, done) ? peopleIn(units[i].id, stateOf(units[i], done, i, units)).map(p => p.npc) : []), [units, done]);
@@ -294,7 +296,7 @@ export default function Play() {
    <div className="hud-me"><AvatarPicture avatar={look} label={false} still className="hud-face"/><div><strong>{place(region)}</strong><small>{awards ? `${awards.xp} XP · ${done.length} lessons` : student ? '' : 'Exploring as a guest: sign in to battle and save'}</small></div></div>
    <nav className="hud-buttons" aria-label="Game menu">
     <button type="button" onClick={() => setTravel(true)}>Map</button>
-    <a href="/practice">Team</a><a href="/courses">Lessons</a><a href="/profile">Look</a><a href="/">Exit</a>
+    <button type="button" onClick={() => setTeamOpen(true)}>Team</button><a href="/courses">Lessons</a><a href="/profile">Look</a><a href="/">Exit</a>
    </nav>
   </header>
   {toast && <p className="play-toast" role="status">{toast}</p>}
@@ -338,6 +340,7 @@ export default function Play() {
     {mentor.length > 2 && <button type="button" className="btn small talk-skip" onClick={() => setMentor([])}>Skip</button>}
    </div>
   </div>}
+  {teamOpen && <TeamScreen student={student} journal={journal} onClose={() => setTeamOpen(false)}/>}
   {battle && <BattleScreen unit={battle.unit} wild={battle.wild} look={look} student={student} onExit={() => { setBattle(null); walked.current = -30; }}/>}
  </div>;
 }
@@ -361,4 +364,31 @@ function Shrine({i, unit, state, student, done, studied, onBattle, onClose}: {i:
    <button type="button" className="btn" onClick={onClose} autoFocus>Back to the world</button>
   </div>
  </>;
+}
+
+/** The team, inside the game: each companion's look, bond and next evolution, and the creatures freed. */
+function TeamScreen({student, journal, onClose}: {student: boolean; journal: Journal; onClose: () => void}) {
+ const [data, setData] = useState<{tamed: string[]; bonds: Partial<Record<CompanionId, number>>; creatures: {unit: string; name: string}[]} | null>(null);
+ useEffect(() => { if (student) fetch('/api/review').then(r => r.ok ? r.json() : null).then(s => s && setData({tamed: s.tamed ?? [], bonds: s.bonds ?? {}, creatures: s.creatures ?? []})).catch(() => {}); }, [student]);
+ let starter: CompanionId | null = null;
+ try { const v = localStorage.getItem('arena.starter') as CompanionId | null; starter = v && STARTERS.includes(v) ? v : null; } catch { /* none */ }
+ const team = data ? teamFor(data.tamed.length, giftsIn(journal), starter) : [];
+ return <div className="play-dialog-back" role="dialog" aria-modal="true" aria-labelledby="team-title" onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
+  <div className="play-dialog team-screen">
+   <h2 id="team-title">Your team</h2>
+   {!student ? <p>Sign in as a learner to gather a team.</p> : !data ? <p role="status">Calling your companions…</p> : <>
+    <ul className="team-grid">{COMPANION_ORDER.map(id => { const has = team.includes(id), p = bondProgress(data.bonds[id] ?? 0), next = nextForm(id, p.level); return <li key={id} className={has ? 'has' : 'missing'}>
+     {has ? <img className="sprite" src={spriteOf(id, p.level)} alt=""/> : <span className="team-unknown" aria-hidden="true">?</span>}
+     <strong>{has ? formName(id, p.level) : 'Not met yet'}</strong>
+     {has && <small>{'♥'.repeat(p.level)}{'♡'.repeat(4 - p.level)} {BOND_LEVELS[p.level].name}{team[0] === id ? ' · leads' : ''}</small>}
+     {has && next && <small className="muted">Evolves into {next.name} at {BOND_LEVELS[next.at].name}</small>}
+     {!has && COMPANIONS[id].gift && <small className="muted">A gift from {COMPANIONS[id].gift!.from}</small>}
+    </li>; })}</ul>
+    <h3>Creatures freed</h3>
+    <ul className="team-grid small">{data.creatures.map(c => { const has = data.tamed.includes(c.unit); return <li key={c.unit} className={has ? 'has' : 'missing'}>
+     <img className={'sprite' + (has ? '' : ' hushed')} src={`/battle/creatures/${c.unit}.svg`} alt=""/><small>{has ? c.name : '???'}</small></li>; })}</ul>
+   </>}
+   <p><button type="button" className="btn" onClick={onClose} autoFocus>Back to the world</button> <a className="btn small" href="/practice">Open the arena</a></p>
+  </div>
+ </div>;
 }

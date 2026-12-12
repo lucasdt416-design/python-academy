@@ -1174,3 +1174,12 @@ img.talk-face{image-rendering:pixelated}
 .pb-cheer.evolve{background:linear-gradient(135deg,#fff7dc,#f0e7ff);border:2px solid #f2c23c}
 .pb-cheer img{width:64px;height:64px;image-rendering:pixelated}
 @media (prefers-reduced-motion:no-preference){.pb-cheer img.to{animation:evolve-in 1.2s ease-out both}}
+.team-screen{width:min(900px,100%)}
+.team-grid{list-style:none;padding:0;margin:8px 0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.team-grid li{display:grid;justify-items:center;text-align:center;gap:2px;padding:10px 6px;border-radius:14px;border:2px solid #22343a;background:#fff}
+.team-grid li.missing{border-style:dashed;background:#f2f0ea}
+.team-grid img{width:96px;height:96px;image-rendering:pixelated}
+.team-grid.small img{width:64px;height:64px}
+.team-grid img.hushed{filter:grayscale(1) brightness(.3)}
+.team-unknown{display:grid;place-items:center;width:96px;height:96px;font:900 40px/1 var(--sans);color:#9aa3b0}
+.team-grid small{font-size:13px}
