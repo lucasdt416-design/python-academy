@@ -188,6 +188,8 @@ test.describe('axe', () => {
    expect(await audit(page)).toEqual([]);
    await page.getByRole('button', {name: 'Map', exact: true}).click();
    await page.getByRole('button', {name: /^4\. Hoardhollow Keep/}).click();
+   // The shrine must have registered before E opens it.
+   await expect(page.locator('.play-prompt')).toContainText('Enter');
    await page.keyboard.press('e');
    expect(await audit(page)).toEqual([]);
    await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
