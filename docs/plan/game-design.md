@@ -33,7 +33,7 @@ Prodigy wraps maths practice in a monster-collecting RPG. Python Academy does th
  boss  ──►  at the end of a unit, a Hushwarden fought with a program you write (#78)
 ```
 
-The world map is the hub (#89): your avatar walks it, each island is a unit, people give sidequests (#81), and the student home opens with the way in.
+**Play mode (`/play`, #99 to #104) is the game itself**, full screen. You walk the world freely, and each region is a **town** with a shrine, its people (and sometimes Corvane), and wild creatures in the grass of towns you have studied. Battles take over the screen and ask their questions inside the fight. **Moss is the mentor** (our Professor Oak): he welcomes you, and pings you when your work charts a new town or opens another course. Towns you have not reached show as `???`. Arriving in a town plays its story; restoring one plays its ending, then Corvane's taunt and Pip's answer. The map page (`/world`, #89) remains as the quieter, list-like view of the same towns.
 
 ## 3. Why a lesson is a battle
 
@@ -55,7 +55,7 @@ Every character is sculpted (`frontend/art/sculpt/`, rules in `frontend/art/STYL
 
 ## 6. Open questions for the owner
 
-1. Should students land on the world map right after signing in?
+1. Should students land in Play mode right after signing in?
 2. More rewards: one per region (12), or also for bosses and sidequests?
 3. Should bosses drop something visible on the avatar too (a cape per Hushwarden)?
 4. Is a daily "quest board" (three small goals, no streak penalty) wanted, or does it feel like a chore?
@@ -63,6 +63,6 @@ Every character is sculpted (`frontend/art/sculpt/`, rules in `frontend/art/STYL
 
 ## 7. Next, in order
 
-1. Hit animations on the lesson strip, so each card visibly strikes the creature.
-2. The avatar in the site header.
+1. A lesson inside Play mode (the shrine opens the lesson as a full-screen overlay, and you return to the same spot).
+2. Optional sound, off by default.
 3. A playtest with a real learner: does the loop feel fun, or like chores with pictures? Record what they say in the decision log.
