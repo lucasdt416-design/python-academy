@@ -31,8 +31,14 @@ export function CreaturePicture({unit, hurt = 0, hush = 0, tamed = false, label}
  </span>;
 }
 
+/** A region battle from the map asks for one unit's cards and creature (/practice?unit=py.u03). */
+function regionUnit(): string | null {
+ try { const u = new URLSearchParams(window.location.search).get('unit'); return u && /^[a-z0-9.]+$/.test(u) ? u : null; } catch { return null; }
+}
+
 async function getSession(): Promise<Session> {
- const r = await fetch('/api/review');
+ const unit = regionUnit();
+ const r = await fetch(unit ? `/api/review?unit=${encodeURIComponent(unit)}` : '/api/review');
  const body = await r.json();
  if (!r.ok) throw Error(typeof body.detail === 'string' ? body.detail : 'The arena could not load. Please try again.');
  return body;
@@ -318,7 +324,7 @@ export default function Arena() {
    <p>{won ? 'Every question answered. These cards come back over the next days, a little further apart each time they are right.'
     : battle.result === 'fainted' ? 'Nothing is lost: the questions you did not reach stay ready for next time, and the ones you missed come back tomorrow. Tip: Ward before a heavy blow, and swap in a companion that is strong against this creature.'
     : 'The cards you missed come back tomorrow.'}</p>
-   <a className="btn" href="/practice">Another round</a>
+   <a className="btn" href={regionUnit() ? `/practice?unit=${regionUnit()}` : '/practice'}>Another round</a>
   </div>}
   <section aria-labelledby="companions-title" className="collection companions">
    <h2 id="companions-title">Your companions</h2>

@@ -5,6 +5,7 @@ import CodeEditor,{goToLine} from './code-editor';
 import {type ErrorHint,type Explanation,HINT_TEXT,type HintStep,OUTLINE_AFTER,RESULTS,type Result,STATE_LABELS,type Sample,checkLine,explain,nextHint,parseError,pythonMessage} from './feedback';
 import LessonArt,{CARD_TYPES,Icon,hasArt} from './lesson-art';
 import LessonScene from './lesson-scenes';
+import LessonBattle from './lesson-battle';
 import {Prose, prose} from './prose';
 import SelfReviewPanel,{type SelfReview} from './self-review';
 import Stepper from './stepper';
@@ -264,6 +265,7 @@ export default function Adventure({preview,onSaved,lessonId}:{preview:boolean;on
   <ol className="path" aria-label="Card progress">{stages.map((name,i)=>{
    const inner=<><span className="pi" aria-hidden="true"><Icon name={i<stage?'check':CARD_TYPES[i].icon}/></span><span><span className="visually-hidden">{i+1}. </span>{name}</span></>;
    return <li key={name} className={i<stage?'done':i===stage?'cur':undefined}>{preview?<button type="button" className="stop-label" aria-current={stage===i?'step':undefined} onClick={()=>move(i)}>{inner}</button>:<span className="stop-label" aria-current={stage===i?'step':undefined}>{inner}</span>}</li>;})}</ol>
+  <LessonBattle unit={storyUnit} stage={stage} passed={passed&&stage===4}/>
   <article className="quest-card" aria-label="Current learning card">
    <div className={'card-tab ct-'+CARD_TYPES[stage].type}>{stages[stage]}<span className="of">Card {stage+1} of 5</span></div>
    <div className={'card-body'+(stage>=3?' with-editor':'')}>

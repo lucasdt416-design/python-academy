@@ -12,6 +12,7 @@ import RegionPeople from './npc-talk';
 import {NPCS, QUESTS, type Journal, questStatus, readJournal, recordMastery} from './sidequests';
 import {COMPANIONS, ELEMENT_TEXT} from './battle-rules';
 import {StoryScene} from './story-scene';
+import {CREATURE_NAMES} from './creatures';
 import {ARCHIVE} from './story';
 
 // Where each unit sits on the map (viewBox 1000 x 620), in path order.
@@ -98,7 +99,7 @@ export default function World({student, done}: {student: boolean; done: string[]
     : <p><button type="button" className="btn small" onClick={() => setScene(true)}>Play the scene: behind the grey door</button></p>)}
    <div className="actions">
     {next && state !== 'soon' && <a className="btn primary" href={lessonHref(next.id, student)}>{finished ? 'Continue' : 'Start'}: {next.title}</a>}
-    {student && finished > 0 && !archive && <a className="btn" href="/practice">Battle in the arena</a>}
+    {student && finished > 0 && !archive && <a className="btn" href={`/practice?unit=${here.id}`}>Battle {CREATURE_NAMES[here.id] ? `the ${CREATURE_NAMES[here.id]}` : 'in the arena'}</a>}
     <button type="button" className="btn" onClick={() => walk(at - 1)} disabled={at === 0}>Walk back</button>
     <button type="button" className="btn" onClick={() => walk(at + 1)} disabled={at === units.length - 1}>Walk on</button>
    </div>

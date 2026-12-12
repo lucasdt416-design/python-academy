@@ -2,7 +2,7 @@ import {test, expect} from '@playwright/test';
 import {readFileSync, existsSync} from 'node:fs';
 import {join} from 'node:path';
 // The creature roster (app/creatures.ts) as plain data: no page, no server.
-import {CREATURES, POWER, pictureOf} from '../app/creatures';
+import {CREATURES, POWER, pictureOf, CREATURE_NAMES} from '../app/creatures';
 import {INTENT_DAMAGE, intentOf, startBattle, takeTurn} from '../app/battle-rules';
 
 const catalog = JSON.parse(readFileSync(join(__dirname, '../../backend/content/catalog.json'), 'utf8'));
@@ -34,6 +34,8 @@ test('the name in each picture matches the name the server sends', () => {
   const svg = readFileSync(join(__dirname, '../public', pictureOf(unit)), 'utf8');
   const name = svg.match(/aria-label="([A-Za-z]+),/)![1];
   expect(review, unit).toContain(`'${unit}': ('${name}',`);
+  // The page's own copy of the names (lesson battle strip, map buttons) matches the server too.
+  expect(CREATURE_NAMES[unit], unit).toBe(name);
  }
 });
 

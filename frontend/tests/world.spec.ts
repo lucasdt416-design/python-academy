@@ -22,7 +22,7 @@ test('the map shows each unit as a region, Pip walks with the arrow keys, and th
  await page.keyboard.press('ArrowLeft');
  await expect(page.locator('#region-title')).toContainText('Firstlight Village');
  await expect(page.getByText('5 of 5 lessons finished.')).toBeVisible();
- await expect(page.getByRole('link', {name: 'Battle in the arena'})).toHaveAttribute('href', '/practice');
+ await expect(page.getByRole('link', {name: 'Battle the Inkwisp'})).toHaveAttribute('href', '/practice?unit=py.u01');
  await page.keyboard.press('ArrowRight');
  await expect(page.getByRole('link', {name: /^Start: /})).toHaveAttribute('href', /^\/learn\//);
  await page.getByRole('button', {name: /^Unit 4, Hoardhollow Keep/}).click();

@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from authlib.integrations.starlette_client import OAuth, OAuthError
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, update
@@ -305,11 +305,11 @@ def today_utc():
 
 
 @app.get('/api/review')
-def review_session(request: Request):
+def review_session(request: Request, unit: str | None = Query(default=None, max_length=40, pattern=r'^[a-z0-9.]+$')):
     with Session(engine) as db:
         u = current(request, db, 'student')
         done = set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER))
-        return review.session(db, u.id, REVIEW_CARDS, CATALOG, done, today_utc())
+        return review.session(db, u.id, REVIEW_CARDS, CATALOG, done, today_utc(), unit)
 
 
 @app.post('/api/review/answer', dependencies=[Depends(limit('review'))])

@@ -1005,3 +1005,17 @@ label.ws-open{margin:0;font-family:var(--mono);font-size:16px;color:var(--forest
 .world-banner .cta{display:flex;flex-wrap:wrap;gap:8px}
 .world-banner .wb-avatar{position:absolute;right:6%;bottom:8px;width:min(150px,28%);height:auto;filter:drop-shadow(0 3px 0 rgba(20,30,40,.4))}
 @media(max-width:620px){.world-banner .wb-avatar{display:none}}
+
+/* Lesson battle strip (lesson-battle.tsx): each card lands a hit; the code is the finishing spell. */
+.lesson-battle{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;gap:10px 14px;margin:10px 0 14px;padding:8px 14px;border-radius:14px;background:linear-gradient(90deg,#e9f5ec,#efeaf8);border:1px solid var(--line)}
+.lesson-battle .lb-buddy{width:72px;height:72px;image-rendering:pixelated}
+.lesson-battle .lb-foe img{width:72px;height:72px;image-rendering:pixelated}
+.lesson-battle .lb-mid{display:grid;gap:6px;justify-items:start}
+.lesson-battle .lb-hp{display:flex;gap:4px;margin:0}
+.lesson-battle .lb-pip{width:26px;height:10px;border-radius:3px;background:#d9dedb;border:1px solid #b8c2bc}
+.lesson-battle .lb-pip.on{background:#e0605a;border-color:#a83a36}
+.lesson-battle .lb-pip.last.on{background:#f2c23c;border-color:#b8801c}
+.lesson-battle .lb-line{margin:0;font-size:15px}
+.lesson-battle.freed{background:linear-gradient(90deg,#fff7dc,#e9f5ec);border-color:#f2c23c}
+@media (prefers-reduced-motion:no-preference){.lesson-battle.freed .lb-foe img{animation:evolve-in 1s ease-out both}}
+@media(max-width:620px){.lesson-battle{grid-template-columns:48px 1fr 48px;padding:6px 10px}.lesson-battle .lb-buddy,.lesson-battle .lb-foe img{width:48px;height:48px}.lesson-battle .lb-pip{width:16px}}

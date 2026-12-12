@@ -42,6 +42,15 @@ export const CREATURES: Record<string, CreatureLook> = {
  'cs.u03': {element: 'tide', power: 'steady', rhythm: ['rest', 'shatter', 'heavy'], special: 'Halving Slash', trait: 'Splits the dark in half each turn, closing in.'},
 };
 
+/** The creatures' names, for pages that show a creature without asking the review API (the lesson battle
+ * strip, the map's battle buttons). backend/app/review.py CREATURES is the source; tests/creatures.spec.ts
+ * checks that these match it, so the two can never drift apart. */
+export const CREATURE_NAMES: Record<string, string> = {
+ 'py.u01': 'Inkwisp', 'py.u02': 'Forkfin', 'py.u03': 'Rootloop', 'py.u04': 'Shelfmole', 'py.u05': 'Echobell', 'py.u06': 'Snagback',
+ 'py.u07': 'Kitshell', 'py.u08': 'Twicewatch', 'py.u09': 'Keepfin', 'py.u10': 'Glyphweaver', 'py.u11': 'Tesserstag', 'py.u12': 'Archwarden',
+ 'cs.u01': 'Flickerray', 'cs.u03': 'Bisquid',
+};
+
 const FALLBACK: CreatureLook = {element: 'storm', power: 'steady', rhythm: STEADY_BEAT, trait: ''};
 export const lookOf = (unit: string): CreatureLook => CREATURES[unit] ?? FALLBACK;
 /** The creature's picture; a unit without one shows the first creature's. */

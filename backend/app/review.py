@@ -147,11 +147,12 @@ def legacy_team(db, user_id, cards, catalog):
     return [c for c, at in LEGACY_JOINS.items() if at <= have]
 
 
-def session(db, user_id, cards, catalog, completed, today):
+def session(db, user_id, cards, catalog, completed, today, unit=None):
     """Up to SESSION cards: those due first, then ones never seen, then (only if nothing is due) some
-    to practise ahead. Mixed across lessons, so it is the right idea that has to be chosen."""
+    to practise ahead. Mixed across lessons, so it is the right idea that has to be chosen.
+    With a unit (a region battle from the map, handoff 74), only that unit's cards, against its creature."""
     states = {s.card_id: s for s in db.scalars(select(ReviewState).where(ReviewState.user_id == user_id))}
-    open_cards = [c for c in cards.values() if c.lesson in completed]
+    open_cards = [c for c in cards.values() if c.lesson in completed and (unit is None or unit_of(c.lesson, catalog) == unit)]
     rng = random.Random(f'{user_id}:{today.isoformat()}')
     due = sorted((c for c in open_cards if c.id in states and states[c.id].due <= today.isoformat()), key=lambda c: (states[c.id].due, states[c.id].box))
     new = [c for c in open_cards if c.id not in states]
@@ -170,7 +171,7 @@ def session(db, user_id, cards, catalog, completed, today):
         chosen, ahead = later[:SESSION], bool(later)
     rng.shuffle(chosen)
     units = Counter(unit_of(c.lesson, catalog) for c in chosen)
-    unit = units.most_common(1)[0][0] if units else None
+    unit = unit if unit is not None and chosen else units.most_common(1)[0][0] if units else None
     name, about = CREATURES.get(unit, ('', ''))
     return {'cards': [public(c, rng) for c in chosen], 'due': len(due), 'ahead': ahead, 'unlocked': bool(open_cards),
             'creature': {'unit': unit, 'name': name, 'about': about} if unit else None,

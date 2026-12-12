@@ -246,3 +246,17 @@ def build_recordings():
 def test_the_recorded_arena_is_the_real_one():
     recorded = build_recordings()
     assert json.loads(RECORDED_FILE.read_text()) == recorded
+
+
+def test_a_region_battle_asks_only_that_units_cards_against_its_creature(client):
+    sign_in(client)
+    finish(client, 'py.lists', 'py.indexing')
+    s = client.get('/api/review?unit=py.u04').json()
+    assert s['creature']['unit'] == 'py.u04' and s['creature']['name'] == 'Shelfmole'
+    assert s['cards'] and all(c['lesson'] in ('py.lists', 'py.indexing') for c in s['cards'])
+    # A unit with nothing finished yet has no cards and no creature, and says so.
+    empty = client.get('/api/review?unit=py.u06').json()
+    assert empty['cards'] == [] and empty['creature'] is None and empty['unlocked'] is False
+    # Without a unit, every finished lesson can be asked, as before.
+    assert {c['lesson'] for c in client.get('/api/review').json()['cards']} <= {'py.lists', 'py.indexing'}
+    assert client.get('/api/review?unit=../etc').status_code == 422
