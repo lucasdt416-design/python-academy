@@ -142,7 +142,13 @@
     "name": "Bisquid",
     "about": "a squid that finds things by splitting the dark in half"
    }
-  ]
+  ],
+  "bonds": {
+   "pip": 0,
+   "wick": 0,
+   "nori": 0,
+   "quill": 0
+  }
  },
  "order_card": {
   "id": "cs.hexadecimal.review.order1",

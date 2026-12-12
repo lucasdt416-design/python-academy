@@ -1021,6 +1021,13 @@ Each handoff holds its own decisions, bugs and tests; this is the summary.
 | Stage | What was learned |
 | --- | --- |
 | People and sidequests (69) | **Sidequests practise, they do not award XP:** a keepsake is given once, the first time all three steps are right in one go, and kept in the browser only, so nothing on the server changes. Each step names its way of learning, and Marlo the Wayfarer shows JavaScript, SQL and Git next to Python the learner already knows. Every Python answer was run in CPython before shipping. A test that picked a choice by partial text clicked "high, then middle" instead of "high"; choices are now picked by exact name |
+
+## Companion bond (handoff 69, bond)
+
+| Stage | What was learned |
+| --- | --- |
+| Companion bond (69) | **Bond grows from right answers, not playtime:** for each review card answered right on the first try, 2 points to the companion in front and 1 to each teammate behind, counted by the server, which is the only place the answer is checked. Second tries are checked on the page, so they add nothing, and a miss takes nothing away. **Perks only help and never change the number of hits** (promise 5 in `battle-rules.ts`), proved by playing every creature, lead, bond level and session length. Levels are fixed when a battle starts, so a battle never changes rules halfway. The first thresholds (5/15/30/50 right answers) felt too slow to the owner; they became 3/10/20/35, and the bench earns half. The new table is migration 0015, after #74's 0014 |
+
 ## The story (handoff 66)
 
 | Stage | What was learned |

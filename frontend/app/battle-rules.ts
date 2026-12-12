@@ -10,8 +10,9 @@
 // 3. Ward and Swap need no card: they are the tactical choices. Spellcraft needs no card either: it
 //    needs a program the learner writes, once a battle, and it heals and charges rather than hits.
 // 4. With every answer right and no ward at all, the lead companion cannot faint in a full session.
-// 5. Spells and creature specials never change the number of hits either: a spell guards, heals, binds or
-//    focuses; a creature's special saps the charge or shatters a guard, and never hits harder than a strike.
+// 5. Spells, creature specials and bond perks never change the number of hits either: a spell guards,
+//    heals, binds or focuses; a creature's special saps the charge or shatters a guard, and never hits
+//    harder than a strike; a bond perk only ever helps (so 1 and 4 hold at every bond).
 
 import {POWER, lookOf} from './creatures';
 
@@ -25,6 +26,35 @@ export const SPELL_HEAL = 30;
 export const SPELL_TOUCH = 15;
 export const REVIVE_SHARE = 0.5;
 export const MIST_TURNS = 3;
+
+// Bond (handoff 69): how well a companion understands you. For every card answered right the server
+// gives the companion in front 2 points and each teammate behind 1 (backend/app/review.py), so bond grows
+// from learning, not from time spent. A level's `at` is in points: 3, 10, 20 and 35 right answers in front. Each level adds one small perk. Levels are read at the start of a battle.
+export type Perk = 'steady' | 'tough' | 'guard' | 'cheer';
+export const FRONT_POINTS = 2;
+export const GUARD_TAKEN = 0.9;
+export const CHEER_HEAL = 5;
+export const BOND_LEVELS: {at: number; name: string; perk: null | {kind: Perk; name: string; detail: string}}[] = [
+ {at: 0, name: 'New friend', perk: null},
+ {at: 6, name: 'Curious', perk: {kind: 'steady', name: 'Steady', detail: 'A miss keeps one charge instead of losing it all.'}},
+ {at: 20, name: 'Friendly', perk: {kind: 'tough', name: 'Tough it out', detail: 'Once a battle, holds on with 1 HP after a hit that would knock it out.'}},
+ {at: 40, name: 'Trusting', perk: {kind: 'guard', name: 'Has your back', detail: 'Takes 10% less from every attack.'}},
+ {at: 70, name: 'Bonded', perk: {kind: 'cheer', name: 'Cheers you on', detail: `Heals ${CHEER_HEAL} HP each time you answer right with it in front.`}},
+];
+export const BOND_MAX = BOND_LEVELS.length - 1;
+/** The bond level (0 to BOND_MAX) for a number of bond points. */
+export function bondLevel(points: number): number {
+ let level = 0;
+ BOND_LEVELS.forEach((l, i) => { if (points >= l.at) level = i; });
+ return level;
+}
+/** Whether a companion at this bond level has this perk (each level keeps the perks below it). */
+export const hasPerk = (level: number, perk: Perk) => BOND_LEVELS.findIndex(l => l.perk?.kind === perk) <= level;
+/** Points into the current level and the points the next level needs (null at the top). */
+export function bondProgress(points: number): {level: number; into: number; span: number | null} {
+ const level = bondLevel(points), next = BOND_LEVELS[level + 1];
+ return {level, into: points - BOND_LEVELS[level].at, span: next ? next.at - BOND_LEVELS[level].at : null};
+}
 
 export type Element = 'grove' | 'tide' | 'ember' | 'storm';
 export const ELEMENT_TEXT: Record<Element, {name: string; mark: string}> = {
@@ -121,7 +151,7 @@ export const SPELL_EFFECTS: Record<SpellEffect, {name: string; mark: string; det
 export const patternFor = (unit: string): Intent[] => lookOf(unit).rhythm;
 
 export type Move = 'strike' | 'signature' | 'ward' | 'swap' | 'spell';
-export type Fighter = {id: CompanionId; hp: number};
+export type Fighter = {id: CompanionId; hp: number; bond: number; toughed: boolean};
 export type Battle = {
  turn: number;
  team: Fighter[];
@@ -142,11 +172,13 @@ export type Battle = {
 export type Report = {
  move: Move; right: boolean | null; actor: CompanionId; dealt: number; taken: number; blocked: number; intent: Intent;
  halo: boolean; veil: boolean; pinned: boolean; healed: number; revived: CompanionId[]; spell: SpellEffect | null; sapped: boolean; shattered: boolean; matchup: 'strong' | 'weak' | null; swappedTo: CompanionId | null; fainted: CompanionId | null;
+ steady: boolean; toughed: CompanionId | null; cheered: number;
 };
 
-export function startBattle(cards: number, unit: string, team: CompanionId[] = ['pip']): Battle {
+/** bonds: each companion's bond points; its level (and so its perks) is fixed for this battle. */
+export function startBattle(cards: number, unit: string, team: CompanionId[] = ['pip'], bonds: Partial<Record<CompanionId, number>> = {}): Battle {
  const ids = team.length ? team : ['pip' as CompanionId];
- return {turn: 0, team: ids.map(id => ({id, hp: COMPANIONS[id].hp})), active: 0, foe: cards * HIT, foeMax: cards * HIT, foeElement: elementOf(unit), foePower: powerOf(unit),
+ return {turn: 0, team: ids.map(id => ({id, hp: COMPANIONS[id].hp, bond: bondLevel(bonds[id] ?? 0), toughed: false})), active: 0, foe: cards * HIT, foeMax: cards * HIT, foeElement: elementOf(unit), foePower: powerOf(unit),
   charge: 0, halo: false, veil: 0, pinned: false, focus: false, spellUsed: false, pattern: patternFor(unit), result: null};
 }
 
@@ -173,9 +205,10 @@ export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: 
  const intent = intentOf(b), actor = b.team[b.active].id;
  const team = b.team.map(f => ({...f}));
  let {foe, charge, halo, veil, pinned, active, spellUsed, focus} = b;
- let dealt = 0, healed = 0, swappedTo: CompanionId | null = null;
+ let dealt = 0, healed = 0, swappedTo: CompanionId | null = null, steady = false, cheered = 0, toughed: CompanionId | null = null;
  const revived: CompanionId[] = [];
  const heal = (f: Fighter, n: number) => { const add = Math.min(n, COMPANIONS[f.id].hp - f.hp); f.hp += add; healed += add; };
+ const me = team[b.active];
  const answered = move === 'strike' || move === 'signature';
  const fit = matchup(b);
  if (move === 'swap') { active = swapTo!; swappedTo = team[active].id; }
@@ -204,7 +237,10 @@ export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: 
     else if (kind === 'pin') pinned = true;
     else for (const f of team) if (f.hp > 0) heal(f, MEND);
    } else charge = Math.min(CHARGE_FULL, charge + (fit === 'strong' ? 2 : 1));
-  } else if (!focus) charge = 0;
+   if (hasPerk(me.bond, 'cheer')) { cheered = Math.min(CHEER_HEAL, COMPANIONS[me.id].hp - me.hp); me.hp += cheered; }
+  } else if (focus) { /* Focus: a miss keeps the charge. */ }
+  else if (hasPerk(me.bond, 'steady') && charge > 0) { charge = 1; steady = true; }
+  else charge = 0;
  }
  // The foe acts on whoever is in front now.
  const target = team[active], against = matchup({...b, active, team}, target.id);
@@ -214,7 +250,7 @@ export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: 
  // Shatter breaks a guard before it lands, so the halo and the veil are gone either way.
  const shattered = intent === 'shatter' && raw > 0 && (halo || veil > 0);
  if (shattered) { halo = false; veil = 0; }
- raw = Math.round(raw * (against === 'strong' ? STRONG_TAKEN : against === 'weak' ? WEAK_TAKEN : 1));
+ raw = Math.round(raw * (against === 'strong' ? STRONG_TAKEN : against === 'weak' ? WEAK_TAKEN : 1) * (hasPerk(target.bond, 'guard') ? GUARD_TAKEN : 1));
  let blocked = 0;
  const usedHalo = halo && raw > 0;
  const usedVeil = !usedHalo && veil > 0 && raw > 0;
@@ -223,7 +259,11 @@ export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: 
   if (usedVeil) { blocked += Math.round(raw / 2); veil -= 1; }
   if (move === 'ward') blocked += Math.round((raw - blocked) * WARD_BLOCK);
  }
- const taken = Math.min(target.hp, raw - blocked);
+ let taken = Math.min(target.hp, raw - blocked);
+ if (taken > 0 && taken >= target.hp && foe > 0 && target.hp > 1 && hasPerk(target.bond, 'tough') && !target.toughed) {
+  // It understands what is at stake, and holds on.
+  taken = target.hp - 1; target.toughed = true; toughed = target.id;
+ }
  target.hp -= taken;
  // Sap drains a charge only if some of it lands.
  const sapped = intent === 'sap' && taken > 0 && charge > 0;
@@ -236,7 +276,7 @@ export function takeTurn(b: Battle, move: Move, right: boolean | null, swapTo?: 
  }
  const result = foe <= 0 ? 'won' : team.every(f => f.hp <= 0) ? 'fainted' : null;
  return {battle: {...b, turn: b.turn + 1, team, active, foe, charge, halo, veil, pinned, focus, spellUsed, result},
-  report: {move, right: answered ? right : null, actor, dealt, taken, blocked, intent, halo: usedHalo, veil: usedVeil, pinned: usedPin, healed, revived, spell: move === 'spell' ? effect : null, sapped, shattered, matchup: answered ? fit : null, swappedTo, fainted}};
+  report: {move, right: answered ? right : null, actor, dealt, taken, blocked, intent, halo: usedHalo, veil: usedVeil, pinned: usedPin, healed, revived, spell: move === 'spell' ? effect : null, sapped, shattered, matchup: answered ? fit : null, swappedTo, fainted, steady, toughed, cheered}};
 }
 
 /** The cards ran out with the foe still standing: it gets away, and the missed cards come back. */
