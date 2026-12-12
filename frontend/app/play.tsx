@@ -16,7 +16,7 @@ import {WALK} from './world-walk';
 import {ARCHIVE_SPOT, PLACES, SPOTS} from './world';
 import {lessonHref, useAccount, useCatalog, type Unit} from './catalog-data';
 import {CREATURE_NAMES} from './creatures';
-import {regionFor, ARCHIVE} from './story';
+import {regionFor, ARCHIVE, SPEAKERS, type SpeakerId} from './story';
 import RegionPeople from './npc-talk';
 import {NPCS, peopleIn, readJournal, recordMastery, type Journal, type NpcId} from './sidequests';
 import BattleScreen from './play-battle';
@@ -80,7 +80,14 @@ function charted(i: number, units: Unit[], done: string[]): boolean {
  return prev === 'started' || prev === 'done';
 }
 
-type Line = {who: 'moss'; text: string};
+type Line = {who: SpeakerId; text: string};
+const COMPANION_SPEAKERS = ['pip', 'wick', 'nori', 'quill'];
+// Corvane, when a town wakes: what he says, and what Pip says back. {town} is the town's name.
+const TAUNTS: [string, string][] = [
+ ['So {town} hums again. Enjoy it, apprentice. Every program you run is one more that can break.', 'Don\'t listen to him! Things break, so we test them. Onward!'],
+ ['You\'re quick. I was quick once, too. {town} will go grey again, you\'ll see.', 'Not while we\'re here. Come on, the next town needs us.'],
+ ['Another town awake. Each one you wake is one more for me to quiet.', 'He keeps saying that. He keeps being wrong. Let\'s go!'],
+];
 const SEEN_KEY = 'play.charted';
 function readSeen(): string[] { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]'); } catch { return []; } }
 function saveSeen(ids: string[]) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids)); } catch { /* private mode: Moss may repeat himself */ } }
@@ -118,12 +125,23 @@ export default function Play() {
    const id = `course:${c.id}`; ids.push(id);
    if (!seen.includes(id)) lines.push({who: 'moss', text: `You've learned enough Python to start a whole new land: ${c.title}. You'll find it under Lessons. I can't wait to hear what you make of it.`});
   }
+  // Restored towns: the chapter's ending, then Corvane, then Pip.
+  ALL_SPOTS.forEach((_, i) => {
+   if (i >= SPOTS.length || stateOf(units[i], done, i, units) !== 'done') return;
+   const id = `restored:${i}`; ids.push(id);
+   if (first || seen.includes(id)) return;
+   const story = regionFor(units[i].id), [taunt, reply] = TAUNTS[i % TAUNTS.length];
+   if (story) lines.push(...story.outro);
+   lines.push({who: 'corvane', text: taunt.replace('{town}', PLACES[i])}, {who: 'pip', text: reply});
+  });
   saveSeen([...new Set([...seen, ...ids])]);
   if (lines.length) setMentor(lines);
  }, [catalog, units, done.length, loading, student]); // eslint-disable-line react-hooks/exhaustive-deps
 
  // Mutable game state lives in refs, so the frame loop does not re-render React 60 times a second.
  const pos = useRef({x: ALL_SPOTS[0][0] + 4, y: ALL_SPOTS[0][1] + 3}), pip = useRef({x: ALL_SPOTS[0][0], y: ALL_SPOTS[0][1] + 3});
+ // Survives the frame loop restarting (it restarts when the game pauses for a dialog).
+ const loopState = useRef({region: -1, frame: 0});
  const keys = useRef(new Set<string>()), target = useRef<{x: number; y: number} | null>(null), walked = useRef(0), facing = useRef(1);
  const root = useRef<HTMLDivElement>(null), map = useRef<HTMLDivElement>(null), me = useRef<HTMLDivElement>(null), buddy = useRef<HTMLImageElement>(null);
  const [scale, setScale] = useState(6), [mounted, setMounted] = useState(false);
@@ -154,7 +172,8 @@ export default function Play() {
  // The frame loop: move, follow, collide, look for encounters and things nearby, and place the camera.
  useEffect(() => {
   if (!mounted) return;
-  let last = performance.now(), frame = 0, lastRegion = -1, lastNear = '';
+  let last = performance.now(), lastNear = '';
+  const track = loopState.current;
   const tick = (now: number) => {
    const dt = Math.min(0.05, (now - last) / 1000); last = now;
    const k = keys.current;
@@ -187,7 +206,18 @@ export default function Play() {
    pip.current = {x: pip.current.x + (px - pip.current.x) * Math.min(1, dt * 5), y: pip.current.y + (py - pip.current.y) * Math.min(1, dt * 5)};
    // Region and the nearest thing to talk to.
    const i = nearest(pos.current.x, pos.current.y);
-   if (i !== lastRegion) { lastRegion = i; setRegion(i); if (frame > 2) { setToast(i === ALL_SPOTS.length - 1 ? ARCHIVE.name : PLACES[i]); window.setTimeout(() => setToast(''), 2200); } }
+   if (i !== track.region) {
+    const arriving = track.frame > 2;
+    track.region = i; setRegion(i);
+    if (arriving) { setToast(i === ALL_SPOTS.length - 1 ? ARCHIVE.name : PLACES[i]); window.setTimeout(() => setToast(''), 2200); }
+    // The first time in a charted town, its arrival scene plays (story.ts), once per browser.
+    const id = `visited:${i}`, seen = readSeen();
+    if (arriving && !seen.includes(id) && charted(i, units, done)) {
+     saveSeen([...seen, id]);
+     const lines: Line[] = i === ALL_SPOTS.length - 1 ? (stateOf(undefined, done, i, units) === 'soon' ? [] : ARCHIVE.intro) : regionFor(units[i]?.id)?.intro ?? [];
+     if (lines.length) { keys.current.clear(); target.current = null; setMentor(lines); }
+    }
+   }
    let thing: Thing | null = null;
    const [sx, sy] = ALL_SPOTS[i];
    if (Math.hypot(pos.current.x - sx, pos.current.y - sy) < NEAR) thing = {kind: 'shrine', region: i};
@@ -205,7 +235,7 @@ export default function Play() {
    if (me.current) me.current.style.transform = `translate(${pos.current.x * s}px, ${pos.current.y * s}px)`;
    if (buddy.current) buddy.current.style.transform = `translate(${pip.current.x * s}px, ${pip.current.y * s}px)`;
    me.current?.classList.toggle('walking', !!moving);
-   frame++;
+   track.frame++;
    raf = requestAnimationFrame(tick);
   };
   let raf = requestAnimationFrame(tick);
@@ -282,12 +312,14 @@ export default function Play() {
    </div>
   </div>}
 
-  {mentor.length > 0 && <div className="play-talk" role="dialog" aria-modal="true" aria-labelledby="mentor-name">
-   <AvatarPicture avatar={LOOKS.moss!} label={false} still className="talk-face"/>
+  {mentor.length > 0 && <div className={'play-talk who-' + mentor[0].who} role="dialog" aria-modal="true" aria-labelledby="mentor-name">
+   {COMPANION_SPEAKERS.includes(mentor[0].who) ? <img className="talk-face sprite" src={`/battle/${mentor[0].who}.svg`} alt=""/>
+    : LOOKS[mentor[0].who as NpcId] ? <AvatarPicture avatar={LOOKS[mentor[0].who as NpcId]!} label={false} still className="talk-face"/> : null}
    <div className="talk-box">
-    <p id="mentor-name" className="talk-name">Moss <small>your mentor</small></p>
-    <p className="talk-text">{mentor[0].text}</p>
+    <p id="mentor-name" className="talk-name">{mentor[0].who === 'narrator' ? 'The story' : SPEAKERS[mentor[0].who]?.name ?? 'Moss'} <small>{mentor[0].who === 'moss' ? 'your mentor' : mentor[0].who === 'corvane' ? 'the Archivist' : SPEAKERS[mentor[0].who]?.role ?? ''}</small></p>
+    <p className={'talk-text' + (mentor[0].who === 'narrator' ? ' narration' : '')}>{mentor[0].text}</p>
     <button type="button" className="btn primary" autoFocus onClick={() => setMentor(m => m.slice(1))}>{mentor.length > 1 ? 'Next' : 'Let\'s go!'}</button>
+    {mentor.length > 2 && <button type="button" className="btn small talk-skip" onClick={() => setMentor([])}>Skip</button>}
    </div>
   </div>}
   {battle && <BattleScreen unit={battle.unit} wild={battle.wild} look={look} student={student} onExit={() => { setBattle(null); walked.current = -30; }}/>}

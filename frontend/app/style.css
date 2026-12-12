@@ -1160,3 +1160,9 @@ label.ws-open{margin:0;font-family:var(--mono);font-size:16px;color:var(--forest
 .talk-name{margin:0 0 4px;font:800 18px/1.2 var(--sans);color:#2e8a5c}.talk-name small{color:var(--muted);font-weight:600}
 .talk-text{margin:0 0 10px;font-size:18px;line-height:1.45}
 .nav a.nav-play{background:#ffcf4d;color:#22343a;border-radius:10px;font-weight:800;box-shadow:0 2px 0 #b8801c}
+.play-talk.who-corvane .talk-box{background:#2a1f4a;color:#ede6ff;border-color:#9e84e6}
+.play-talk.who-corvane .talk-name{color:#c9b8ff}
+.play-talk.who-corvane .talk-face{filter:drop-shadow(0 0 10px #9e84e6) grayscale(.3)}
+.talk-text.narration{font-style:italic}
+.talk-skip{margin-left:8px}
+img.talk-face{image-rendering:pixelated}

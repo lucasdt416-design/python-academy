@@ -10,7 +10,7 @@ type R = {right: {correct: boolean}; answer: number | null};
 const RESULTS = recorded.results as unknown as Record<string, R & {right: object}>;
 
 async function mock(page: Page, completed: string[], seen: string[] | null = ['town:0']) {
- if (seen) await page.addInitScript(s => localStorage.setItem('play.charted', JSON.stringify(s)), seen);
+ if (seen) await page.addInitScript(s => { if (!localStorage.getItem('play.charted')) localStorage.setItem('play.charted', JSON.stringify(s)); }, seen);
  await page.route('**/api/**', async route => {
   const where = new URL(route.request().url()).pathname;
   let json: unknown = {};
@@ -27,10 +27,11 @@ async function mock(page: Page, completed: string[], seen: string[] | null = ['t
  page.on('pageerror', e => violations.push(e.message));
  return violations;
 }
-async function dismissMoss(page: Page) {
- const talk = page.getByRole('dialog', {name: /Moss/});
- await expect(talk).toBeVisible();
- while (await talk.count()) await talk.getByRole('button').click();
+/** Clicks through whoever is talking (Moss, a scene, Corvane), waiting for them first when told to. */
+async function dismissMoss(page: Page, wait = true) {
+ const talk = page.locator('.play-talk');
+ if (wait) await expect(talk).toBeVisible(); else await page.waitForTimeout(300);
+ while (await talk.count()) await talk.getByRole('button').first().click();
 }
 const game = (page: Page) => page.getByRole('application', {name: /^Play mode/});
 
@@ -39,7 +40,7 @@ test('the world fills the screen, the avatar walks with the keys, and a shrine o
  await page.goto('/play');
  // Moss says what has opened since last time: unit 1 is done, so Tallywater Shoals is charted.
  await expect(page.getByText(/Your work in Firstlight Village has opened the way to Tallywater Shoals/)).toBeVisible();
- await page.getByRole('button', {name: "Let's go!"}).click();
+ await dismissMoss(page);
  const g = game(page);
  await expect(g).toBeFocused();
  const me = page.locator('.play-me');
@@ -49,6 +50,7 @@ test('the world fills the screen, the avatar walks with the keys, and a shrine o
  // Back to the shrine with fast travel, then E opens it.
  await page.getByRole('button', {name: 'Map', exact: true}).click();
  await page.getByRole('button', {name: /^1\. Firstlight Village/}).click();
+ await dismissMoss(page, false);
  await expect(page.getByRole('button', {name: /Enter Firstlight Village/})).toBeVisible();
  await page.keyboard.press('e');
  await expect(page.getByRole('dialog')).toContainText('Firstlight Village');
@@ -59,7 +61,7 @@ test('the world fills the screen, the avatar walks with the keys, and a shrine o
 test('towns further on are uncharted until the one before is started, and fast travel cannot reach them', async ({page}) => {
  await mock(page, UNIT1);
  await page.goto('/play');
- await page.getByRole('button', {name: "Let's go!"}).click();
+ await dismissMoss(page);
  await page.getByRole('button', {name: 'Map', exact: true}).click();
  await expect(page.getByRole('button', {name: /^2\. Tallywater Shoals/})).toBeEnabled();
  await expect(page.getByRole('button', {name: /^3\. \?\?\? \(not charted yet\)/})).toBeDisabled();
@@ -82,6 +84,7 @@ test('a battle fills the screen, an attack asks its question inside the fight, a
  await dismissMoss(page);
  await page.getByRole('button', {name: 'Map', exact: true}).click();
  await page.getByRole('button', {name: /^4\. Hoardhollow Keep/}).click();
+ await dismissMoss(page, false);
  await page.keyboard.press('e');
  await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
  const fight = page.getByRole('dialog', {name: 'Battle: the Shelfmole'});
@@ -96,4 +99,30 @@ test('a battle fills the screen, an attack asks its question inside the fight, a
  await fight.getByRole('button', {name: 'Continue'}).click();
  await fight.getByRole('button', {name: /^Run/}).click();
  await expect(fight).toHaveCount(0);
+});
+
+test('restoring a town plays its ending, then Corvane taunts the learner and Pip answers back, once', async ({page}) => {
+ await mock(page, UNIT1);
+ await page.goto('/play');
+ const talk = page.locator('.play-talk');
+ await expect(talk).toBeVisible();
+ const said: string[] = [];
+ while (await talk.count()) { said.push((await talk.innerText()).replace(/\s+/g, ' ')); await talk.getByRole('button').first().click(); }
+ const corvane = said.findIndex(t => t.startsWith('Corvane'));
+ expect(corvane).toBeGreaterThan(0);
+ expect(said[corvane]).toContain('Firstlight Village');
+ expect(said[corvane + 1]).toMatch(/^Pip/);
+ await page.reload();
+ await expect(game(page)).toBeVisible();
+ await page.waitForTimeout(300);
+ await expect(talk).toHaveCount(0);
+});
+
+test('walking into a charted town for the first time plays its arrival scene', async ({page}) => {
+ await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0']);
+ await page.goto('/play');
+ await page.getByRole('button', {name: 'Map', exact: true}).click();
+ await page.getByRole('button', {name: /^2\. Tallywater Shoals/}).click();
+ await expect(page.locator('.play-talk')).toBeVisible();
+ await expect(page.locator('.play-talk')).toContainText(/Tallywater/);
 });
