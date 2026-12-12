@@ -8,7 +8,7 @@
 // Cards and answers: backend/app/review.py.
 import {Fragment, useEffect, useRef, useState} from 'react';
 import CodeEditor from './code-editor';
-import {BOND_LEVELS, BOND_MAX, Battle, FRONT_POINTS, CHARGE_FULL, COMPANIONS, bondLevel, bondProgress, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, SPELL_EFFECTS, activeOf, canUse, intentName, intentOf, joinsAtFor, matchup, outOfCards, startBattle, STARTERS, takeTurn, teamFor, type CompanionId} from './battle-rules';
+import {BOND_LEVELS, BOND_MAX, Battle, FRONT_POINTS, CHARGE_FULL, COMPANIONS, bondLevel, bondProgress, COMPANION_ORDER, ELEMENT_TEXT, Element, INTENT_TEXT, MATCHUP_RULE, Move, Report, SPELL_EFFECTS, activeOf, canUse, formName, nextForm, spriteOf, stageOf, EVOLVE_AT, intentName, intentOf, joinsAtFor, matchup, outOfCards, startBattle, STARTERS, takeTurn, teamFor, type CompanionId} from './battle-rules';
 import {giftsIn, readJournal} from './sidequests';
 import {CaseReport, SPELLS, Spell, Verdict, judge, spellFor} from './spells';
 import {CREATURES, POWER, lookOf, pictureOf} from './creatures';
@@ -111,7 +111,7 @@ function Stage({battle, creature, story, won}: {battle: Battle; creature: Creatu
    <p className="battle-name">{me.name} <small>{el(me.element)} · {hp} / {me.hp} HP · <Hearts level={battle.team[battle.active].bond}/></small></p>
    <progress className="meter hp" value={hp} max={me.hp} aria-label={`${me.name}: ${hp} of ${me.hp} health`}/>
    {(guards || battle.focus) && <p className="battle-guards">{[guards && `Guarded by ${guards}`, battle.focus && 'Focused'].filter(Boolean).join(' · ')}</p>}
-   <img key={me.id} className={'battle-pip sprite' + (guards ? ' haloed' : '')} src={`/battle/${me.id}.svg`} alt={`${me.name}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
+   <img key={me.id + stageOf(me.id, battle.team[battle.active].bond)} className={'battle-pip sprite' + (guards ? ' haloed' : '')} src={spriteOf(me.id, battle.team[battle.active].bond)} alt={`${formName(me.id, battle.team[battle.active].bond)}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
   </div>
   {!battle.result && <div className="battle-intent" aria-label={`Next move of the ${creature.name}`}><small>its next move</small><strong>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Pinned' : intent.name}</strong><span>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Lightning Pin stops its next attack.' : intent.detail}</span>
    {fit && <span className={'battle-fit ' + fit}>{fit === 'strong' ? `${me.name} is strong here` : `${me.name} is weak here`}</span>}</div>}
@@ -173,7 +173,7 @@ function StarterPick({onPick}: {onPick: (id: CompanionId) => void}) {
   <h1 id="starter-title">Choose your starter</h1>
   <p className="lead">Pip comes with you whoever you pick. Your starter fights beside Pip from today; the other two join as you tame creatures. Pick the one you like: each element is strong against one other ({MATCHUP_RULE})</p>
   <ul className="starter-list">{STARTERS.map(id => { const c = COMPANIONS[id]; return <li key={id}>
-   <img className="sprite" src={`/battle/${id}.svg`} alt=""/>
+   <img className="sprite" src={spriteOf(id)} alt=""/>
    <h2>{c.name}</h2>
    <p className="muted">{el(c.element)} · {c.hp} HP</p>
    <p>{c.about[0].toUpperCase() + c.about.slice(1)}. Signature: <strong>{c.signature.name}</strong>. {c.signature.detail}</p>
@@ -190,6 +190,8 @@ export default function Arena() {
  // A ref, not state: a fast double tap reaches answer() twice before the buttons re-render as disabled.
  const answering = useRef(false);
  const [bonds, setBonds] = useState<Partial<Record<CompanionId, number>>>({}), [grew, setGrew] = useState('');
+ // A companion that just reached a new look: shown as a small celebration under the answer.
+ const [evolved, setEvolved] = useState<{id: CompanionId; from: number; to: number} | null>(null);
  const [battle, setBattle] = useState<Battle | null>(null), [move, setMove] = useState<Move | null>(null), [story, setStory] = useState('');
  // The starter is kept in this browser only (STARTER_KEY); until one is chosen, the picker comes first.
  const [starter, setStarter] = useState<CompanionId | null | undefined>(undefined);
@@ -234,8 +236,11 @@ export default function Arena() {
      setBonds(old => ({...old, ...after}));
      const ups = (Object.keys(after) as CompanionId[]).filter(id => bondLevel(after[id]!) > bondLevel(bonds[id] ?? 0)).map(id => {
       const name = COMPANIONS[id].name, level = bondLevel(after[id]!), perk = BOND_LEVELS[level].perk;
-      return `${name} is now ${BOND_LEVELS[level].name}!${perk ? ` New from the next battle: ${perk.name}. ${perk.detail}` : ''}`;
+      const evolves = stageOf(id, level) > stageOf(id, bondLevel(bonds[id] ?? 0)) ? ` ${name} is evolving: from the next battle it is ${formName(id, level)}!` : '';
+      return `${name} is now ${BOND_LEVELS[level].name}!${perk ? ` New from the next battle: ${perk.name}. ${perk.detail}` : ''}${evolves}`;
      });
+     const evo = (Object.keys(after) as CompanionId[]).find(id => stageOf(id, bondLevel(after[id]!)) > stageOf(id, bondLevel(bonds[id] ?? 0)));
+     setEvolved(evo ? {id: evo, from: bondLevel(bonds[evo] ?? 0), to: bondLevel(after[evo]!)} : null);
      const grewAny = (after[front] ?? 0) > (bonds[front] ?? 0), others = Object.keys(after).length > 1 ? ' The rest of the team grew a little too.' : '';
      setGrew(!grewAny ? '' : ups.length ? `${COMPANIONS[front].name}'s bond grew. ${ups.join(' ')}` : `${COMPANIONS[front].name}'s bond grew.${others}`);
     } else setGrew('');
@@ -250,7 +255,7 @@ export default function Arena() {
   const rest = wrong ? [...queue.slice(1), card] : queue.slice(1);
   setQueue(rest);
   if (wrong) setRetry(r => new Set(r).add(card.id));
-  setDone(null); setChoice(null); setMove(null); setGrew('');
+  setDone(null); setChoice(null); setMove(null); setGrew(''); setEvolved(null);
   if (!rest.length) setBattle(outOfCards(battle));
  }
  const over = !!battle.result;
@@ -274,7 +279,7 @@ export default function Arena() {
    {spell && <button type="button" className="battle-move move-spell" disabled={!canUse(battle, 'spell')} onClick={() => setMove('spell')}><strong>Spellcraft: {spell.name}</strong><small>{canUse(battle, 'spell') ? `Once a battle: write a short program. ${SPELL_EFFECTS[spell.effect].name}: ${SPELL_EFFECTS[spell.effect].detail}` : 'Already cast this battle.'}</small></button>}
    {battle.team.length > 1 && <div className="battle-team" role="group" aria-label="Your team"><p><strong>Team</strong> <small>Swapping takes your turn; the creature then attacks whoever steps in.</small></p>
     <ul>{battle.team.map((f, i) => { const c = COMPANIONS[f.id], fit = matchup(battle, f.id); return <li key={f.id} className={i === battle.active ? 'active' : f.hp <= 0 ? 'out' : undefined}>
-     <img className="sprite" src={`/battle/${f.id}.svg`} alt=""/>
+     <img className="sprite" src={spriteOf(f.id, f.bond)} alt=""/>
      <span><strong>{c.name}</strong><small>{el(c.element)} · {f.hp} / {c.hp} HP{fit ? (fit === 'strong' ? ' · strong here' : ' · weak here') : ''} · <Hearts level={f.bond}/></small></span>
      {i === battle.active ? <span className="muted">In front</span> : <button type="button" className="btn small" disabled={!canUse(battle, 'swap', i)} onClick={() => play('swap', null, i)}>{f.hp <= 0 ? 'Knocked out' : `Swap to ${c.name}`}</button>}
     </li>; })}</ul></div>}
@@ -293,6 +298,12 @@ export default function Arena() {
    {done && <div className={'feedback arena-feedback ' + (done.correct ? 'right' : 'wrong')} role="status">
     <p><strong>{done.correct ? 'A hit!' : 'Not this time.'}</strong> {done.why}</p>
     {grew && <p className={'bond-grew' + (grew.includes(' is now ') ? ' level-up' : '')}><span aria-hidden="true">♥ </span>{grew}</p>}
+    {evolved && <figure className="evolve-card">
+     <img className="sprite from" src={spriteOf(evolved.id, evolved.from)} alt=""/>
+     <span aria-hidden="true">→</span>
+     <img className="sprite to" src={spriteOf(evolved.id, evolved.to)} alt={`${formName(evolved.id, evolved.to)}, the new look`}/>
+     <figcaption><strong>{formName(evolved.id, evolved.from)} is evolving into {formName(evolved.id, evolved.to)}!</strong> A new look from the next battle. Health and moves stay the same.</figcaption>
+    </figure>}
     <p className="muted">{done.correct ? `This one comes back in ${done.back_in_days} ${done.back_in_days === 1 ? 'day' : 'days'}.` : retry.has(card.id) || over ? 'It comes back tomorrow.' : 'You get one more try at it at the end, and it comes back tomorrow.'}</p>
     <button type="button" className="primary" onClick={next}>{lastTurn ? 'Finish' : 'Next turn'}</button>
    </div>}
@@ -309,12 +320,13 @@ export default function Arena() {
    <p className="muted">Pip and your starter are with you from the start. The other two starters join at your first and second tamed creature, Embi at five, Glint at eight and Mallet at eleven. Others are gifts from people on the map, for mastering their sidequests.
     Every question you answer right grows the bond of the companion in front, and the rest of the team's by half. The closer you are, the better it understands you: each level adds a perk, from the next battle.</p>
    <ul>{COMPANION_ORDER.map(id => { const c = COMPANIONS[id], has = teamFor(session.tamed.length, giftsIn(readJournal()), starter ?? null).includes(id), points = bonds[id] ?? 0, p = bondProgress(points); return <li key={id} className={has ? 'has' : 'missing'}>
-    {has ? <img className="sprite" src={`/battle/${id}.svg`} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
-    <span>{has ? c.name : 'Not joined yet'}<small>{has ? `${el(c.element)} · ${c.signature.name}` : c.gift ? `A gift from ${c.gift.from}: master ${c.gift.quest}` : `Joins at ${joinsAtFor(id, starter ?? null)} tamed`}</small>
+    {has ? <img className="sprite" src={spriteOf(id, p.level)} alt=""/> : <span className="creature-unknown" aria-hidden="true">?</span>}
+    <span>{has ? formName(id, p.level) : 'Not joined yet'}{has && stageOf(id, p.level) > 1 && <small> ({c.name}, evolved)</small>}<small>{has ? `${el(c.element)} · ${c.signature.name}` : c.gift ? `A gift from ${c.gift.from}: master ${c.gift.quest}` : `Joins at ${joinsAtFor(id, starter ?? null)} tamed`}</small>
      {has && <span className="bond">
       <small><Hearts level={p.level}/> <span aria-hidden="true">{BOND_LEVELS[p.level].name}</span></small>
       <progress className="meter bond-meter" value={p.span === null ? 1 : p.into} max={p.span ?? 1} aria-label={p.span === null ? `${c.name}'s bond: ${BOND_LEVELS[p.level].name}, the highest level` : `${c.name}'s bond: ${BOND_LEVELS[p.level].name}, ${p.into} of ${p.span} to ${BOND_LEVELS[p.level + 1].name}`}/>
       {p.level > 0 && <small className="bond-perks">{BOND_LEVELS.slice(1, p.level + 1).map(l => l.perk!.name).join(' · ')}</small>}
+      {(() => { const n = nextForm(id, p.level); return n && <small className="bond-evolve">Evolves into {n.name} at {BOND_LEVELS[n.at].name}</small>; })()}
      </span>}</span></li>; })}</ul>
    <details className="bond-levels"><summary>What bond does</summary>
     <ul>{BOND_LEVELS.slice(1).map(l => <li key={l.name}><strong>{l.name}</strong> ({l.at / FRONT_POINTS} right answers in front): {l.perk!.name}. {l.perk!.detail}</li>)}</ul>

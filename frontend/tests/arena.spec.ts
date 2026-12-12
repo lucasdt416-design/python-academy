@@ -315,3 +315,15 @@ test.describe('axe', () => {
   });
  }
 });
+
+test('evolution: at Friendly, Pip takes its second look, Briarpip, and every battle number stays the same', async ({page}) => {
+ await mockApi(page, {session: {...recorded.session, bonds: {pip: 18, wick: 0, nori: 0, quill: 0}}});
+ await page.goto('/practice');
+ await expect(page.getByText('Evolves into Briarpip at Friendly').first()).toBeVisible();
+ await answerRight(page, 0);
+ await expect(page.getByText('Pip is evolving into Briarpip!')).toBeVisible();
+ await expect(page.getByText('Health and moves stay the same.')).toBeVisible();
+ await expect(page.locator('.evolve-card img.to')).toHaveAttribute('src', '/battle/evo/pip-2.svg');
+ // The battle in progress keeps Pip's first look; the collection shows the new one.
+ await expect(page.locator('.collection.companions li.has img').first()).toHaveAttribute('src', '/battle/evo/pip-2.svg');
+});

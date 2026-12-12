@@ -1,5 +1,10 @@
 # Bytebound pixel style
 
+> **Since handoff 72, companions and creatures are sculpted, not hand-placed.** `art/sculpt/` builds them from
+> shapes with real lighting, coloured outlines and expressive faces, and writes the same `art/sprites/*.txt`
+> grids (with their own colours). Hand-drawn grids (the boss pets) still follow the rules below; the
+> sculpted ones follow "Sculpted sprites" at the end, which replaces "Cute first" for them.
+
 Every creature, companion and boss pet in the game is a hand-drawn pixel sprite. This page is the set of
 rules that keeps them looking like one world. The sprites themselves are plain text grids in
 `art/sprites/`, one file each, so a drawing can be read, reviewed and changed in a pull request like code.
@@ -106,3 +111,31 @@ flecks growing as they come closer), and foreground tufts.
 small plinth near the horizon; your companion is drawn at 7× on a big plinth in front, slightly overlapping
 the bottom edge. Keep that split when you change the stage layout. Backdrop colours are
 softer and darker than the sprites', so the fighters always read first.
+
+
+## Sculpted sprites (handoff 72)
+
+The first pixel pass gave every character the same face (two dots and a blush) and flat fills, so they
+read as a set of stickers rather than a cast. The sculptor fixes that by design:
+
+- **Shapes, then light.** A character is a short Python script of ellipses, blobs, tapered strokes and
+  polygons (`art/sculpt/companions.py`, `creatures.py`). Each shape is lit as a rounded form, light from
+  the top left, into 4 tones of its material's ramp (shadows turn violet-blue, light turns warm), plus a
+  shine tone placed by hand.
+- **Coloured outlines.** The outline takes the darkest shade of the material it wraps, a step lighter on
+  the lit side. Where one part sits on another (a head on a body), the part underneath darkens: that is
+  what makes the forms read without black lines everywhere.
+- **Faces with attitude.** `big_eye()` has round, fierce (a lid falling toward the nose), sleepy,
+  determined, happy and shut eyes; `mouth()` has smile, open, grin, fang, smirk, cat and more. Cute *or*
+  cool, never scary: a fang or a smirk is fine, gore and rows of teeth are not (the Keepfin's grin is the
+  limit).
+- **Sizes.** Companions 64 x 64 (shown at 256 px in battle, 4x). Creatures 48 x 48 (144 px, 3x, they stand
+  further away). Boss pets stay 24 x 24 hand-drawn.
+- **Evolutions.** Pip, Wick, Nori and Quill have three looks each (`battle/evo/<id>-2.svg`, `-3.svg`),
+  taken at the Friendly and Bonded bond levels. A look is only a drawing and a name: no battle number
+  changes (`battle-rules.ts` EVOLUTIONS, and the test that two bonds in the same perk band play the same).
+- **Idle.** The script is drawn twice (`frame` 0 and 1): bodies breathe, flames flicker, bits flick, a
+  bell rings. The builder animates the two frames and holds still for reduced motion, as before.
+
+Run from `frontend/`: `python3 art/sculpt/cast.py --preview` (needs numpy, scipy, matplotlib and Pillow;
+writes the grids and `/tmp/sculpt/*.png`), then `node art/build-sprites.mjs`.

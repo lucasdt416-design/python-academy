@@ -5,6 +5,9 @@
 // Run from frontend/: node art/build-sprites.mjs        (writes the SVGs)
 //                     node art/build-sprites.mjs --check (fails if a committed SVG is out of date)
 //
+// Sculpted sprites (art/sculpt/, python3 art/sculpt/cast.py) carry their own colours on `colour: <char> #hex`
+// lines, which add to the shared palette for that sprite, and their own lit outline (`outline: none`).
+//
 // What the builder adds, so the grids only hold the drawing itself:
 // - a 1px outline in the outline colour around every filled pixel that touches empty space (except the
 //   colours listed in `loose:`, for sparks, web threads and trails that float free of the body);
@@ -32,7 +35,7 @@ export function readPalette() {
 
 /** Parses one sprite file: `key: value` lines, then `grid:` rows, then optional `frame2:` lines `NN|row`. */
 export function parseSprite(text, file) {
- const meta = {}, grid = [], frame2 = {};
+ const meta = {}, grid = [], frame2 = {}, colours = {};
  let part = 'head';
  for (const raw of text.split('\n')) {
   const line = raw.replace(/\s+$/, '');
@@ -41,7 +44,11 @@ export function parseSprite(text, file) {
    if (!line || line.startsWith('#')) continue;
    const m = line.match(/^([a-z0-9]+):\s*(.*)$/);
    if (!m) throw Error(`${file}: header line not understood: ${line}`);
-   meta[m[1]] = m[2];
+   if (m[1] === 'colour') {
+    const c = m[2].match(/^(\S)\s+(#[0-9a-f]{6})$/i);
+    if (!c) throw Error(`${file}: colour line must be "colour: <char> #rrggbb": ${line}`);
+    colours[c[1]] = c[2].toLowerCase();
+   } else meta[m[1]] = m[2];
   } else if (part === 'grid') {
    if (line === 'frame2:') { part = 'frame2'; continue; }
    if (line) grid.push(line);
@@ -56,7 +63,7 @@ export function parseSprite(text, file) {
  if (size < 8) throw Error(`${file}: grid too small`);
  for (const [i, row] of grid.entries()) if (row.length !== size) throw Error(`${file}: row ${i} is ${row.length} wide, expected ${size} (square grids)`);
  for (const [i, row] of Object.entries(frame2)) if (row.length !== size) throw Error(`${file}: frame2 row ${i} is ${row.length} wide, expected ${size}`);
- return {meta, grid, frame2, size, file};
+ return {meta, grid, frame2, size, file, colours};
 }
 
 export function outlined(rows, loose = '') {
@@ -121,8 +128,10 @@ function frameSvg(rows, palette, file) {
 
 const escape = text => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-export function spriteSvg(s, palette) {
- const one = outlined(s.grid, s.meta.loose), two = outlined(secondFrame(s), s.meta.loose);
+export function spriteSvg(s, shared) {
+ const palette = {...shared, ...(s.colours ?? {})};
+ const line = s.meta.outline === 'none' ? rows => rows : rows => outlined(rows, s.meta.loose);
+ const one = line(s.grid), two = line(secondFrame(s));
  const animated = one.join() !== two.join();
  const shadowRows = Array.from({length: s.size}, () => Array(s.size).fill('.'));
  for (const [x, y] of shadowCells(s)) shadowRows[y][x] = 'z';

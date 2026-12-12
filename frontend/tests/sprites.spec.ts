@@ -10,18 +10,20 @@ const PUBLIC = join(__dirname, '..', 'public');
 const sprites = loadSprites(), palette = readPalette();
 const byOut = new Map(sprites.map(s => [s.meta.out, s]));
 
-test('every sprite is a square grid (48 for companions, 32 for creatures, 24 for boss pets) in the shared palette, with a tight set of colours', () => {
+test('every sprite is a square grid (64 for companions and their evolved looks, 48 for creatures, 24 for boss pets) with a tight set of colours', () => {
  expect(sprites.length).toBeGreaterThanOrEqual(32);
  for (const s of sprites) {
-  expect([24, 32, 48], s.file).toContain(s.size);
+  expect([24, 48, 64], s.file).toContain(s.size);
   if (s.size === 24) expect(s.meta.out, s.file).toMatch(/^battle\/pets\//);
-  if (s.size === 32) expect(s.meta.out, s.file).toMatch(/^battle\/creatures\//);
-  if (s.size === 48) expect(s.meta.out, s.file).toMatch(/^battle\/[a-z]+\.svg$/);
+  if (s.size === 48) expect(s.meta.out, s.file).toMatch(/^battle\/creatures\//);
+  if (s.size === 64) expect(s.meta.out, s.file).toMatch(/^battle\/([a-z]+|evo\/[a-z]+-[23])\.svg$/);
   const used = new Set(s.grid.join('').replace(/\./g, ''));
-  for (const c of used) expect(palette[c], `${s.file} uses "${c}"`).toBeTruthy();
-  // A tight palette per sprite keeps them reading as one set: at most 18 of the palette's colours.
-  expect(used.size, s.file).toBeLessThanOrEqual(18);
-  // A margin for the outline the builder adds.
+  const own = {...palette, ...s.colours};
+  for (const c of used) expect(own[c], `${s.file} uses "${c}"`).toBeTruthy();
+  // Hand-drawn grids pick at most 18 of the shared palette's colours. Sculpted sprites (art/sculpt/) are
+  // lit in 4 tones per material with coloured outlines, so they carry their own, still capped.
+  expect(used.size, s.file).toBeLessThanOrEqual(Object.keys(s.colours).length ? 56 : 18);
+  // A margin for the outline and the ground shadow.
   expect(s.grid[0].length === s.size && /^\.+$/.test(s.grid[s.size - 1]), `${s.file} bottom row must be empty`).toBe(true);
  }
 });

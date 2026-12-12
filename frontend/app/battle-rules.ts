@@ -42,6 +42,22 @@ export const BOND_LEVELS: {at: number; name: string; perk: null | {kind: Perk; n
  {at: 70, name: 'Bonded', perk: {kind: 'cheer', name: 'Cheers you on', detail: `Heals ${CHEER_HEAL} HP each time you answer right with it in front.`}},
 ];
 export const BOND_MAX = BOND_LEVELS.length - 1;
+
+/** Evolved looks (drawn in art/sculpt/companions.py). An evolution is a new drawing and a new name, at
+ * Friendly and at Bonded; health, signature and every battle number stay the same (promises 1 to 5). */
+export const EVOLUTIONS: Partial<Record<CompanionId, [string, string]>> = {
+ pip: ['Briarpip', 'Orchidrake'], wick: ['Kilnwick', 'Forgeheart'], nori: ['Norishell', 'Moontide'], quill: ['Quillbolt', 'Tempestowl'],
+};
+/** Bond levels at which a companion with EVOLUTIONS takes its second and third look. */
+export const EVOLVE_AT = [2, 4] as const;
+export const stageOf = (id: CompanionId, level: number): 1 | 2 | 3 => !EVOLUTIONS[id] ? 1 : level >= EVOLVE_AT[1] ? 3 : level >= EVOLVE_AT[0] ? 2 : 1;
+export const formName = (id: CompanionId, level: number): string => { const st = stageOf(id, level); return st === 1 ? COMPANIONS[id].name : EVOLUTIONS[id]![st - 2]; };
+export const spriteOf = (id: CompanionId, level = 0): string => { const st = stageOf(id, level); return st === 1 ? `/battle/${id}.svg` : `/battle/evo/${id}-${st}.svg`; };
+/** The next look and the bond level it comes at, or null when there is none left. */
+export function nextForm(id: CompanionId, level: number): {name: string; at: number} | null {
+ const evo = EVOLUTIONS[id], st = stageOf(id, level);
+ return evo && st < 3 ? {name: evo[st - 1], at: EVOLVE_AT[st - 1]} : null;
+}
 /** The bond level (0 to BOND_MAX) for a number of bond points. */
 export function bondLevel(points: number): number {
  let level = 0;
