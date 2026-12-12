@@ -487,6 +487,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
  .wrap{padding:0 16px}
  .site-header{padding:10px 16px;gap:4px 12px}
  .nav{order:3;flex-basis:100%;flex-wrap:wrap;margin:0 0 -4px -12px}
+ .nav a{padding:0 9px}
  .hero{padding:36px 0}
  .band{padding:48px 0}
  .flow{grid-template-columns:1fr}
@@ -770,6 +771,13 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .story-replay{text-align:center;margin:18px 0 0}
 .story-scene button:not(.primary):hover{background:var(--forest)}
 .story-scene .primary,.story-scene .primary:hover{background:var(--amber);border-color:var(--amber);color:var(--night)}
+/* Starter pick (arena.tsx) */
+.starter-list{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.starter-list li{border:1px solid var(--line);border-radius:var(--radius);background:var(--white);padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.starter-list img{width:150px;height:150px}
+.starter-list h2{margin:4px 0 0;font-size:24px}
+.starter-list li p{margin:0 0 8px}
+.starter-list button{margin-top:auto}
 /* ---------- Projects (E1) ---------- */
 .btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
 .btn.quiet:hover{background:var(--mint);color:var(--forest)}

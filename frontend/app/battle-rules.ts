@@ -36,7 +36,8 @@ export const MATCHUP_RULE = 'Grove beats Tide, Tide beats Ember, Ember beats Gro
 
 export type Signature = 'halo' | 'mend' | 'pin' | 'veil';
 export type CompanionId = 'pip' | 'wick' | 'nori' | 'quill' | 'embi' | 'glint' | 'mallet' | 'bristle' | 'lumen' | 'shard' | 'riffle';
-/** joinsAt: creatures tamed before it joins. gift: instead, given by a person on the map for mastering a sidequest (app/sidequests.ts). */
+/** joinsAt: creatures tamed before it joins (for the three starters it depends on the learner's pick: joinOrder).
+ * gift: instead, given by a person on the map for mastering a sidequest (app/sidequests.ts). */
 export type Companion = {id: CompanionId; name: string; element: Element; hp: number; about: string; signature: {kind: Signature; name: string; detail: string}; joinsAt: number; gift?: {from: string; quest: string}};
 export const COMPANIONS: Record<CompanionId, Companion> = {
  pip: {id: 'pip', name: 'Pip', element: 'grove', hp: 100, about: 'a jade orchid drake', joinsAt: 0,
@@ -45,7 +46,7 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
   signature: {kind: 'veil', name: 'Kiln Veil', detail: 'A hit, and the next two attacks are halved.'}},
  nori: {id: 'nori', name: 'Nori', element: 'tide', hp: 110, about: 'a moon jelly turtle with a glass shell', joinsAt: 1,
   signature: {kind: 'mend', name: 'Pearl Mend', detail: `A hit, and Nori's team heals ${MEND} each.`}},
- quill: {id: 'quill', name: 'Quill', element: 'storm', hp: 90, about: 'a storm owl hatchling', joinsAt: 3,
+ quill: {id: 'quill', name: 'Quill', element: 'storm', hp: 90, about: 'a storm owl hatchling', joinsAt: 2,
   signature: {kind: 'pin', name: 'Lightning Pin', detail: 'A hit, and the foe loses its next attack.'}},
  embi: {id: 'embi', name: 'Embi', element: 'ember', hp: 100, about: 'a tiny coral dragon cupping a warm ember', joinsAt: 5,
   signature: {kind: 'veil', name: 'Ember Hug', detail: 'A hit, and the next two attacks are halved.'}},
@@ -68,9 +69,26 @@ export const COMPANIONS: Record<CompanionId, Companion> = {
   signature: {kind: 'veil', name: 'Card Shuffle', detail: 'A hit, and the next two attacks are halved.'}},
 };
 export const COMPANION_ORDER: CompanionId[] = ['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet', 'bristle', 'lumen', 'shard', 'riffle'];
-/** Companions join as creatures are tamed (Pip and Wick from the start, Nori after one, Quill after three,
- * Embi after five, Glint after eight and Mallet after eleven), and gifted ones once their sidequest is mastered. */
-export const teamFor = (tamed: number, gifts: CompanionId[] = []): CompanionId[] => COMPANION_ORDER.filter(id => COMPANIONS[id].gift ? gifts.includes(id) : COMPANIONS[id].joinsAt <= tamed);
+/** The three a learner picks one of, before the first battle. Pip, the guide, always comes along. */
+export const STARTERS: CompanionId[] = ['wick', 'nori', 'quill'];
+/** Joining order of the first four: Pip and the chosen starter, then the other two starters in the usual order. */
+export function joinOrder(starter: CompanionId | null): CompanionId[] {
+ const first = starter && STARTERS.includes(starter) ? starter : 'wick';
+ return ['pip', first, ...STARTERS.filter(id => id !== first)];
+}
+/** Creatures tamed before each place in joinOrder joins: two from the start, then one more at the first
+ * tamed creature and one more at the second. Later companions keep their own joinsAt (5, 8, 11). */
+export const JOINS_AT = [0, 0, 1, 2];
+export function joinsAtFor(id: CompanionId, starter: CompanionId | null = null): number {
+ const i = joinOrder(starter).indexOf(id);
+ return i >= 0 ? JOINS_AT[i] : COMPANIONS[id].joinsAt;
+}
+/** The team: Pip and the starter, the other starters at one and two tamed, Embi at five, Glint at eight,
+ * Mallet at eleven, and gifted ones once their sidequest is mastered. */
+export function teamFor(tamed: number, gifts: CompanionId[] = [], starter: CompanionId | null = null): CompanionId[] {
+ const order = [...joinOrder(starter), ...COMPANION_ORDER.filter(id => !STARTERS.includes(id) && id !== 'pip')];
+ return order.filter(id => COMPANIONS[id].gift ? gifts.includes(id) : joinsAtFor(id, starter) <= tamed);
+}
 
 // Each unit's creature has an element, a power and a rhythm (creatures.ts), so a matchup can be planned.
 export const elementOf = (unit: string): Element => lookOf(unit).element;
