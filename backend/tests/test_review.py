@@ -175,7 +175,7 @@ def test_a_right_answer_grows_the_bond_of_the_companion_in_front_and_half_as_muc
     uid = sign_in(client)
     finish(client, 'py.lists')
     xp = client.get('/api/awards').json()['xp']
-    assert client.get('/api/review').json()['bonds'] == {'pip': 0, 'wick': 0, 'nori': 0, 'quill': 0}
+    assert client.get('/api/review').json()['bonds'] == dict.fromkeys(review.COMPANION_JOINS, 0)
     card = REVIEW_CARDS['py.lists.review.predict']
     wrong = (card.answer + 1) % len(card.options)
     post = lambda choice, companion: client.post('/api/review/answer', json={'card_id': card.id, 'choice': choice, 'companion': companion}, headers=helpers.HEADERS)
@@ -187,27 +187,29 @@ def test_a_right_answer_grows_the_bond_of_the_companion_in_front_and_half_as_muc
     assert post(card.answer, 'wick').json()['bonds'] == {'pip': 3, 'wick': 3}
     # Without a companion the answer is marked as before and no bond is sent back.
     assert 'bond' not in post(card.answer, None).json()
-    assert client.get('/api/review').json()['bonds'] == {'pip': 3, 'wick': 3, 'nori': 0, 'quill': 0}
+    assert client.get('/api/review').json()['bonds'] == {**dict.fromkeys(review.COMPANION_JOINS, 0), 'pip': 3, 'wick': 3}
     assert client.get('/api/awards').json()['xp'] == xp
     with Session(engine) as db:
         assert db.get(ReviewState, (uid, card.id)).correct == 3
 
 
-def test_only_a_companion_that_has_joined_can_earn_bond(client):
+def test_only_a_companion_that_can_have_joined_can_earn_bond(client):
     sign_in(client)
     finish(client, 'py.lists', 'py.indexing', 'py.dicts')
     card = REVIEW_CARDS['py.lists.review.predict']
-    post = lambda companion: client.post('/api/review/answer', json={'card_id': card.id, 'choice': card.answer, 'companion': companion}, headers=helpers.HEADERS)
-    # Nori joins at one tamed creature and Quill at three; none is tamed yet.
-    assert post('nori').status_code == 422
-    assert post('quill').status_code == 422
+    post = lambda companion, team=None: client.post('/api/review/answer', json={'card_id': card.id, 'choice': card.answer, 'companion': companion, **({'team': team} if team is not None else {})}, headers=helpers.HEADERS)
+    # Any starter can be in front from the start (the pick is kept in the browser); Embi needs five tamed.
+    assert post('embi').status_code == 422
     assert post('rook').status_code == 422
-    unit4 = [c for c in CARDS if c.lesson in ('py.lists', 'py.indexing', 'py.dicts') and c.kind != 'order'][:5]
-    for c in unit4:
-        client.post('/api/review/answer', json={'card_id': c.id, 'choice': c.answer}, headers=helpers.HEADERS)
-    r = post('nori').json()
-    assert r['bond'] == {'companion': 'nori', 'points': 2} and r['bonds'] == {'nori': 2, 'pip': 1, 'wick': 1}
-    assert post('quill').status_code == 422
+    r = post('quill', ['pip', 'quill']).json()
+    assert r['bond'] == {'companion': 'quill', 'points': 2} and r['bonds'] == {'quill': 2, 'pip': 1}
+    # The bench share goes only to the team the page fielded, and only to companions that may have joined.
+    r = post('nori', ['pip', 'nori', 'embi']).json()
+    assert r['bonds'] == {'nori': 2, 'pip': 2}
+    # A gifted companion (kept in the browser) can stand in front.
+    assert post('lumen', ['pip', 'lumen']).json()['bonds'] == {'lumen': 2, 'pip': 3}
+    # An old page that sends no team: the old fixed team stands behind (Pip and Wick, nothing tamed yet).
+    assert post('pip').json()['bonds'] == {'pip': 5, 'wick': 1}
 
 
 # The answers frontend/tests/arena.spec.ts mocks: a real session for a seeded learner, and real results.

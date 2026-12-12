@@ -223,7 +223,7 @@ export default function Arena() {
     // The companion in front goes with the answer: a right one grows its bond (on the server, which
     // checked the answer). Second tries are checked here, so they grow no bond.
     const companion = battle?.team[battle.active].id;
-    const r = await fetch('/api/review/answer', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({card_id: card.id, ...payload, companion})});
+    const r = await fetch('/api/review/answer', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({card_id: card.id, ...payload, companion, team: battle?.team.map(f => f.id)})});
     const body = await r.json();
     if (!r.ok) throw Error(typeof body.detail === 'string' ? body.detail : 'That answer could not be checked. Please try again.');
     result = body;

@@ -31,7 +31,12 @@ TAME_AT = 5
 # the server only counts, so a point always means a right answer.
 FRONT_POINTS = 2
 BENCH_POINTS = 1
-COMPANION_JOINS = {'pip': 0, 'wick': 0, 'nori': 1, 'quill': 3}
+# The three starters (Wick, Nori, Quill) can each be the one picked before the first battle, and the pick
+# is kept in the browser, so any of them may be in front from the start. Gifted companions (Bristle,
+# Lumen, Shard, Riffle) are given by sidequests that are also kept in the browser only, so the server
+# cannot see them either: they count from the start. A bond point still always means a right answer.
+COMPANION_JOINS = {'pip': 0, 'wick': 0, 'nori': 0, 'quill': 0, 'embi': 5, 'glint': 8, 'mallet': 11,
+                   'bristle': 0, 'lumen': 0, 'shard': 0, 'riffle': 0}
 
 # One creature per unit. They are names for review sessions, nothing more: taming one means its
 # unit's cards were answered right five times, not that the unit is mastered. Their pictures, elements
@@ -129,6 +134,17 @@ def team(db, user_id, cards, catalog):
     states = {s.card_id: s for s in db.scalars(select(ReviewState).where(ReviewState.user_id == user_id))}
     have = len(tamed(states, cards, catalog))
     return [c for c, at in COMPANION_JOINS.items() if at <= have]
+
+
+# Before the starter pick and gifts (handoff 69), the team was fixed: this is who stood behind the one
+# in front when a page sends no team.
+LEGACY_JOINS = {'pip': 0, 'wick': 0, 'nori': 1, 'quill': 3}
+
+
+def legacy_team(db, user_id, cards, catalog):
+    states = {s.card_id: s for s in db.scalars(select(ReviewState).where(ReviewState.user_id == user_id))}
+    have = len(tamed(states, cards, catalog))
+    return [c for c, at in LEGACY_JOINS.items() if at <= have]
 
 
 def session(db, user_id, cards, catalog, completed, today):

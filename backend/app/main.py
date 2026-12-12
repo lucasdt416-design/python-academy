@@ -294,7 +294,10 @@ class ReviewAnswer(BaseModel):
     lines: list[str] | None = Field(default=None, max_length=30)
     # The companion in front when the card was answered (handoff 69); a right answer grows its bond most,
     # and the rest of the team's by half.
-    companion: Literal['pip', 'wick', 'nori', 'quill'] | None = None
+    companion: Literal['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet', 'bristle', 'lumen', 'shard', 'riffle'] | None = None
+    # The team the page fielded, so the bench share goes only to companions really behind the one in
+    # front. Each must also be allowed by review.team; without it the old fixed team is assumed.
+    team: list[Literal['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet', 'bristle', 'lumen', 'shard', 'riffle']] | None = Field(default=None, max_length=12)
 
 
 def today_utc():
@@ -319,9 +322,10 @@ def review_answer(data: ReviewAnswer, request: Request):
             raise HTTPException(404, 'That review card is not open to you yet')
         if (card.kind == 'order') != (data.lines is not None) or (card.kind != 'order' and data.choice is None):
             raise HTTPException(422, 'Answer with a choice, or with the lines in order')
-        team = review.team(db, u.id, REVIEW_CARDS, CATALOG) if data.companion is not None else []
-        if data.companion is not None and data.companion not in team:
+        allowed = review.team(db, u.id, REVIEW_CARDS, CATALOG) if data.companion is not None else []
+        if data.companion is not None and data.companion not in allowed:
             raise HTTPException(422, 'That companion has not joined your team yet')
+        team = [c for c in dict.fromkeys(data.team) if c in allowed] if data.team is not None else review.legacy_team(db, u.id, REVIEW_CARDS, CATALOG) if data.companion is not None else []
         result = review.answer(db, u.id, card, data.choice, data.lines, today_utc(), data.companion, team)
         db.commit()
         return result
