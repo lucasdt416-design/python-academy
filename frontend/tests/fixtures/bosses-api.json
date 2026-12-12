@@ -1,0 +1,588 @@
+{
+ "list": {
+  "bosses": [
+   {
+    "id": "py.u01.boss",
+    "unit": "py.u01",
+    "name": "The Snuffer",
+    "region": "Firstlight Village",
+    "about": "A Hushwarden that eats lamp light and leaves only grey.",
+    "seal": {
+     "id": "py.u01.seal",
+     "title": "Seal of Firstlight"
+    },
+    "companion": {
+     "id": "py.u01.companion",
+     "name": "Glimmer",
+     "element": "storm",
+     "about": "A lamp-moth that kept one spark lit inside the Snuffer the whole time."
+    },
+    "hits": 6,
+    "phases": 2,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   },
+   {
+    "id": "py.u02.boss",
+    "unit": "py.u02",
+    "name": "Miscount",
+    "region": "Tallywater Shoals",
+    "about": "A Hushwarden of tangled numbers that never adds up the same way twice.",
+    "seal": {
+     "id": "py.u02.seal",
+     "title": "Seal of Tallywater"
+    },
+    "companion": {
+     "id": "py.u02.companion",
+     "name": "Tally",
+     "element": "tide",
+     "about": "A pebble crab that counts every step, and never the same number twice by mistake."
+    },
+    "hits": 6,
+    "phases": 2,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   },
+   {
+    "id": "py.u03.boss",
+    "unit": "py.u03",
+    "name": "The Endless Wheel",
+    "region": "The Wheelwood",
+    "about": "A Hushwarden made of a loop that forgot how to stop.",
+    "seal": {
+     "id": "py.u03.seal",
+     "title": "Seal of the Wheelwood"
+    },
+    "companion": {
+     "id": "py.u03.companion",
+     "name": "Spindle",
+     "element": "grove",
+     "about": "A seed that spins on its stem, and always knows when to stop."
+    },
+    "hits": 7,
+    "phases": 2,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   },
+   {
+    "id": "py.u04.boss",
+    "unit": "py.u04",
+    "name": "The Hoarder Below",
+    "region": "Hoardhollow Keep",
+    "about": "A Hushwarden that keeps everything and can never find anything.",
+    "seal": {
+     "id": "py.u04.seal",
+     "title": "Seal of Hoardhollow"
+    },
+    "companion": {
+     "id": "py.u04.companion",
+     "name": "Cubby",
+     "element": "grove",
+     "about": "A small mole with a drawer for everything, and a label on every drawer."
+    },
+    "hits": 6,
+    "phases": 2,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   },
+   {
+    "id": "py.u05.boss",
+    "unit": "py.u05",
+    "name": "The Unanswered",
+    "region": "Callwing Cliffs",
+    "about": "A Hushwarden bell that will not ring until it is called.",
+    "seal": {
+     "id": "py.u05.seal",
+     "title": "Seal of Callwing"
+    },
+    "companion": {
+     "id": "py.u05.companion",
+     "name": "Chime",
+     "element": "storm",
+     "about": "A bell-bird that rings back the moment it is called."
+    },
+    "hits": 6,
+    "phases": 2,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   },
+   {
+    "id": "py.u06.boss",
+    "unit": "py.u06",
+    "name": "The Cinder Glitch",
+    "region": "Cinderbridge Market",
+    "about": "A Hushwarden that crashes every stall it touches.",
+    "seal": {
+     "id": "py.u06.seal",
+     "title": "Seal of Cinderbridge"
+    },
+    "companion": {
+     "id": "py.u06.companion",
+     "name": "Soot",
+     "element": "ember",
+     "about": "A coal kitten that catches stray sparks before they start a fire."
+    },
+    "hits": 11,
+    "phases": 3,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   },
+   {
+    "id": "py.u07.boss",
+    "unit": "py.u07",
+    "name": "Rustmaw",
+    "region": "Gearwharf Harbor",
+    "about": "A Hushwarden of jammed gears that grinds up tools it does not know.",
+    "seal": {
+     "id": "py.u07.seal",
+     "title": "Seal of Gearwharf"
+    },
+    "companion": {
+     "id": "py.u07.companion",
+     "name": "Sprocket",
+     "element": "tide",
+     "about": "A harbour otter with a gear for a tail, good with borrowed tools."
+    },
+    "hits": 9,
+    "phases": 3,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   },
+   {
+    "id": "py.u08.boss",
+    "unit": "py.u08",
+    "name": "The Unchecked",
+    "region": "Ferrymoor",
+    "about": "A Hushwarden that copies any program and hides one bug in the copy.",
+    "seal": {
+     "id": "py.u08.seal",
+     "title": "Seal of Ferrymoor"
+    },
+    "companion": {
+     "id": "py.u08.companion",
+     "name": "Proof",
+     "element": "grove",
+     "about": "A small owl that looks at everything twice, then once more at the edges."
+    },
+    "hits": 11,
+    "phases": 3,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   },
+   {
+    "id": "py.u09.boss",
+    "unit": "py.u09",
+    "name": "The Drowned Ledger",
+    "region": "The Drowned Stacks",
+    "about": "A Hushwarden of soaked pages that loses whatever was written.",
+    "seal": {
+     "id": "py.u09.seal",
+     "title": "Seal of the Stacks"
+    },
+    "companion": {
+     "id": "py.u09.companion",
+     "name": "Quillfin",
+     "element": "tide",
+     "about": "A little squid that writes everything down, and keeps a dry copy."
+    },
+    "hits": 9,
+    "phases": 3,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   },
+   {
+    "id": "py.u10.boss",
+    "unit": "py.u10",
+    "name": "The Static Choir",
+    "region": "Signalspire",
+    "about": "A Hushwarden of voices that drown real messages in noise.",
+    "seal": {
+     "id": "py.u10.seal",
+     "title": "Seal of Signalspire"
+    },
+    "companion": {
+     "id": "py.u10.companion",
+     "name": "Flicker",
+     "element": "ember",
+     "about": "A bat that hears the one true voice in any noise."
+    },
+    "hits": 9,
+    "phases": 3,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   },
+   {
+    "id": "py.u11.boss",
+    "unit": "py.u11",
+    "name": "The Hollow Colossus",
+    "region": "The Kindred Forge",
+    "about": "A Hushwarden of armour with nothing inside to keep it together.",
+    "seal": {
+     "id": "py.u11.seal",
+     "title": "Seal of the Forge"
+    },
+    "companion": {
+     "id": "py.u11.companion",
+     "name": "Rivet",
+     "element": "ember",
+     "about": "An armoured beetle whose every plate knows where it belongs."
+    },
+    "hits": 9,
+    "phases": 3,
+    "state": "preview",
+    "companion_held": false,
+    "first_try": null
+   }
+  ],
+  "first_try_share": 0.9,
+  "rematch_days": 1,
+  "rematch_cards": 3
+ },
+ "plan": {
+  "id": "py.u03.boss",
+  "unit": "py.u03",
+  "name": "The Endless Wheel",
+  "region": "The Wheelwood",
+  "about": "A Hushwarden made of a loop that forgot how to stop.",
+  "seal": {
+   "id": "py.u03.seal",
+   "title": "Seal of the Wheelwood"
+  },
+  "companion": {
+   "id": "py.u03.companion",
+   "name": "Spindle",
+   "element": "grove",
+   "about": "A seed that spins on its stem, and always knows when to stop."
+  },
+  "hits": 7,
+  "phases": [
+   {
+    "id": "one-per-head",
+    "title": "One strike per head",
+    "attack": "Each line your program prints is one strike. Print exactly as many as there are heads.",
+    "prompt": "The Wheel grows a head for every spoke.\n\n1. Read the number of heads and turn it into a whole number.\n2. Print strike once for each head, one per line.\n3. With 0 heads, print nothing.",
+    "starter": "heads = int(input())\n",
+    "hints": [
+     "You cannot know how many lines to write ahead of time: that is a job for a loop.",
+     "range(heads) runs the loop body heads times.",
+     "Write a for loop over range(heads), with the print inside it, indented."
+    ],
+    "require": [
+     "for"
+    ],
+    "forbid": [],
+    "plan": {
+     "lesson_id": "py.u03.boss.one-per-head",
+     "time_limit_ms": 3000,
+     "output_limit": 10000,
+     "cases": [
+      {
+       "id": "three",
+       "visibility": "visible",
+       "description": "3 heads",
+       "inputs": [
+        "3"
+       ],
+       "expected": "strike\nstrike\nstrike\n"
+      },
+      {
+       "id": "one",
+       "visibility": "visible",
+       "description": "1 head",
+       "inputs": [
+        "1"
+       ],
+       "expected": "strike\n"
+      },
+      {
+       "id": "none",
+       "visibility": "visible",
+       "description": "no heads at all",
+       "inputs": [
+        "0"
+       ],
+       "expected": ""
+      },
+      {
+       "id": "many",
+       "visibility": "hidden",
+       "description": "a larger number of heads",
+       "inputs": [
+        "8"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "growing-blows",
+    "title": "Growing blows",
+    "attack": "Each line is a blow, and each blow is one stronger than the last. Your total is the finishing strike.",
+    "prompt": "Hit harder each time: 1, then 2, then 3.\n\n1. Read the number of blows.\n2. For each blow, print hit and its strength, like hit 1.\n3. After the loop, print total and the sum of all blows, like total 6.",
+    "starter": "blows = int(input())\ntotal = 0\n",
+    "hints": [
+     "range(1, blows + 1) counts 1, 2, 3 \u2026 up to blows.",
+     "Inside the loop, print the blow and add it to total.",
+     "for n in range(1, blows + 1): print('hit', n) and total = total + n. print('total', total) after the loop."
+    ],
+    "require": [
+     "for"
+    ],
+    "forbid": [],
+    "plan": {
+     "lesson_id": "py.u03.boss.growing-blows",
+     "time_limit_ms": 3000,
+     "output_limit": 10000,
+     "cases": [
+      {
+       "id": "three",
+       "visibility": "visible",
+       "description": "3 blows",
+       "inputs": [
+        "3"
+       ],
+       "expected": "hit 1\nhit 2\nhit 3\ntotal 6\n"
+      },
+      {
+       "id": "one",
+       "visibility": "visible",
+       "description": "1 blow",
+       "inputs": [
+        "1"
+       ],
+       "expected": "hit 1\ntotal 1\n"
+      },
+      {
+       "id": "more",
+       "visibility": "hidden",
+       "description": "a longer fight",
+       "inputs": [
+        "6"
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "version": 1,
+  "intro": "In the Wheelwood a great wheel spins and never stops, and the trees spin with it. Its heads only fall to blows counted exactly.",
+  "defeat": "You counted every turn, and the Wheel finally stops. The Wheelwood is still.",
+  "state": "ready",
+  "companion_held": false,
+  "first_try": {
+   "passed": null,
+   "total": 7,
+   "earned": false,
+   "rematch": null
+  },
+  "first_try_share": 0.9,
+  "rematch_days": 1,
+  "rematch_cards": 3
+ },
+ "first_right": {
+  "passed": true,
+  "result": "passed",
+  "feedback": "Your program printed the expected output for all 4 test cases, including 1 hidden case. Read your code once more: could you explain each line to someone else?",
+  "rule": null,
+  "assessment": "browser_tests",
+  "cases": [
+   {
+    "id": "three",
+    "visibility": "visible",
+    "status": "passed"
+   },
+   {
+    "id": "one",
+    "visibility": "visible",
+    "status": "passed"
+   },
+   {
+    "id": "none",
+    "visibility": "visible",
+    "status": "passed"
+   },
+   {
+    "id": "many",
+    "visibility": "hidden",
+    "status": "passed"
+   }
+  ],
+  "failed": null,
+  "first_try": true
+ },
+ "second_right": {
+  "passed": true,
+  "result": "passed",
+  "feedback": "Your program printed the expected output for all 3 test cases, including 1 hidden case. Read your code once more: could you explain each line to someone else?",
+  "rule": null,
+  "assessment": "browser_tests",
+  "cases": [
+   {
+    "id": "three",
+    "visibility": "visible",
+    "status": "passed"
+   },
+   {
+    "id": "one",
+    "visibility": "visible",
+    "status": "passed"
+   },
+   {
+    "id": "more",
+    "visibility": "hidden",
+    "status": "passed"
+   }
+  ],
+  "failed": null,
+  "first_try": true
+ },
+ "first_wrong": {
+  "passed": false,
+  "result": "needs_work",
+  "feedback": "For 1 head, your program printed an extra line 2: \"strike\".",
+  "rule": "py.u03.boss.one-per-head.case.one",
+  "assessment": "browser_tests",
+  "cases": [
+   {
+    "id": "three",
+    "visibility": "visible",
+    "status": "passed"
+   },
+   {
+    "id": "one",
+    "visibility": "visible",
+    "status": "failed"
+   },
+   {
+    "id": "none",
+    "visibility": "visible",
+    "status": "failed"
+   },
+   {
+    "id": "many",
+    "visibility": "hidden",
+    "status": "failed"
+   }
+  ],
+  "failed": {
+   "id": "one",
+   "visibility": "visible",
+   "description": "1 head",
+   "reason": "wrong_output",
+   "error_type": null,
+   "line": null,
+   "line_number": 2,
+   "expected_line": null,
+   "actual_line": "strike"
+  },
+  "first_try": false
+ },
+ "outputs": {
+  "first_wrong": [
+   "strike\nstrike\nstrike\n",
+   "strike\nstrike\nstrike\n",
+   "strike\nstrike\nstrike\n",
+   "strike\nstrike\nstrike\n"
+  ],
+  "first_right": [
+   "strike\nstrike\nstrike\n",
+   "strike\n",
+   "",
+   "strike\nstrike\nstrike\nstrike\nstrike\nstrike\nstrike\nstrike\n"
+  ],
+  "second_right": [
+   "hit 1\nhit 2\nhit 3\ntotal 6\n",
+   "hit 1\ntotal 1\n",
+   "hit 1\nhit 2\nhit 3\nhit 4\nhit 5\nhit 6\ntotal 21\n"
+  ]
+ },
+ "sealed": {
+  "sealed": true,
+  "new": true,
+  "seal": {
+   "id": "py.u03.seal",
+   "title": "Seal of the Wheelwood"
+  },
+  "companion": {
+   "id": "py.u03.companion",
+   "name": "Spindle",
+   "element": "grove",
+   "about": "A seed that spins on its stem, and always knows when to stop.",
+   "held": true,
+   "new": true
+  },
+  "first_try": {
+   "passed": 7,
+   "total": 7,
+   "earned": true,
+   "rematch": null
+  },
+  "results": [
+   {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 4 test cases, including 1 hidden case. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "three",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "one",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "none",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "many",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   },
+   {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 3 test cases, including 1 hidden case. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "three",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "one",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "more",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  ]
+ }
+}
