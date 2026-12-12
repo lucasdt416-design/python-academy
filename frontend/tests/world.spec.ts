@@ -220,3 +220,21 @@ test('walking into a region with a finished lesson can startle its creature: an 
  await page.getByRole('button', {name: 'Not now'}).click();
  await expect(page.getByText(/A wild/)).toHaveCount(0);
 });
+
+test("each region's story scenes play from the map: the arrival, and the ending once the region is restored", async ({page}) => {
+ await page.route('**/api/**', async route => {
+  const where = new URL(route.request().url()).pathname;
+  let json: unknown = {};
+  if (where === '/api/me') json = {id: 1, email: 'learner@example.com', role: 'student'};
+  else if (where === '/api/catalog') json = units.catalog;
+  else if (where === '/api/awards') json = {xp: 500, completed: ['hello', 'variables', 'input', 'choices', 'adventure'], badges: []};
+  await route.fulfill({contentType: 'application/json', body: JSON.stringify(json)});
+ });
+ await page.goto('/world');
+ await expect(page.getByRole('button', {name: 'Play the arrival scene'})).toBeVisible();
+ // Tallywater is not restored yet, so its ending waits.
+ await expect(page.getByRole('button', {name: "Play the chapter's ending"})).toHaveCount(0);
+ await page.getByRole('button', {name: /^Unit 1, Firstlight Village/}).click();
+ await page.getByRole('button', {name: "Play the chapter's ending"}).click();
+ await expect(page.getByText('Firstlight Village: the end of the chapter')).toBeVisible();
+});

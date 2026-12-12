@@ -33,7 +33,7 @@ export default function LessonBattle({unit, stage, passed}: {unit: string; stage
  const hits = hitsAt(stage, passed), freed = hits >= HITS;
  return <aside className={'lesson-battle' + (freed ? ' freed' : '')} aria-labelledby="lesson-battle-title">
   <h2 id="lesson-battle-title" className="visually-hidden">Lesson battle</h2>
-  <img className="lb-buddy sprite" src={`/battle/${buddy}.svg`} alt={`${COMPANIONS[buddy].name}, your companion`}/>
+  <img key={`b${hits}`} className={'lb-buddy sprite' + (hits ? ' lunge' : '')} src={`/battle/${buddy}.svg`} alt={`${COMPANIONS[buddy].name}, your companion`}/>
   <div className="lb-mid">
    <p className="lb-hp" role="img" aria-label={`The ${name}: ${HITS - hits} of ${HITS} hits left`}>
     {Array.from({length: HITS}, (_, i) => <span key={i} className={'lb-pip' + (i < HITS - hits ? ' on' : '') + (i === HITS - 1 ? ' last' : '')} aria-hidden="true"/>)}

@@ -13,7 +13,7 @@ import {NPCS, QUESTS, type Journal, questStatus, readJournal, recordMastery} fro
 import {COMPANIONS, ELEMENT_TEXT} from './battle-rules';
 import {StoryScene} from './story-scene';
 import {CREATURE_NAMES, pictureOf} from './creatures';
-import {ARCHIVE} from './story';
+import {ARCHIVE, regionFor} from './story';
 
 // Where each unit sits on the map (viewBox 1000 x 620), in path order.
 const SPOTS: [number, number][] = [[110, 520], [250, 470], [380, 520], [500, 440], [420, 330], [270, 300], [150, 210], [290, 120], [450, 170], [600, 250], [740, 180], [870, 90]];
@@ -52,7 +52,7 @@ export default function World({student, done}: {student: boolean; done: string[]
  const course = catalog?.courses.find(c => c.id === 'py')?.units.slice(0, SPOTS.length) ?? [];
  const keystone = course[SPOTS.length - 1];
  const units = course.length ? [...course, archiveUnit(!!keystone && regionState(keystone, done) === 'done')] : [];
- const [scene, setScene] = useState(false);
+ const [scene, setScene] = useState<false | 'intro' | 'outro'>(false);
  // Pip starts at the first region that is not finished.
  const start = Math.max(0, units.findIndex(u => regionState(u, done) !== 'done'));
  const [at, setAt] = useState<number | null>(null);
@@ -102,7 +102,11 @@ export default function World({student, done}: {student: boolean; done: string[]
    <p>{here.summary}</p>
    {state !== 'soon' && !archive && <p className="muted">{finished} of {here.lessons.length} lessons finished.</p>}
    {archive && state !== 'soon' && (scene ? <StoryScene lines={ARCHIVE.intro} title={ARCHIVE.name} onClose={() => setScene(false)} focus/>
-    : <p><button type="button" className="btn small" onClick={() => setScene(true)}>Play the scene: behind the grey door</button></p>)}
+    : <p><button type="button" className="btn small" onClick={() => setScene('intro')}>Play the scene: behind the grey door</button></p>)}
+   {!archive && state !== 'soon' && regionFor(here.id) && (scene
+    ? <StoryScene lines={scene === 'outro' ? regionFor(here.id)!.outro : regionFor(here.id)!.intro} title={scene === 'outro' ? `${regionFor(here.id)!.name}: the end of the chapter` : regionFor(here.id)!.name} onClose={() => setScene(false)} focus/>
+    : <p className="world-scenes"><span className="muted">{regionFor(here.id)!.trouble}</span> <button type="button" className="btn small" onClick={() => setScene('intro')}>Play the arrival scene</button>
+     {state === 'done' && <button type="button" className="btn small" onClick={() => setScene('outro')}>Play the chapter's ending</button>}</p>)}
    {wild === here.id && <div className="wild-alert" role="status">
     <p><strong>A wild {CREATURE_NAMES[here.id]} jumps out of the grass, grey with the Hush!</strong> Three quick questions from this region could free it.</p>
     <div className="actions"><a className="btn warm" href={`/practice?unit=${here.id}`}>Fight it</a><button type="button" className="btn small" onClick={() => setWild(null)}>Not now</button></div>
