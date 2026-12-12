@@ -218,7 +218,7 @@ export default function Play() {
    // Region and the nearest thing to talk to.
    const i = nearest(pos.current.x, pos.current.y);
    if (i !== track.region) {
-    const arriving = track.frame > 2;
+    const arriving = track.region !== -1;   // not the first placement on load
     track.region = i; setRegion(i);
     if (arriving) { setToast(i === ALL_SPOTS.length - 1 ? ARCHIVE.name : PLACES[i]); window.setTimeout(() => setToast(''), 2200); }
     // The first time in a charted town, its arrival scene plays (story.ts), once per browser.

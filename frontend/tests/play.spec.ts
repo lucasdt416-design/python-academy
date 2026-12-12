@@ -10,6 +10,8 @@ type R = {right: {correct: boolean}; answer: number | null};
 const RESULTS = recorded.results as unknown as Record<string, R & {right: object}>;
 
 async function mock(page: Page, completed: string[], seen: string[] | null = ['town:0']) {
+ // No wild encounter may cut into a test: the walk's dice always roll high.
+ await page.addInitScript(() => { Math.random = () => 0.99; });
  if (seen) await page.addInitScript(s => { if (!localStorage.getItem('play.charted')) localStorage.setItem('play.charted', JSON.stringify(s)); }, seen);
  await page.route('**/api/**', async route => {
   const where = new URL(route.request().url()).pathname;
@@ -33,6 +35,19 @@ async function dismissMoss(page: Page, wait = true) {
  if (wait) await expect(talk).toBeVisible(); else await page.waitForTimeout(300);
  while (await talk.count()) await talk.getByRole('button').first().click();
 }
+/** Fast travel to a town, click through any scene that plays on arrival, and stand at its shrine prompt. */
+async function travelTo(page: Page, town: RegExp) {
+ await page.getByRole('button', {name: 'Map', exact: true}).click();
+ await page.getByRole('button', {name: town}).click();
+ const talk = page.locator('.play-talk'), prompt = page.locator('.play-prompt');
+ // An arrival scene may start a frame or two later: keep clicking through until the shrine prompt stays.
+ for (let i = 0; i < 100; i++) {
+  if (await talk.count()) { await talk.getByRole('button').first().click().catch(() => {}); continue; }
+  if (((await prompt.textContent({timeout: 100}).catch(() => '')) ?? '').includes('Enter')) { await page.waitForTimeout(120); if (!(await talk.count())) break; }
+  await page.waitForTimeout(80);
+ }
+ await expect(prompt).toContainText('Enter');
+}
 const game = (page: Page) => page.getByRole('application', {name: /^Play mode/});
 
 test('the world fills the screen, the avatar walks with the keys, and a shrine opens its region', async ({page}) => {
@@ -48,11 +63,9 @@ test('the world fills the screen, the avatar walks with the keys, and a shrine o
  await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(400); await page.keyboard.up('ArrowLeft');
  await expect.poll(() => me.evaluate(el => el.style.transform)).not.toBe(before);
  // Back to the shrine with fast travel, then E opens it.
- await page.getByRole('button', {name: 'Map', exact: true}).click();
- await page.getByRole('button', {name: /^1\. Firstlight Village/}).click();
- await dismissMoss(page, false);
+ await travelTo(page, /^1\. Firstlight Village/);
  await expect(page.getByRole('button', {name: /Enter Firstlight Village/})).toBeVisible();
- await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
+ await page.keyboard.press('e');
  await expect(page.getByRole('dialog')).toContainText('Firstlight Village');
  await expect(page.getByRole('button', {name: 'Battle the Inkwisp'})).toBeVisible();
  expect(errors).toEqual([]);
@@ -82,10 +95,8 @@ test('a battle fills the screen, an attack asks its question inside the fight, a
  await mock(page, [...UNIT1, 'py.lists', 'py.indexing', 'py.dicts']);
  await page.goto('/play');
  await dismissMoss(page);
- await page.getByRole('button', {name: 'Map', exact: true}).click();
- await page.getByRole('button', {name: /^4\. Hoardhollow Keep/}).click();
- await dismissMoss(page, false);
- await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
+ await travelTo(page, /^4\. Hoardhollow Keep/);
+ await page.keyboard.press('e');
  await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
  const fight = page.getByRole('dialog', {name: 'Battle: the Shelfmole'});
  await expect(fight).toContainText('The Shelfmole steps up to fight.');
@@ -133,9 +144,8 @@ test('people with a sidequest for you wear a "!", and Pip talks when you stand b
  await expect(page.locator('.play-person .person-quest').first()).toBeAttached();
  await page.waitForTimeout(800);
  await expect(page.getByRole('button', {name: /Talk to Pip|Enter Firstlight Village/})).toBeVisible();
- await page.getByRole('button', {name: 'Map', exact: true}).click();
- await page.getByRole('button', {name: /^1\. Firstlight Village/}).click();
- await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
+ await travelTo(page, /^1\. Firstlight Village/);
+ await page.keyboard.press('e');
  await expect(page.getByRole('dialog')).toContainText('Face the Hushwarden');
 });
 
@@ -144,10 +154,8 @@ test('a battle celebrates the bond: a right answer that takes Pip to Friendly an
  await page.route('**/api/review', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({...recorded.session, bonds: {pip: 18}})}));
  await page.route('**/api/review/answer', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({correct: true, why: 'Yes.', back_in_days: 3, answer: 0, bond: {companion: 'pip', points: 20}, bonds: {pip: 20}})}));
  await page.goto('/play');
- await page.getByRole('button', {name: 'Map', exact: true}).click();
- await page.getByRole('button', {name: /^4\. Hoardhollow Keep/}).click();
- await dismissMoss(page, false);
- await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
+ await travelTo(page, /^4\. Hoardhollow Keep/);
+ await page.keyboard.press('e');
  await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
  const fight = page.getByRole('dialog', {name: 'Battle: the Shelfmole'});
  await fight.getByRole('button', {name: 'Fight!'}).click();
@@ -186,9 +194,8 @@ test.describe('axe', () => {
    await page.locator('.play-me').waitFor();
    await page.addScriptTag({path: AXE});
    expect(await audit(page)).toEqual([]);
-   await page.getByRole('button', {name: 'Map', exact: true}).click();
-   await page.getByRole('button', {name: /^4\. Hoardhollow Keep/}).click();
-   await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
+ await travelTo(page, /^4\. Hoardhollow Keep/);
+ await page.keyboard.press('e');
    expect(await audit(page)).toEqual([]);
    await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
    const fight = page.getByRole('dialog', {name: 'Battle: the Shelfmole'});
@@ -222,9 +229,8 @@ test('a shrine opens its lesson inside the game, keys type into the lesson rathe
   return r.fulfill({contentType: 'application/json', body: JSON.stringify(json)});
  });
  await page.goto('/play');
- await page.getByRole('button', {name: 'Map', exact: true}).click();
- await page.getByRole('button', {name: /^2\. Tallywater Shoals/}).click();
- await expect(page.locator('.play-prompt')).toContainText('Enter'); await page.keyboard.press('e');
+ await travelTo(page, /^2\. Tallywater Shoals/);
+ await page.keyboard.press('e');
  await page.getByRole('button', {name: /^Start the lesson:/}).click();
  const lesson = page.getByRole('dialog', {name: 'Lesson'});
  await expect(lesson.getByRole('heading', {level: 1})).toBeVisible();
