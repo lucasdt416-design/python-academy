@@ -84,7 +84,7 @@ test('a wrong answer explains why, comes back once at the end, and can still win
  await card(page).getByRole('button', {name: option(0, (first.answer! + 1) % 3), exact: true}).click();
  await expect(page.getByRole('status').filter({hasText: 'Not this time.'})).toContainText(first.wrong.why);
  await expect(card(page).locator('.tile.right')).toHaveCount(1);
- await expect(page.getByRole('status').filter({hasText: 'spell misses'})).toBeVisible();
+ await expect(page.getByRole('status').filter({hasText: 'strike misses'})).toBeVisible();
  await page.getByRole('button', {name: 'Next turn'}).click();
  for (let i = 1; i < cards.length; i++) { await answerRight(page, i); await page.getByRole('button', {name: 'Next turn'}).click(); }
  await strike(page);
