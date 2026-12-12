@@ -246,7 +246,8 @@ test('bond perks only help: every right answer is still one hit, and a full sess
 });
 
 test('Curious: a miss keeps one charge; Trusting: attacks land 10% softer; Bonded: a right answer heals 5', () => {
- let b = startBattle(5, 'py.u01', ['pip'], {pip: 6});
+ // A creature that only rests, so its special (the Inkwisp's Ink Blot drains a charge) does not muddle the count.
+ let b: Battle = {...startBattle(5, 'py.u01', ['pip'], {pip: 6}), pattern: ['rest']};
  b = takeTurn(b, 'strike', true).battle;
  const miss = takeTurn(b, 'strike', false);
  expect(miss.battle.charge).toBe(1);

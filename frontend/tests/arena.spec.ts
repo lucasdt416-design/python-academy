@@ -82,7 +82,7 @@ test('a whole session: every right answer lands a hit, and the creature is tamed
  await expect(page.getByRole('status').filter({hasText: 'down before it can move'})).toBeVisible();
  await expect(page.getByRole('img', {name: 'The Shelfmole, tamed'})).toBeVisible();
  // Only the card id and the choice are sent; answers come back from the server.
- expect(posted.map(p => Object.keys(p.body).sort())).toEqual(Array(5).fill(['card_id', 'choice', 'companion']));
+ expect(posted.map(p => Object.keys(p.body).sort())).toEqual(Array(5).fill(['card_id', 'choice', 'companion', 'team']));
  expect(posted.map(p => p.body.companion)).toEqual(Array(5).fill('pip'));
 });
 
@@ -220,11 +220,11 @@ test('before the first battle, the learner picks a starter; it joins Pip and is 
  await expect(page.getByRole('heading', {level: 1, name: 'Choose your starter'})).toBeVisible();
  await expect(page.getByRole('button', {name: /^Choose /})).toHaveCount(3);
  await page.getByRole('button', {name: 'Choose Nori'}).click();
- await expect(page.getByRole('heading', {level: 1, name: 'Tame the Packrat'})).toBeVisible();
+ await expect(page.getByRole('heading', {level: 1, name: 'Tame the Shelfmole'})).toBeVisible();
  await expect(page.getByRole('group', {name: 'Your team'}).getByText('Nori', {exact: true})).toBeVisible();
  await expect(page.getByRole('group', {name: 'Your team'}).getByText('Wick', {exact: true})).toHaveCount(0);
  await page.reload();
- await expect(page.getByRole('heading', {level: 1, name: 'Tame the Packrat'})).toBeVisible();
+ await expect(page.getByRole('heading', {level: 1, name: 'Tame the Shelfmole'})).toBeVisible();
  expect(await page.evaluate(() => localStorage.getItem('arena.starter'))).toBe('nori');
 });
 
