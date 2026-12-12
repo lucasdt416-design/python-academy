@@ -23,10 +23,11 @@ async function mockApi(page: Page) {
 // WebKit reports a <progress> bar as two extra blank lines, which Chromium does not, so runs of blank
 // lines count as one, on the page and in the snapshot. Every line of text must still match exactly.
 const lines = (value: string) => value.replace(/\n{3,}/g, '\n\n');
-// The story strip and scene (story-scene.tsx, docs/plan/story.md) came later and sit above the lesson;
-// tests/story.spec.ts checks them. This test is about the lesson itself, so it reads the page without them.
+// The story strip and scene (story-scene.tsx, docs/plan/story.md) and the lesson battle strip
+// (lesson-battle.tsx, handoff 74) came later and sit above the lesson; tests/story.spec.ts and
+// tests/lesson-battle.spec.ts check them. This test is about the lesson itself, so it reads the page without them.
 const text = async (page: Page) => {
- await page.locator('section.adventure').evaluate(section => section.querySelectorAll('.story-strip, .story-scene').forEach(node => node.remove()));
+ await page.locator('section.adventure').evaluate(section => section.querySelectorAll('.story-strip, .story-scene, .lesson-battle').forEach(node => node.remove()));
  return page.locator('section.adventure').innerText();
 };
 const normal = (texts: Record<string, string>) => Object.fromEntries(Object.entries(texts).map(([key, value]) => [key, lines(value)]));
