@@ -12,7 +12,7 @@ import RegionPeople from './npc-talk';
 import {NPCS, QUESTS, type Journal, questStatus, readJournal, recordMastery} from './sidequests';
 import {COMPANIONS, ELEMENT_TEXT} from './battle-rules';
 import {StoryScene} from './story-scene';
-import {CREATURE_NAMES} from './creatures';
+import {CREATURE_NAMES, pictureOf} from './creatures';
 import {ARCHIVE} from './story';
 
 // Where each unit sits on the map (viewBox 1000 x 620), in path order.
@@ -46,6 +46,9 @@ export default function World({student, done}: {student: boolean; done: string[]
  useEffect(() => { if (student) fetch('/api/profile').then(r => r.ok ? r.json() : null).then(p => { if (p?.avatar) setLook(p.avatar); }).catch(() => {}); }, [student]);
  // Facing: the walker turns to face the way it last walked.
  const [facingLeft, setFacingLeft] = useState(false);
+ // Wild encounters: walking into a region where a lesson is finished sometimes startles its creature.
+ // Only an invitation to a region battle (/practice?unit=...); nothing is lost by saying not now.
+ const [wild, setWild] = useState<string | null>(null);
  const course = catalog?.courses.find(c => c.id === 'py')?.units.slice(0, SPOTS.length) ?? [];
  const keystone = course[SPOTS.length - 1];
  const units = course.length ? [...course, archiveUnit(!!keystone && regionState(keystone, done) === 'done')] : [];
@@ -64,6 +67,8 @@ export default function World({student, done}: {student: boolean; done: string[]
  const walk = (to: number) => {
   const next = Math.max(0, Math.min(units.length - 1, to)), [nx] = SPOT_OF(next), [cx] = SPOT_OF(at!);
   if (nx !== cx) setFacingLeft(nx < cx);
+  const u = units[next], met = !!u && u.lessons.some(l => done.includes(l.id)) && !!CREATURE_NAMES[u.id];
+  setWild(student && met && next !== at && Math.random() < 0.5 ? u.id : null);
   setScene(false); setAt(next);
  };
  function keys(e: KeyboardEvent<HTMLDivElement>) {
@@ -84,6 +89,7 @@ export default function World({student, done}: {student: boolean; done: string[]
      aria-label={`${last ? 'After the last unit' : `Unit ${i + 1}`}, ${PLACES[i]}: ${u.title}. ${stateText(u, s)}.${waiting ? ` ${waiting === 1 ? 'A sidequest is' : `${waiting} sidequests are`} waiting.` : ''}`}>
      <span aria-hidden="true">{last ? (s === 'soon' ? '🔒' : '✦') : s === 'done' ? '✓' : i + 1}</span>{waiting ? <span className="world-quest" aria-hidden="true">!</span> : null}</button>
     <span className="world-label" aria-hidden="true">{PLACES[i]}</span></li>; })}</ol>
+   {wild === here.id && <img className={`world-wild at-${px}-${py}`} src={pictureOf(here.id)} alt="" aria-hidden="true"/>}
    <div className={`world-pip world-walker at-${px}-${py}`} aria-hidden="true">
     <img className="walker-pip sprite" src="/battle/pip.svg" alt=""/>
     <AvatarPicture avatar={look} label={false} flip={facingLeft} className="walker-me"/>
@@ -97,6 +103,10 @@ export default function World({student, done}: {student: boolean; done: string[]
    {state !== 'soon' && !archive && <p className="muted">{finished} of {here.lessons.length} lessons finished.</p>}
    {archive && state !== 'soon' && (scene ? <StoryScene lines={ARCHIVE.intro} title={ARCHIVE.name} onClose={() => setScene(false)} focus/>
     : <p><button type="button" className="btn small" onClick={() => setScene(true)}>Play the scene: behind the grey door</button></p>)}
+   {wild === here.id && <div className="wild-alert" role="status">
+    <p><strong>A wild {CREATURE_NAMES[here.id]} jumps out of the grass, grey with the Hush!</strong> Three quick questions from this region could free it.</p>
+    <div className="actions"><a className="btn warm" href={`/practice?unit=${here.id}`}>Fight it</a><button type="button" className="btn small" onClick={() => setWild(null)}>Not now</button></div>
+   </div>}
    <div className="actions">
     {next && state !== 'soon' && <a className="btn primary" href={lessonHref(next.id, student)}>{finished ? 'Continue' : 'Start'}: {next.title}</a>}
     {student && finished > 0 && !archive && <a className="btn" href={`/practice?unit=${here.id}`}>Battle {CREATURE_NAMES[here.id] ? `the ${CREATURE_NAMES[here.id]}` : 'in the arena'}</a>}

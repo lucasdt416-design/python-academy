@@ -196,3 +196,27 @@ test('with every unit finished, Pip walks into the Archive: the scene plays, and
  await page.keyboard.press('ArrowLeft');
  await expect(page.locator('#region-title')).toContainText('The Keystone');
 });
+
+test('walking into a region with a finished lesson can startle its creature: an invitation, never a cost', async ({page}) => {
+ await page.addInitScript(() => { Math.random = () => 0.1; });
+ await page.route('**/api/**', async route => {
+  const where = new URL(route.request().url()).pathname;
+  let json: unknown = {};
+  if (where === '/api/me') json = {id: 1, email: 'learner@example.com', role: 'student'};
+  else if (where === '/api/catalog') json = units.catalog;
+  else if (where === '/api/awards') json = {xp: 500, completed: ['hello', 'variables', 'input', 'choices', 'adventure'], badges: []};
+  else if (where === '/api/recommendation') json = null;
+  await route.fulfill({contentType: 'application/json', body: JSON.stringify(json)});
+ });
+ await page.goto('/world');
+ const map = page.getByRole('group', {name: /^Map\./});
+ await expect(map).toHaveAttribute('aria-label', /You are at Tallywater Shoals/);
+ // Nothing is finished in unit 2, so nothing is startled there; unit 1 is done, so its Inkwisp can be.
+ await expect(page.getByText(/A wild/)).toHaveCount(0);
+ await map.focus();
+ await page.keyboard.press('ArrowLeft');
+ await expect(page.getByText('A wild Inkwisp jumps out of the grass, grey with the Hush!')).toBeVisible();
+ await expect(page.getByRole('link', {name: 'Fight it'})).toHaveAttribute('href', '/practice?unit=py.u01');
+ await page.getByRole('button', {name: 'Not now'}).click();
+ await expect(page.getByText(/A wild/)).toHaveCount(0);
+});

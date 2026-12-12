@@ -108,25 +108,50 @@ function spellStory(r: Report): string {
  }
 }
 
-function Stage({battle, creature, story, won, trainer}: {battle: Battle; creature: Creature; story: string; won: boolean; trainer: Avatar | null}) {
+/** Effects for one turn, from its report: who lunges, what bursts where, which numbers pop. aria-hidden:
+ * the story line under the stage already says all of it in words. */
+function TurnFx({fx, side}: {fx: {turn: number; r: Report} | null; side: 'me' | 'foe'}) {
+ if (!fx) return null;
+ const {r, turn} = fx, el = COMPANIONS[r.actor].element;
+ const pops: {text: string; kind: string}[] = [];
+ if (side === 'foe') {
+  if (r.dealt) pops.push({text: `-${r.dealt}`, kind: r.move === 'signature' ? 'big' : 'hit'});
+  else if (r.right === false) pops.push({text: 'Miss', kind: 'miss'});
+ } else {
+  if (r.taken) pops.push({text: `-${r.taken}`, kind: 'hurt'});
+  else if (r.blocked) pops.push({text: 'Blocked', kind: 'block'});
+  if (r.healed) pops.push({text: `+${r.healed}`, kind: 'heal'});
+  if (r.cheered) pops.push({text: `+${r.cheered}`, kind: 'heal'});
+ }
+ return <span className="turn-fx" aria-hidden="true" key={turn}>
+  {side === 'foe' && r.dealt > 0 && <span className={`burst el-${el}${r.move === 'signature' ? ' big' : ''}`}/>}
+  {side === 'me' && r.move === 'spell' && <span className="burst spell"/>}
+  {pops.map((p, i) => <span key={i} className={`pop ${p.kind}`} data-i={i}>{p.text}</span>)}
+  {side === 'foe' && r.move === 'signature' && r.dealt > 0 && <span className="move-banner">{COMPANIONS[r.actor].signature.name}!</span>}
+ </span>;
+}
+
+function Stage({battle, creature, story, won, trainer, fx}: {battle: Battle; creature: Creature; story: string; won: boolean; trainer: Avatar | null; fx: {turn: number; r: Report} | null}) {
+ const lunge = fx && fx.r.dealt > 0 ? ' lunge' : '', ouch = fx && fx.r.taken > 0 ? ' ouch' : '', quake = fx && fx.r.intent === 'heavy' && fx.r.taken > 0 ? ` quake${fx.turn % 2}` : '';
  const intent = {...INTENT_TEXT[intentOf(battle)], name: intentName(creature.unit, intentOf(battle))}, me = activeOf(battle), hp = battle.team[battle.active].hp, fit = matchup(battle);
  const look = lookOf(creature.unit);
  const guards = [battle.halo && 'a halo', battle.veil > 0 && `a veil (${battle.veil} left)`].filter(Boolean).join(' and ');
- return <div className="battle-stage">
+ return <div className={'battle-stage' + quake}>
   <img className="battle-backdrop sprite" src={stageFor(creature.unit)} alt=""/>
   <div className="battle-side pip-side">
    <p className="battle-name">{me.name} <small>{el(me.element)} · {hp} / {me.hp} HP · <Hearts level={battle.team[battle.active].bond}/></small></p>
    <progress className="meter hp" value={hp} max={me.hp} aria-label={`${me.name}: ${hp} of ${me.hp} health`}/>
    {trainer && <AvatarPicture avatar={trainer} label={false} className="battle-trainer"/>}
    {(guards || battle.focus) && <p className="battle-guards">{[guards && `Guarded by ${guards}`, battle.focus && 'Focused'].filter(Boolean).join(' · ')}</p>}
-   <img key={me.id + stageOf(me.id, battle.team[battle.active].bond)} className={'battle-pip sprite' + (guards ? ' haloed' : '')} src={spriteOf(me.id, battle.team[battle.active].bond)} alt={`${formName(me.id, battle.team[battle.active].bond)}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
+   <TurnFx fx={fx} side="me"/>
+   <img key={me.id + stageOf(me.id, battle.team[battle.active].bond) + (fx?.turn ?? 0)} className={'battle-pip sprite' + (guards ? ' haloed' : '') + lunge + ouch} src={spriteOf(me.id, battle.team[battle.active].bond)} alt={`${formName(me.id, battle.team[battle.active].bond)}, ${me.about}${guards ? `, inside ${guards}` : ''}`}/>
   </div>
   {!battle.result && <div className="battle-intent" aria-label={`Next move of the ${creature.name}`}><small>its next move</small><strong>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Pinned' : intent.name}</strong><span>{battle.pinned && intent.name !== INTENT_TEXT.rest.name ? 'Lightning Pin stops its next attack.' : intent.detail}</span>
    {fit && <span className={'battle-fit ' + fit}>{fit === 'strong' ? `${me.name} is strong here` : `${me.name} is weak here`}</span>}</div>}
   <div className="battle-side foe-side">
    <p className="battle-name">{creature.name} <small>{el(battle.foeElement)}{look.power === 'steady' ? '' : ` · ${POWER[look.power].name}`} · {battle.foe} / {battle.foeMax} HP</small></p>
    <progress className="meter hp foe" value={battle.foe} max={battle.foeMax || 1} aria-label={`${creature.name}: ${battle.foe} of ${battle.foeMax} health`}/>
-   <div className="battle-foe"><CreaturePicture unit={creature.unit} hurt={battle.foeMax - battle.foe} hush={Math.ceil(4 * battle.foe / (battle.foeMax || 1))} tamed={won} label={`The ${creature.name}${won ? ', tamed' : ''}`}/></div>
+   <div className="battle-foe"><TurnFx fx={fx} side="foe"/><CreaturePicture unit={creature.unit} hurt={battle.foeMax - battle.foe} hush={Math.ceil(4 * battle.foe / (battle.foeMax || 1))} tamed={won} label={`The ${creature.name}${won ? ', tamed' : ''}`}/></div>
   </div>
   <p className="battle-story" role="status">{story}</p>
  </div>;
@@ -204,6 +229,8 @@ export default function Arena() {
  // A companion that just reached a new look: shown as a small celebration under the answer.
  const [evolved, setEvolved] = useState<{id: CompanionId; from: number; to: number} | null>(null);
  const [battle, setBattle] = useState<Battle | null>(null), [move, setMove] = useState<Move | null>(null), [story, setStory] = useState('');
+ // The last turn's report, drawn as effects on the stage: a lunge, a burst, numbers. Decoration only.
+ const [fx, setFx] = useState<{turn: number; r: Report} | null>(null);
  // The starter is kept in this browser only (STARTER_KEY); until one is chosen, the picker comes first.
  const [starter, setStarter] = useState<CompanionId | null | undefined>(undefined);
  useEffect(() => { setStarter(readStarter()); getSession().then(s => { setSession(s); setQueue(s.cards); setBonds(s.bonds ?? {}); if (s.creature) setStory(`The ${s.creature.name} steps into the ring.`); }).catch(e => setError((e as Error).message)); }, []);
@@ -219,6 +246,7 @@ export default function Arena() {
   if (!battle || !creature) return;
   const {battle: after, report} = takeTurn(battle, m, right, swapTo, spell?.effect);
   setBattle(after);
+  setFx({turn: after.turn, r: report});
   setStory(turnStory(report, creature.name, after.result === 'won', creature.unit));
  }
  async function answer(payload: {choice?: number; lines?: string[]}) {
@@ -281,7 +309,7 @@ export default function Arena() {
   {!session.unlocked && <p className="notice">Finish a lesson's challenge, and questions about it will appear here, spaced out over days so they stick.</p>}
   {session.unlocked && total === 0 && <p className="notice">Nothing to review right now. Come back tomorrow.</p>}
   {session.ahead && total > 0 && <p className="muted">Nothing is due today, so these are early practice.</p>}
-  {creature && total > 0 && <Stage battle={battle} creature={creature} story={story} won={won} trainer={trainer}/>}
+  {creature && total > 0 && <Stage battle={battle} creature={creature} story={story} won={won} trainer={trainer} fx={fx}/>}
   {card && !over && !move && <div className="battle-moves" role="group" aria-label="Choose your move">
    <p className="battle-charge">Charge <span aria-hidden="true">{'◆'.repeat(battle.charge)}{'◇'.repeat(CHARGE_FULL - battle.charge)}</span><span className="visually-hidden">{battle.charge} of {CHARGE_FULL}</span> <small>{battle.charge >= CHARGE_FULL ? `${sig.name} is ready.` : `Two right answers in a row ready ${sig.name}.`}{battle.focus ? ' Focused: a miss keeps the charge.' : ''} {MATCHUP_RULE}</small></p>
    <button type="button" className="battle-move move-strike primary" onClick={() => setMove('strike')}><strong>Strike</strong><small>{MOVE_TEXT.strike.detail}</small></button>
