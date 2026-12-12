@@ -238,3 +238,16 @@ test("each region's story scenes play from the map: the arrival, and the ending 
  await page.getByRole('button', {name: "Play the chapter's ending"}).click();
  await expect(page.getByText('Firstlight Village: the end of the chapter')).toBeVisible();
 });
+
+test('on a phone the map keeps its shape, so the islands can be seen and tapped', async ({page}) => {
+ await page.setViewportSize({width: 390, height: 844});
+ await page.route('**/api/**', async route => {
+  const where = new URL(route.request().url()).pathname;
+  const json = where === '/api/me' ? {id: 1, email: 'learner@example.com', role: 'student'} : where === '/api/catalog' ? units.catalog : where === '/api/awards' ? {xp: 0, completed: [], badges: []} : {};
+  await route.fulfill({contentType: 'application/json', body: JSON.stringify(json)});
+ });
+ await page.goto('/world');
+ const box = await page.getByRole('group', {name: /^Map\./}).boundingBox();
+ expect(box!.height).toBeGreaterThan(box!.width * 0.55);
+ await expect(page.getByRole('button', {name: /^Unit 3, The Wheelwood/})).toBeInViewport();
+});
