@@ -16,13 +16,13 @@ import {CREATURE_NAMES, pictureOf} from './creatures';
 import {ARCHIVE, regionFor} from './story';
 
 // Where each unit sits on the map (viewBox 1000 x 620), in path order.
-const SPOTS: [number, number][] = [[110, 520], [250, 470], [380, 520], [500, 440], [420, 330], [270, 300], [150, 210], [290, 120], [450, 170], [600, 250], [740, 180], [870, 90]];
+export const SPOTS: [number, number][] = [[110, 520], [250, 470], [380, 520], [500, 440], [420, 330], [270, 300], [150, 210], [290, 120], [450, 170], [600, 250], [740, 180], [870, 90]];
 // Region names follow the story (app/story.ts, docs/plan/story.md, handoff 66).
 export const PLACES = ['Firstlight Village', 'Tallywater Shoals', 'The Wheelwood', 'Hoardhollow Keep', 'Callwing Cliffs', 'Cinderbridge Market', 'Gearwharf Harbor', 'Ferrymoor', 'The Drowned Stacks', 'Signalspire', 'The Kindred Forge', 'The Keystone', ARCHIVE.name];
 // After the twelve units: Corvane's Quiet Archive, a region with no lessons of its own. It unseals once the
 // Keystone (unit 12) is restored, and its people teach sorting, the first topic no unit covers yet.
 export const ARCHIVE_ID = 'py.archive';
-const ARCHIVE_SPOT: [number, number] = [920, 300];
+export const ARCHIVE_SPOT: [number, number] = [920, 300];
 const archiveUnit = (open: boolean): Unit => ({id: ARCHIVE_ID, title: 'Sorting the catalogue', status: open ? 'released' : 'coming_soon', lessons: [],
  summary: open ? `${ARCHIVE.trouble} Three people here have sidequests on sorting: sorted() and .sort(), sorting by a key, how a sort works step by step, and why sorted lists are fast to search.` : ARCHIVE.sealed});
 

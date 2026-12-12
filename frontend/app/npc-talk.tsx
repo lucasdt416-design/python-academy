@@ -9,9 +9,10 @@ const LANG_NAME: Record<Lang, string> = {python: 'Python', javascript: 'JavaScri
 
 type Run = {quest: Quest; attempt: number; step: number; results: boolean[]; checked: boolean | null};
 
-export default function RegionPeople({unit, region, journal, onMastered}: {unit: string; region: RegionProgress; journal: Journal; onMastered: (quest: Quest) => void}) {
+/** first: open with this person already talking (play mode, when the learner walks up to them). */
+export default function RegionPeople({unit, region, journal, onMastered, first = null}: {unit: string; region: RegionProgress; journal: Journal; onMastered: (quest: Quest) => void; first?: NpcId | null}) {
  const people = peopleIn(unit, region);
- const [talking, setTalking] = useState<NpcId | null>(null);
+ const [talking, setTalking] = useState<NpcId | null>(first);
  const [run, setRun] = useState<Run | null>(null);
  const [attempts, setAttempts] = useState(0);
  if (!people.length) return null;

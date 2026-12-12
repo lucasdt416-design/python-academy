@@ -14,14 +14,14 @@ import {giftsIn, readJournal} from './sidequests';
 import {CaseReport, SPELLS, Spell, Verdict, judge, spellFor} from './spells';
 import {CREATURES, POWER, lookOf, pictureOf} from './creatures';
 
-type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug' | 'fill'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
-type Creature = {unit: string; name: string; about: string};
-type Session = {cards: Card[]; due: number; ahead: boolean; unlocked: boolean; creature: Creature | null; tamed: string[]; creatures: Creature[]; bonds?: Partial<Record<CompanionId, number>>};
-type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]; bond?: {companion: CompanionId; points: number}; bonds?: Partial<Record<CompanionId, number>>};
-const KIND: Record<Card['kind'], string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug', fill: 'Fill the blank'};
+export type Card = {id: string; lesson: string; kind: 'predict' | 'trace' | 'order' | 'bug' | 'fill'; prompt: string; code?: string; options?: string[]; lines?: string[]; expected?: string; inputs?: string[]};
+export type Creature = {unit: string; name: string; about: string};
+export type Session = {cards: Card[]; due: number; ahead: boolean; unlocked: boolean; creature: Creature | null; tamed: string[]; creatures: Creature[]; bonds?: Partial<Record<CompanionId, number>>};
+export type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]; bond?: {companion: CompanionId; points: number}; bonds?: Partial<Record<CompanionId, number>>};
+export const KIND: Record<Card['kind'], string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug', fill: 'Fill the blank'};
 const BLANK = '____';
 /** A fill card's code with its gap marked, so it is seen (and read out as "blank"). */
-const withBlank = (code: string) => code.split(BLANK).flatMap((part, i) => i ? [<mark key={i} className="code-blank" aria-label="blank">{BLANK}</mark>, part] : [part]);
+export const withBlank = (code: string) => code.split(BLANK).flatMap((part, i) => i ? [<mark key={i} className="code-blank" aria-label="blank">{BLANK}</mark>, part] : [part]);
 
 /** Each region's pixel backdrop (art/build-stages.mjs); a unit without one shows the first region's. */
 export const stageFor = (unit: string) => `/battle/stages/${CREATURES[unit] ? unit : 'py.u01'}.svg`;
@@ -47,7 +47,7 @@ async function getSession(): Promise<Session> {
  return body;
 }
 
-function OrderCard({card, done, onAnswer}: {card: Card; done: Result | null; onAnswer: (lines: string[]) => void}) {
+export function OrderCard({card, done, onAnswer}: {card: Card; done: Result | null; onAnswer: (lines: string[]) => void}) {
  const [lines, setLines] = useState(card.lines ?? []);
  useEffect(() => setLines(card.lines ?? []), [card.id, card.lines]);
  const move = (i: number, by: number) => setLines(old => { const next = old.slice(), j = i + by; [next[i], next[j]] = [next[j], next[i]]; return next; });
@@ -71,12 +71,12 @@ const MOVE_TEXT = {
 const moveName = (m: Move, b: Battle) => m === 'signature' ? activeOf(b).signature.name : m === 'swap' ? 'Swap' : MOVE_TEXT[m].name;
 const el = (e: Element) => `${ELEMENT_TEXT[e].mark} ${ELEMENT_TEXT[e].name}`;
 /** Bond as hearts, one per level: shown to the eye; the words beside it say the same for screen readers. */
-function Hearts({level}: {level: number}) {
+export function Hearts({level}: {level: number}) {
  return <><span className="bond-hearts" aria-hidden="true">{'♥'.repeat(level)}{'♡'.repeat(BOND_MAX - level)}</span><span className="visually-hidden">Bond: {BOND_LEVELS[level].name}</span></>;
 }
 
 /** What happened this turn, in words: the screen reader hears the same story the picture shows. */
-function turnStory(r: Report, foe: string, down: boolean, unit = ''): string {
+export function turnStory(r: Report, foe: string, down: boolean, unit = ''): string {
  const who = COMPANIONS[r.actor].name, sig = COMPANIONS[r.actor].signature;
  const fit = r.matchup === 'strong' && r.right ? ' It’s strong against the ' + foe + ': extra charge.' : '';
  const own = r.move === 'ward' ? `${who} wards.`
@@ -113,7 +113,7 @@ function spellStory(r: Report): string {
 
 /** Effects for one turn, from its report: who lunges, what bursts where, which numbers pop. aria-hidden:
  * the story line under the stage already says all of it in words. */
-function TurnFx({fx, side}: {fx: {turn: number; r: Report} | null; side: 'me' | 'foe'}) {
+export function TurnFx({fx, side}: {fx: {turn: number; r: Report} | null; side: 'me' | 'foe'}) {
  if (!fx) return null;
  const {r, turn} = fx, el = COMPANIONS[r.actor].element;
  const pops: {text: string; kind: string}[] = [];

@@ -150,8 +150,8 @@ function WorldBanner(){
   <div className="wb-text">
    <p className="kicker">the archipelago</p>
    <h2 id="world-banner-h">Your adventure</h2>
-   <p>Walk the islands, talk to the people who live there, and battle the creatures from your lessons with your companions.</p>
-   <div className="cta"><a className="btn warm" href="/world">Enter the world</a><a className="btn small" href="/practice">Battle in the arena</a><a className="btn small" href="/profile">Change your look</a></div>
+   <p>Walk the islands full screen, talk to the people who live there, and battle the creatures from your lessons with your companions.</p>
+   <div className="cta"><a className="btn warm" href="/play">Play</a><a className="btn small" href="/world">Map and people</a><a className="btn small" href="/practice">Battle in the arena</a><a className="btn small" href="/profile">Change your look</a></div>
   </div>
   {look&&<AvatarPicture avatar={look} label={false} className="wb-avatar"/>}
  </section>;
