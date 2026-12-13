@@ -21,6 +21,7 @@ import RegionPeople from './npc-talk';
 import {NPCS, peopleIn, questStatus, questsFor, readJournal, recordMastery, type Journal, type NpcId} from './sidequests';
 import BattleScreen from './play-battle';
 import Adventure from './adventure';
+import BossFight from './boss-fight';
 import {BOND_LEVELS, COMPANIONS, COMPANION_ORDER, STARTERS, bondProgress, formName, nextForm, spriteOf, teamFor, type CompanionId} from './battle-rules';
 import {giftsIn} from './sidequests';
 import {playMusic, setSoundOn, sfx, soundOn, stopMusic} from './sound';
@@ -106,7 +107,7 @@ export default function Play() {
  // Finished lessons: from the account, refreshed in place after a lesson played inside the game.
  const [fresh, setFresh] = useState<string[] | null>(null);
  const done = fresh ?? awards?.completed ?? [];
- const [lesson, setLesson] = useState<string | null>(null);
+ const [lesson, setLesson] = useState<string | null>(null), [boss, setBoss] = useState<string | null>(null);
  const refresh = useCallback(() => { fetch('/api/awards').then(r => r.ok ? r.json() : null).then(a => { if (a?.completed) setFresh(a.completed); }).catch(() => {}); }, []);
  const units = useMemo(() => catalog?.courses.find(c => c.id === 'py')?.units.slice(0, SPOTS.length) ?? [], [catalog]);
  const [look, setLook] = useState<Avatar>(DEFAULT_LOOK);
@@ -160,7 +161,7 @@ export default function Play() {
  const [sound, setSound] = useState(false);
  useEffect(() => { setSound(soundOn()); if (soundOn()) playMusic(0); return () => stopMusic(); }, []);
  const [travel, setTravel] = useState(false), [faceLeft, setFaceLeft] = useState(false), [teamOpen, setTeamOpen] = useState(false);
- const paused = !!(open || battle || travel || teamOpen || lesson || mentor.length);
+ const paused = !!(open || battle || travel || teamOpen || lesson || boss || mentor.length);
 
  const studied = useCallback((i: number) => !!units[i] && units[i].lessons.some(l => done.includes(l.id)), [units, done]);
   const people = useMemo(() => ALL_SPOTS.map((_, i) => i < SPOTS.length && units[i] && charted(i, units, done) ? peopleIn(units[i].id, stateOf(units[i], done, i, units)).map(p => p.npc) : []), [units, done]);
@@ -323,7 +324,7 @@ export default function Play() {
       <p>Moss hasn't charted this town yet. Finish a lesson in {PLACES[open.region - 1]} and he'll add it to your map.</p>
       <button type="button" className="btn" onClick={() => setOpen(null)} autoFocus>Back to the world</button></>
      : open.kind === 'shrine' ? <Shrine i={open.region} unit={unitOf(open.region)} state={stateOf(unitOf(open.region), done, open.region, units)} student={student} done={done} studied={studied(open.region)}
-      onBattle={unit => { setOpen(null); startBattle(unit, false); }} onLesson={id => { setOpen(null); setLesson(id); }} onClose={() => setOpen(null)}/>
+      onBattle={unit => { setOpen(null); startBattle(unit, false); }} onLesson={id => { setOpen(null); setLesson(id); }} onBoss={id => { setOpen(null); setBoss(id); }} onClose={() => setOpen(null)}/>
      : <><h2 id="play-dialog-title">{NPCS[open.npc]?.name}</h2>
       <RegionPeople unit={unitOf(open.region)?.id ?? ''} region={stateOf(unitOf(open.region), done, open.region, units)} journal={journal} first={open.npc}
        onMastered={q => setJournal(j => recordMastery(j, q.id))}/>
@@ -352,6 +353,10 @@ export default function Play() {
     {mentor.length > 2 && <button type="button" className="btn small talk-skip" onClick={() => setMentor([])}>Skip</button>}
    </div>
   </div>}
+  {boss && <div className="play-lesson play-boss" role="dialog" aria-modal="true" aria-label="Boss fight">
+   <div className="play-lesson-bar"><strong>Hushwarden</strong><button type="button" className="btn small" onClick={() => { setBoss(null); refresh(); }}>Back to the world</button></div>
+   <div className="play-lesson-body wrap"><BossFight key={boss} id={boss}/></div>
+  </div>}
   {lesson && <div className="play-lesson" role="dialog" aria-modal="true" aria-label="Lesson">
    <div className="play-lesson-bar"><strong>Lesson</strong><button type="button" className="btn small" onClick={() => { setLesson(null); refresh(); }}>Back to the world</button></div>
    <div className="play-lesson-body wrap"><Adventure key={lesson} preview={!student} lessonId={lesson} onSaved={refresh}/></div>
@@ -361,7 +366,7 @@ export default function Play() {
  </div>;
 }
 
-function Shrine({i, unit, state, student, done, studied, onBattle, onLesson, onClose}: {i: number; unit?: Unit; state: RegionState; student: boolean; done: string[]; studied: boolean; onBattle: (unit: string) => void; onLesson: (lesson: string) => void; onClose: () => void}) {
+function Shrine({i, unit, state, student, done, studied, onBattle, onLesson, onBoss, onClose}: {i: number; unit?: Unit; state: RegionState; student: boolean; done: string[]; studied: boolean; onBattle: (unit: string) => void; onLesson: (lesson: string) => void; onBoss: (boss: string) => void; onClose: () => void}) {
  const archive = i === ALL_SPOTS.length - 1, story = unit ? regionFor(unit.id) : null;
  const next = unit?.lessons.find(l => !done.includes(l.id)), finished = unit ? unit.lessons.filter(l => done.includes(l.id)).length : 0;
  const creature = unit ? CREATURE_NAMES[unit.id] : undefined;
@@ -375,7 +380,7 @@ function Shrine({i, unit, state, student, done, studied, onBattle, onLesson, onC
    {next && state !== 'soon' && <a className="btn small" href={lessonHref(next.id, student)}>Open it as a page</a>}
    {creature && state !== 'soon' && (student && studied ? <button type="button" className="btn primary" onClick={() => onBattle(unit!.id)}>Battle the {creature}</button>
     : <span className="muted">{student ? `Finish a lesson here and the ${creature} will fight you.` : `Sign in to battle the ${creature}.`}</span>)}
-   {unit && !archive && state === 'done' && <a className="btn" href={`/bosses?boss=${unit.id}.boss`}>Face the Hushwarden</a>}
+   {unit && !archive && state === 'done' && <button type="button" className="btn" onClick={() => onBoss(`${unit.id}.boss`)}>Face the Hushwarden</button>}
    {unit && !archive && state !== 'done' && state !== 'soon' && <span className="muted">Restore every lesson here and the town's Hushwarden comes out to fight.</span>}
    {archive && state !== 'soon' && <a className="btn" href="/world">Visit the Archive's people</a>}
    <button type="button" className="btn" onClick={onClose} autoFocus>Back to the world</button>

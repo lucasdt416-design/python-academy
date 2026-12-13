@@ -2,6 +2,7 @@ import {test, expect, Page} from '@playwright/test';
 // Play mode (app/play.tsx, app/play-battle.tsx, handoff 81): the full-screen world and battles.
 // The answers are the arena's recorded real API answers (fixtures/arena-api.json).
 import units from './fixtures/units-4-11-api.json';
+import bosses from './fixtures/bosses-api.json';
 import recorded from './fixtures/arena-api.json';
 
 const ME = {skin: 'bronze', hair: 'bun', hair_colour: 'teal', outfit: 'slate', item: 'wand', outfit_style: 'jacket', hat: 'goggles', eyes: 'violet'};
@@ -265,4 +266,19 @@ test('sound is off until the learner turns it on, and the choice is kept', async
  await expect(page.getByRole('button', {name: /^Sound/})).toHaveText('Sound on');
  await page.getByRole('button', {name: /^Sound/}).click();
  await expect(page.getByRole('button', {name: /^Sound/})).toHaveText('Sound off');
+});
+
+test("a restored town's Hushwarden is fought inside the game, and the learner comes back to the same spot", async ({page}) => {
+ await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0']);
+ await page.route('**/api/bosses/py.u01.boss', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({...bosses.plan, state: 'ready'})}));
+ await page.goto('/play');
+ await travelTo(page, /^1\. Firstlight Village/);
+ await page.keyboard.press('e');
+ await page.getByRole('button', {name: 'Face the Hushwarden'}).click();
+ const fight = page.getByRole('dialog', {name: 'Boss fight'});
+ await expect(fight.getByRole('heading', {name: bosses.plan.name})).toBeVisible();
+ await expect(page).toHaveURL(/\/play$/);
+ await fight.getByRole('button', {name: 'Back to the world'}).click();
+ await expect(fight).toHaveCount(0);
+ await expect(page.locator('.hud-me strong')).toHaveText('Firstlight Village');
 });

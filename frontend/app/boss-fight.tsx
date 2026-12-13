@@ -6,6 +6,7 @@
 // (POST /api/bosses/<id>/check) and, when the whole unit is finished, gives the unit's seal once
 // (POST /api/bosses/<id>/seal). No boss gives XP, and fighting again gives nothing more.
 import {useEffect, useRef, useState} from 'react';
+import AvatarPicture, {type Avatar} from './avatar';
 import {CreaturePicture} from './arena';
 import {api} from './catalog-data';
 import CodeEditor from './code-editor';
@@ -80,6 +81,9 @@ export default function BossFight({id}: {id: string}) {
  const [phase, setPhase] = useState(0), [code, setCode] = useState(''), [running, setRunning] = useState(false);
  const [result, setResult] = useState<Result | null>(null), [statuses, setStatuses] = useState<Record<string, string>>({});
  const [bolts, setBolts] = useState<string[]>([]), [strikeKey, setStrikeKey] = useState(0);
+ // The learner's own avatar stands on their side of the fight (as in the arena), when they have one.
+ const [trainer, setTrainer] = useState<Avatar | null>(null);
+ useEffect(() => { fetch('/api/profile').then(r => r.ok ? r.json() : null).then(p => { if (p?.avatar) setTrainer(p.avatar); }).catch(() => {}); }, []);
  const [hearts, setHearts] = useState(HEARTS), [down, setDown] = useState(false), [hints, setHints] = useState(0);
  const [won, setWon] = useState<Won[]>([]), [ending, setEnding] = useState<string | null>(null), [petEnding, setPetEnding] = useState<string | null>(null);
  const editor = useRef<HTMLTextAreaElement>(null);
@@ -143,7 +147,7 @@ export default function BossFight({id}: {id: string}) {
     </div>
    </div>
    <div className="boss-bolts" key={strikeKey} aria-hidden="true">{bolts.map((line, i) => <span key={i} className="bolt">{line}</span>)}</div>
-   <div className="boss-hero"><p className="muted">You</p><p className="hearts" aria-label={`${hearts} of ${HEARTS} hearts`}>{Array.from({length: HEARTS}, (_, i) => <span key={i} className={i < hearts ? 'heart' : 'heart lost'}>♥</span>)}</p></div>
+   <div className="boss-hero">{trainer && <AvatarPicture avatar={trainer} label={false} flip className="boss-trainer"/>}<p className="muted">You</p><p className="hearts" aria-label={`${hearts} of ${HEARTS} hearts`}>{Array.from({length: HEARTS}, (_, i) => <span key={i} className={i < hearts ? 'heart' : 'heart lost'}>♥</span>)}</p></div>
   </div>
   <p className="pet-line boss-pet"><PetPicture pet={boss.companion} held={boss.companion_held}/><span><strong>{boss.companion.name}</strong> ({ELEMENT[boss.companion.element].name}). {boss.companion.about} {petStatus(boss, boss.first_try_share)}</span></p>
   <ol className="boss-phases" aria-label="Phases">{boss.phases.map((p, i) => <li key={p.id} className={i < won.length ? 'done' : i === phase ? 'now' : ''}>{p.title}</li>)}</ol>
