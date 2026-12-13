@@ -18,7 +18,7 @@ import RegionPeople from '../npc-talk';
 import {playMusic, setSoundOn, sfx, soundOn, stopMusic} from '../sound';
 import {BIOMES, Px, TILE, TILES, paintPrefab, personFrames, type Facing, type Look} from './art';
 const toLook = (a: Avatar): Look => ({skin: a.skin, hair: a.hair, hair_colour: a.hair_colour, outfit: a.outfit, hat: a.hat ?? 'none', eyes: a.eyes ?? 'brown'});
-import {placeOf, setUnits, TOWN_NAMES, type Person, type Place} from './maps';
+import {LOST, placeOf, setUnits, TOWN_NAMES, type Person, type Place} from './maps';
 import GameBattle, {type Foe, type LocalCard, type Outcome} from './battle';
 import {STORY, type Ctx} from './story';
 
@@ -63,7 +63,7 @@ export default function Game() {
  const [save, setSave] = useState<Save | null>(null);
  const [done, setDone] = useState<string[]>([]);
  const [look, setLook] = useState<Avatar>({skin: 'peach', hair: 'short', hair_colour: 'brown', outfit: 'plum', item: 'none', outfit_style: 'tunic', hat: 'none', eyes: 'brown'});
- const [talk, setTalk] = useState<Talk>(null), [overlay, setOverlay] = useState<Overlay>(null), [menu, setMenu] = useState<'main' | 'team' | 'map' | 'guide' | null>(null);
+ const [talk, setTalk] = useState<Talk>(null), [overlay, setOverlay] = useState<Overlay>(null), [menu, setMenu] = useState<'main' | 'team' | 'map' | 'guide' | 'bag' | null>(null);
  const [fade, setFade] = useState(false), [placeName, setPlaceName] = useState(''), [sound, setSound] = useState(false), [busy, setBusy] = useState(false);
  const [bonds, setBonds] = useState<Partial<Record<CompanionId, number>>>({}), [tamed, setTamed] = useState<string[]>([]);
  const canvas = useRef<HTMLCanvasElement>(null), wrap = useRef<HTMLDivElement>(null);
@@ -191,7 +191,7 @@ export default function Game() {
   if (x < 0 || y < 0 || x >= p.w || y >= p.h) return true;
   if (TILES[p.rows[y][x]]?.solid) return true;
   if (p.prefabs.some(pf => pf.solid.some(([a, b]) => a === x && b === y))) return true;
-  if (p.spots.some(sp => sp.x === x && sp.y === y && sp.id.startsWith('starter') && !s.save.starter)) return true;
+  if (p.spots.some(sp => sp.x === x && sp.y === y && ((sp.id.startsWith('starter') && !s.save.starter) || (sp.id.startsWith('find:') && !s.save.flags.includes(`found:${sp.id.slice(5)}`))))) return true;
   if (s.people.some(a => a !== who && ((a.x === x && a.y === y) || (a.from && a.from.x === x && a.from.y === y)))) return true;
   if (who !== s.me && s.me.x === x && s.me.y === y) return true;
   return false;
@@ -312,6 +312,14 @@ export default function Game() {
     let img = s.companions.get(id); if (!img) { img = new Image(); img.src = `/battle/${id}.svg`; s.companions.set(id, img); }
     if (img.complete) { const bob = Math.floor(now / 500) % 2; g.drawImage(img, ox + sp.x * TILE - 2, oy + sp.y * TILE - 9 - bob, 20, 20); }
    }
+   // things people lost, glinting where they fell
+   for (const sp of p.spots) if (sp.id.startsWith('find:') && !s.save.flags.includes(`found:${sp.id.slice(5)}`)) {
+    const x = ox + sp.x * TILE, y = oy + sp.y * TILE, tw = Math.floor(now / 250) % 4;
+    g.fillStyle = 'rgba(20,20,40,.25)'; g.fillRect(x + 4, y + 12, 8, 2);
+    g.fillStyle = '#1c1a2a'; g.fillRect(x + 4, y + 6, 8, 7); g.fillStyle = '#c8602a'; g.fillRect(x + 5, y + 7, 6, 5); g.fillStyle = '#e8a050'; g.fillRect(x + 5, y + 7, 6, 2);
+    g.fillStyle = '#ffe070'; g.fillRect(x + 7, y + 9, 2, 2); g.fillStyle = '#1c1a2a'; g.fillRect(x + 6, y + 4, 4, 1); g.fillRect(x + 6, y + 4, 1, 3); g.fillRect(x + 9, y + 4, 1, 3);
+    if (tw < 2) { g.fillStyle = '#ffffff'; const sx = x + 12, sy = y + 3; g.fillRect(sx, sy - 1, 1, 3); g.fillRect(sx - 1, sy, 3, 1); }
+   }
    // your lead companion trots behind you once you have one
    const lead = s.save.starter ? (team()[0] ?? s.save.starter) : null;
    type Draw = {y: number; draw: () => void};
@@ -391,6 +399,7 @@ export default function Game() {
    <ul>
     <li><button type="button" autoFocus onClick={() => setMenu('team')} disabled={!starter}>Team</button></li>
     <li><button type="button" onClick={() => setMenu('guide')} disabled={!starter}>Field guide</button></li>
+    <li><button type="button" onClick={() => setMenu('bag')} disabled={!starter}>Bag</button></li>
     {state.current?.save.flags.includes('town-map') && <li><button type="button" onClick={() => setMenu('map')}>Town Map</button></li>}
     <li><button type="button" aria-pressed={sound} onClick={() => { setSoundOn(!sound); setSound(!sound); if (!sound) playMusic(0); }}>Sound: {sound ? 'on' : 'off'}</button></li>
     <li><a href="/courses">All courses</a></li>
@@ -409,6 +418,19 @@ export default function Game() {
     const calmed = tamed.includes(unit), met = calmed || !!state.current?.save.flags.includes(`seen:${unit}`);
     return <li key={unit} className={calmed ? 'calmed' : met ? 'met' : 'unknown'}><img className="sprite" src={`/battle/creatures/${unit}.svg`} alt=""/><strong>{met ? name : '???'}</strong><small>{calmed ? '★ Calmed' : met ? 'Met in the grass' : 'Not met yet'}</small></li>;
    })}</ul>
+   <button type="button" autoFocus onClick={() => setMenu('main')}>Back</button>
+  </div>}
+  {menu === 'bag' && <div className="gw-menu wide" role="dialog" aria-modal="true" aria-label="Bag">
+   <h2>Bag</h2>
+   {(() => {
+    const f = state.current?.save.flags ?? [], held = Object.entries(LOST).filter(([k]) => f.includes(`found:${k}`) && !f.includes(`returned:${k}`)), ribbons = Object.keys(LOST).filter(k => f.includes(`returned:${k}`));
+    return <>
+     <h3 className="gw-bag-h">Things to return</h3>
+     {held.length ? <ul className="gw-bag">{held.map(([k, l]) => <li key={k}><strong>{l.thing}</strong><small>Found on Route {Number(k) + 1}. Someone in {TOWN_NAMES[Number(k) + 1]} is missing it.</small></li>)}</ul> : <p className="gw-guide-note">Nothing yet. Keep an eye out on the roads for things that glint.</p>}
+     <h3 className="gw-bag-h">Ribbons ({ribbons.length} of {Object.keys(LOST).length})</h3>
+     {ribbons.length ? <ul className="gw-bag ribbons">{ribbons.map(k => <li key={k}><strong>{TOWN_NAMES[Number(k) + 1]} ribbon</strong><small>For bringing back the {LOST[Number(k)].thing}.</small></li>)}</ul> : <p className="gw-guide-note">Help someone out and they might give you one.</p>}
+    </>;
+   })()}
    <button type="button" autoFocus onClick={() => setMenu('main')}>Back</button>
   </div>}
   {menu === 'map' && <div className="gw-menu wide" role="dialog" aria-modal="true" aria-label="Town Map">

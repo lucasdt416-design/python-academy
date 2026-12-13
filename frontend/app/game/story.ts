@@ -14,7 +14,7 @@ import type {Unit} from '../catalog-data';
 import {CREATURE_NAMES} from '../creatures';
 import type {Facing} from './art';
 import type {Foe, LocalCard, Outcome} from './battle';
-import {LOOKS, TOWN_NAMES, RESIDENT_NAMES, ROUTE_TRAINERS} from './maps';
+import {LOOKS, LOST, TOWN_NAMES, RESIDENT_NAMES, ROUTE_TRAINERS} from './maps';
 import {NPCS, greeting, questStatus, questsFor, readJournal, type NpcId} from '../sidequests';
 import {regionFor, SPEAKERS, LESSON_BEATS} from '../story';
 import {TAUNTS} from '../play';
@@ -209,6 +209,21 @@ export const STORY = {
    case 'resident': {
     const h = /^house:(\d+):([01])$/.exec(c.place()); if (!h) return;
     const t = Number(h[1]), u = c.units()[t], name = RESIDENT_NAMES[(t * 2 + Number(h[2])) % RESIDENT_NAMES.length];
+    // the second house of each town past the first: someone lost something on the road here
+    const lost = Number(h[2]) === 1 ? LOST[t - 1] : undefined;
+    if (lost && !c.has(`returned:${t - 1}`)) {
+     if (c.has(`found:${t - 1}`)) {
+      await c.say(name, `Is that... my ${lost.thing}! You found it on Route ${t}?`);
+      c.set(`returned:${t - 1}`); c.sfx('fanfare');
+      await c.say(name, `${lost.why} Thank you. Here, take this ribbon, so everyone knows you helped.`);
+      await c.say(null, `You got the ${TOWN_NAMES[t]} ribbon! It’s in your Bag.`);
+      return;
+     }
+     c.set(`asked:${t - 1}`);
+     await c.say(name, `Oh, a visitor. Sorry, I’m a little upset. I lost my ${lost.thing} somewhere on Route ${t}, on the way here.`);
+     await c.say(name, `${lost.why} If you see it, would you bring it back?`);
+     return;
+    }
     const next = u?.lessons.find(l => !c.done().includes(l.id));
     if (!next) { await c.say(name, `Every lamp in ${TOWN_NAMES[t]} is lit. I keep the curtains open at night now, just to look.`); return; }
     await c.say(name, Number(h[2]) ? `You're the apprentice? Here's what the whole town is talking about: ${LESSON_BEATS[next.id] ?? next.title}` : `Make yourself at home. If you're looking for the next dark lamp, it's the one for ${next.title.toLowerCase()}.`);
@@ -233,6 +248,14 @@ export const STORY = {
   if (id.startsWith('starter:')) { await pickStarter(c, id.split(':')[1] as CompanionId | 'none'); return; }
   if (id.startsWith('lamp:')) { await lamp(c, Number(id.split(':')[1])); return; }
   if (id === 'hall') { await hall(c); return; }
+  if (id.startsWith('find:')) {
+   const k = Number(id.split(':')[1]), lost = LOST[k];
+   if (!lost || c.has(`found:${k}`)) return;
+   c.set(`found:${k}`); c.sfx('select'); c.redraw();
+   await c.say(null, `You found a ${lost.thing}!`);
+   await c.say(null, c.has(`asked:${k}`) ? `It must be the one lost on the way to ${TOWN_NAMES[k + 1]}. Time to take it home.` : `Someone must be missing it. Maybe someone in ${TOWN_NAMES[k + 1]} knows whose it is.`);
+   return;
+  }
   if (id === 'rest') { await c.say(null, 'A soft bed. You sit for a moment, and your team curls up beside you.'); c.sfx('heal'); await c.say(null, 'Your team is rested and ready!'); return; }
  },
 

@@ -1342,3 +1342,9 @@ img.talk-face{image-rendering:pixelated}
 .gw-towns li.done{background:#e3f4dc}.gw-towns li.unknown{color:#8a8a8a}
 .gw-towns small{color:#4c5f57}
 .gw-here{font:800 12px var(--sans);color:#c0484a}
+
+.gw-bag-h{margin:6px 8px 6px;font-size:1rem}
+.gw-bag{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.gw-bag li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:#f4f2ea}
+.gw-bag.ribbons li{background:#fdf0d4;border-left:6px solid #e8a030}
+.gw-bag small{color:#4c5f57}

@@ -307,3 +307,29 @@ test('once the next town is open the ranger is gone, and the road leads into it'
  await expect.poll(() => at(page)).toBe('town:2:1,10:right');
  await expect(page.locator('.gw-place')).toHaveText('The Wheelwood');
 });
+
+test('something lost on the road: pick it up, take it to its owner in the next town, and a ribbon goes in your Bag', async ({page}) => {
+ await mock(page, {completed: ['hello', 'py.arithmetic'], save: {place: 'route:1', x: 2, y: 10, dir: 'down', flags: ['woke', 'lab-intro', 'walked:route:1', 'visited:2'], starter: 'nori'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('route:1:2,10:down');
+ await step(page, 'ArrowDown', 1);   // the satchel is in the way
+ await expect.poll(() => at(page)).toBe('route:1:2,10:down');
+ await page.keyboard.press('z');
+ let said = await talkThrough(page);
+ expect(said.join(' ')).toContain('You found a lucky compass!');
+ await page.keyboard.press('m');
+ await page.getByRole('dialog', {name: 'Menu'}).getByRole('button', {name: 'Bag'}).click();
+ await expect(page.getByRole('dialog', {name: 'Bag'})).toContainText('lucky compass');
+ await page.keyboard.press('Escape');
+ // into The Wheelwood's second house, where its owner lives
+ await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('game.v1')!); localStorage.setItem('game.v1', JSON.stringify({...s, place: 'house:2:1', x: 2, y: 3, dir: 'up'})); });
+ await page.reload();
+ await expect.poll(() => at(page)).toBe('house:2:1:2,3:up');
+ await page.keyboard.press('z');
+ said = await talkThrough(page);
+ expect(said.join(' ')).toContain('my lucky compass');
+ expect(said.join(' ')).toContain('The Wheelwood ribbon');
+ await page.keyboard.press('m');
+ await page.getByRole('dialog', {name: 'Menu'}).getByRole('button', {name: 'Bag'}).click();
+ await expect(page.getByRole('dialog', {name: 'Bag'})).toContainText('Ribbons (1 of 10)');
+});

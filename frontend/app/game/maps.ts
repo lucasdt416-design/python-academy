@@ -280,6 +280,19 @@ function gate(b: Builder, side: 'east' | 'west', ground: string, to: string, tx:
 // ---------- the routes between towns: a winding road, tall grass, trainers who watch it, and at the far
 // end a ranger who lets you through once the next town is on your map
 export const ROUTE_W = 32;
+/** What was dropped on each route, and who in the next town is missing it (they live in its second house). */
+export const LOST: Record<number, {thing: string; why: string}> = {
+ 1: {thing: 'lucky compass', why: 'It always points home, even when I don’t.'},
+ 2: {thing: 'carved whistle', why: 'My grandmother carved it from a fallen branch of the great wheel.'},
+ 3: {thing: 'brass key', why: 'It opens the old storehouse. Well, it opens my diary, but don’t tell anyone.'},
+ 4: {thing: 'bell clapper', why: 'The smallest bell on the cliffs has been silent without it.'},
+ 5: {thing: 'bag of spices', why: 'Without them my stew tastes like warm water.'},
+ 6: {thing: 'ship in a bottle', why: 'I spent a whole winter building that ship.'},
+ 7: {thing: 'lily-pad hat', why: 'It keeps the rain off and the frogs on.'},
+ 8: {thing: 'waterlogged diary', why: 'Wet, but it’s mine, and every page still counts.'},
+ 9: {thing: 'signal mirror', why: 'I flash goodnight to my brother across the bay with it.'},
+ 10: {thing: 'tiny anvil charm', why: 'My first piece from the forge. It’s small, but I made it.'},
+};
 export const ROUTE_TRAINERS: {name: string; look: Look; pet: CompanionId}[] = [
  {name: 'Beachcomber Rui', look: {skin: 'bronze', hair: 'curly', hair_colour: 'black', outfit: 'amber', hat: 'cap', eyes: 'brown'}, pet: 'riffle'},
  {name: 'Angler Moe', look: {skin: 'peach', hair: 'short', hair_colour: 'auburn', outfit: 'slate', hat: 'beanie', eyes: 'blue'}, pet: 'lumen'},
@@ -321,6 +334,7 @@ export function route(i: number): Place {
  if (biome === 'shore') b.put('barrel', 30, 2, 1, 1).put('crate', 21, 7, 1, 1);
  if (biome === 'stone' || biome === 'frost') b.put('statue', 30, 2, 1, 2).put('ruin', 21, 7, 1, 2);
  if (biome === 'ember') b.put('anvil', 30, 2, 1, 1).put('barrel', 21, 7, 1, 1);
+ b.spots.push({x: 2, y: 11, id: `find:${i}`});   // something someone lost, tucked in a corner
  b.put('sign', 2, 5, 1, 1); b.signs.push({x: 2, y: 5, text: `ROUTE ${i + 1}. West: ${TOWN_NAMES[i]}. East: ${TOWN_NAMES[i + 1]}.`});
  b.warps.push({x: 0, y: 6, to: `town:${i}`, tx: 22, ty: 10, dir: 'left'}, {x: 0, y: 7, to: `town:${i}`, tx: 22, ty: 11, dir: 'left'});
  b.warps.push({x: ROUTE_W - 1, y: 6, to: `town:${i + 1}`, tx: 1, ty: 10, dir: 'right'});
