@@ -1,6 +1,7 @@
 // The places of the game, built tile by tile. Ground letters are in art.ts (TILES); buildings and
 // furniture are prefabs placed on top. Warps join places: step on one and you are somewhere else.
 import type {Biome, Facing, Look, Prefab, PrefabKind} from './art';
+import type {CompanionId} from '../battle-rules';
 import {LOOKS as NPC_LOOKS} from '../play';
 import {NPCS, peopleIn} from '../sidequests';
 
@@ -249,12 +250,88 @@ export function town(i: number, lessons: string[], people: {id: string; name: st
  b.put('plant', 6, 8, 1, 1).put('plant', 17, 8, 1, 1).put('plant', 6, 16, 1, 1).put('plant', 17, 16, 1, 1);
  b.put('sign', 10, 18, 1, 1); b.signs.push({x: 10, y: 18, text: `${TOWN_NAMES[i].toUpperCase()}. The ferry runs from the dock.`});
  style.decorate?.(b);
+ // roads out: east to the next town's route, west back along the one you came by
+ if (i < 11) gate(b, 'east', style.square, `route:${i}`, 1, 'right');
+ if (i > 1) gate(b, 'west', style.square, `route:${i - 1}`, ROUTE_W - 2, 'left');
  people.slice(0, TOWN_PEOPLE.length).forEach((p, n) => { const [x, y] = TOWN_PEOPLE[n]; b.people.push({id: p.id, name: p.name, x, y, dir: 'down', look: p.look, wander: n === 4}); });
  b.people.push({id: 'ferry', name: 'Ferry keeper', x: 12, y: 19, dir: 'up', look: LOOKS.ferry});
  b.people.push({id: 'kit', name: 'Kit', x: TOWN_KIT[0], y: TOWN_KIT[1], dir: 'left', look: LOOKS.kit, when: `kit-waits:${i}`});
  return b.place(`town:${i}`, TOWN_NAMES[i], TOWN_BIOMES[i], false, `py.u${String(i + 1).padStart(2, '0')}`);
 }
 
+
+/** A road through the town's edge at rows 10 and 11: anything standing in it steps down out of the way. */
+function gate(b: Builder, side: 'east' | 'west', ground: string, to: string, tx: number, dir: Facing) {
+ const x0 = side === 'east' ? 19 : 0, x1 = side === 'east' ? b.w : 5;
+ const inRoad = (x: number, y: number) => x >= x0 && x < x1 && (y === 10 || y === 11);
+ for (const pf of b.prefabs) {
+  if (pf.kind === 'lamp') continue;
+  const cells = (q: Prefab) => q.solid.length ? q.solid : Array.from({length: q.w * q.h}, (_, k) => [q.x + (k % q.w), q.y + Math.floor(k / q.w)] as [number, number]);
+  if (!cells(pf).some(([x, y]) => inRoad(x, y)) && !(pf.x < x1 && pf.x + pf.w > x0 && pf.y <= 11 && pf.y + pf.h > 10)) continue;
+  const dy = 12 - pf.y; pf.y += dy; pf.solid = pf.solid.map(([x, y]) => [x, y + dy]);
+ }
+ // whatever now collides with something bigger goes
+ b.prefabs = b.prefabs.filter((pf, n) => !b.prefabs.some((q, m) => m !== n && q.w * q.h > pf.w * pf.h && pf.x < q.x + q.w && pf.x + pf.w > q.x && pf.y < q.y + q.h && pf.y + pf.h > q.y && pf.kind !== 'lamp'));
+ b.fill(x0, 10, x1 - x0, 2, ground);
+ const edge = side === 'east' ? b.w - 1 : 0;
+ b.warps.push({x: edge, y: 10, to, tx, ty: 6, dir}, {x: edge, y: 11, to, tx, ty: side === 'east' ? 7 : 6, dir});
+}
+
+// ---------- the routes between towns: a winding road, tall grass, trainers who watch it, and at the far
+// end a ranger who lets you through once the next town is on your map
+export const ROUTE_W = 32;
+export const ROUTE_TRAINERS: {name: string; look: Look; pet: CompanionId}[] = [
+ {name: 'Beachcomber Rui', look: {skin: 'bronze', hair: 'curly', hair_colour: 'black', outfit: 'amber', hat: 'cap', eyes: 'brown'}, pet: 'riffle'},
+ {name: 'Angler Moe', look: {skin: 'peach', hair: 'short', hair_colour: 'auburn', outfit: 'slate', hat: 'beanie', eyes: 'blue'}, pet: 'lumen'},
+ {name: 'Ranger Ivy', look: {skin: 'sand', hair: 'long', hair_colour: 'brown', outfit: 'moss', hat: 'none', eyes: 'green'}, pet: 'bristle'},
+ {name: 'Bug catcher Ozzie', look: {skin: 'honey', hair: 'short', hair_colour: 'blond', outfit: 'moss', hat: 'cap', eyes: 'brown'}, pet: 'glint'},
+ {name: 'Knight Bertil', look: {skin: 'umber', hair: 'short', hair_colour: 'black', outfit: 'slate', hat: 'none', eyes: 'brown'}, pet: 'mallet'},
+ {name: 'Scribe Wen', look: {skin: 'sand', hair: 'bun', hair_colour: 'black', outfit: 'plum', hat: 'none', eyes: 'brown'}, pet: 'shard'},
+ {name: 'Climber Ansa', look: {skin: 'peach', hair: 'long', hair_colour: 'blond', outfit: 'clay', hat: 'beanie', eyes: 'blue'}, pet: 'glint'},
+ {name: 'Bell ringer Tobi', look: {skin: 'bronze', hair: 'curly', hair_colour: 'brown', outfit: 'plum', hat: 'cap', eyes: 'amber'}, pet: 'riffle'},
+ {name: 'Trader Selma', look: {skin: 'umber', hair: 'long', hair_colour: 'auburn', outfit: 'amber', hat: 'none', eyes: 'amber'}, pet: 'mallet'},
+ {name: 'Firekeeper Dax', look: {skin: 'honey', hair: 'short', hair_colour: 'auburn', outfit: 'clay', hat: 'goggles', eyes: 'brown'}, pet: 'bristle'},
+ {name: 'Dockhand Pim', look: {skin: 'peach', hair: 'short', hair_colour: 'grey', outfit: 'slate', hat: 'beanie', eyes: 'green'}, pet: 'shard'},
+ {name: 'Sailor Juno', look: {skin: 'sand', hair: 'bun', hair_colour: 'teal', outfit: 'slate', hat: 'cap', eyes: 'blue'}, pet: 'lumen'},
+ {name: 'Moor walker Hale', look: {skin: 'bronze', hair: 'long', hair_colour: 'grey', outfit: 'moss', hat: 'none', eyes: 'green'}, pet: 'bristle'},
+ {name: 'Lantern kid Noa', look: {skin: 'honey', hair: 'short', hair_colour: 'teal', outfit: 'plum', hat: 'none', eyes: 'amber'}, pet: 'lumen'},
+ {name: 'Archivist Pell', look: {skin: 'umber', hair: 'curly', hair_colour: 'grey', outfit: 'plum', hat: 'none', eyes: 'brown'}, pet: 'shard'},
+ {name: 'Diver Kora', look: {skin: 'peach', hair: 'long', hair_colour: 'teal', outfit: 'slate', hat: 'goggles', eyes: 'blue'}, pet: 'riffle'},
+ {name: 'Signaller Ash', look: {skin: 'sand', hair: 'short', hair_colour: 'black', outfit: 'clay', hat: 'cap', eyes: 'brown'}, pet: 'glint'},
+ {name: 'Mountaineer Ode', look: {skin: 'bronze', hair: 'curly', hair_colour: 'black', outfit: 'amber', hat: 'beanie', eyes: 'brown'}, pet: 'mallet'},
+ {name: 'Smith Hilde', look: {skin: 'peach', hair: 'bun', hair_colour: 'auburn', outfit: 'clay', hat: 'goggles', eyes: 'green'}, pet: 'mallet'},
+ {name: 'Apprentice Lux', look: {skin: 'honey', hair: 'short', hair_colour: 'blond', outfit: 'amber', hat: 'none', eyes: 'amber'}, pet: 'bristle'},
+];
+const ROUTE_GROUND: Record<Biome, string> = {meadow: ':', shore: '_', wood: ':', stone: 'o', frost: 'o', ember: ':', dusk: ':'};
+const ROUTE_EDGE: Record<Biome, string> = {meadow: 'T', shore: 'T', wood: 'T', stone: 'R', frost: 'R', ember: 'R', dusk: 'T'};
+export function route(i: number): Place {
+ const biome = TOWN_BIOMES[i + 1], g = ROUTE_GROUND[biome], edge = ROUTE_EDGE[biome];
+ const b = new Builder(ROUTE_W, 14, '.');
+ b.border(edge, 1).fill(0, 0, ROUTE_W, 2, edge).fill(0, 12, ROUTE_W, 2, edge);
+ // the road: in from the west at rows 6-7, up, along, down, along, up, and out to the east at row 6
+ b.fill(0, 6, 10, 2, g).fill(8, 3, 2, 5, g).fill(8, 3, 12, 2, g).fill(18, 3, 2, 8, g).fill(18, 9, 10, 2, g).fill(26, 6, 2, 5, g).fill(26, 6, ROUTE_W - 26, 1, g);
+ b.fill(28, 7, ROUTE_W - 28, 1, edge);
+ // tall grass, some you must cross
+ b.fill(2, 2, 5, 3, '"').fill(10, 6, 6, 5, '"').fill(21, 2, 5, 5, '"').fill(28, 9, 3, 3, '"').fill(4, 8, 4, 3, '"');
+ const water = biome === 'shore' || biome === 'dusk' ? '~' : biome === 'ember' ? 'L' : null;
+ if (water) b.fill(13, 2, 4, 1, water).fill(22, 11, 3, 1, water);
+ b.fill(2, 10, 2, 1, ',').fill(16, 9, 1, 2, ',').fill(29, 3, 2, 2, ',');
+ b.put('rocks', 7, 9, 1, 1).put('rocks', 24, 7, 1, 1);
+ if (biome === 'wood' || biome === 'meadow' || biome === 'dusk') b.put('log', 21, 7, 2, 1).put('mushroom', 30, 2, 1, 1);
+ if (biome === 'shore') b.put('barrel', 30, 2, 1, 1).put('crate', 21, 7, 1, 1);
+ if (biome === 'stone' || biome === 'frost') b.put('statue', 30, 2, 1, 2).put('ruin', 21, 7, 1, 2);
+ if (biome === 'ember') b.put('anvil', 30, 2, 1, 1).put('barrel', 21, 7, 1, 1);
+ b.put('sign', 2, 5, 1, 1); b.signs.push({x: 2, y: 5, text: `ROUTE ${i + 1}. West: ${TOWN_NAMES[i]}. East: ${TOWN_NAMES[i + 1]}.`});
+ b.warps.push({x: 0, y: 6, to: `town:${i}`, tx: 22, ty: 10, dir: 'left'}, {x: 0, y: 7, to: `town:${i}`, tx: 22, ty: 11, dir: 'left'});
+ b.warps.push({x: ROUTE_W - 1, y: 6, to: `town:${i + 1}`, tx: 1, ty: 10, dir: 'right'});
+ // two trainers watch the road: one looks up at the upper stretch, one down at the lower
+ const [t1, t2] = [ROUTE_TRAINERS[(i - 1) * 2 % ROUTE_TRAINERS.length], ROUTE_TRAINERS[((i - 1) * 2 + 1) % ROUTE_TRAINERS.length]];
+ b.fill(13, 5, 1, 1, '.');
+ b.people.push({id: `tr:${i}:0`, name: t1.name, x: 13, y: 6, dir: 'up', look: t1.look});
+ b.people.push({id: `tr:${i}:1`, name: t2.name, x: 23, y: 7, dir: 'down', look: t2.look});
+ b.people.push({id: `ranger:${i}`, name: 'Route ranger', x: 29, y: 6, dir: 'left', look: LOOKS.fisher, unless: `open:${i + 1}`});
+ return b.place(`route:${i}`, `Route ${i + 1}`, biome, false, `py.u${String(i + 1).padStart(2, '0')}`);
+}
 
 // ---------- a home in a town: the people who live there, and a bed to rest in
 const RESIDENTS: Look[] = [LOOKS.hollis, LOOKS.juniper, LOOKS.fisher, LOOKS.kid, LOOKS.bram, LOOKS.aide, LOOKS.ferry, LOOKS.mom];
@@ -284,6 +361,8 @@ export function placeOf(id: string): Place | undefined {
  if (PLACES[id]) return PLACES[id];
  const h = /^house:(\d+):([01])$/.exec(id);
  if (h) { if (!built.has(id)) built.set(id, house(Number(h[1]), Number(h[2]))); return built.get(id); }
+ const r = /^route:(\d+)$/.exec(id);
+ if (r) { const i = Number(r[1]); if (i < 1 || i > 10) return undefined; if (!built.has(id)) built.set(id, route(i)); return built.get(id); }
  const m = /^town:(\d+)$/.exec(id); if (!m) return undefined;
  const i = Number(m[1]); if (i < 1 || i > 11) return undefined;
  if (!built.has(id)) {

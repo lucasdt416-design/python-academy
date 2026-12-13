@@ -14,7 +14,7 @@ import type {Unit} from '../catalog-data';
 import {CREATURE_NAMES} from '../creatures';
 import type {Facing} from './art';
 import type {Foe, LocalCard, Outcome} from './battle';
-import {LOOKS, TOWN_NAMES, RESIDENT_NAMES} from './maps';
+import {LOOKS, TOWN_NAMES, RESIDENT_NAMES, ROUTE_TRAINERS} from './maps';
 import {NPCS, greeting, questStatus, questsFor, readJournal, type NpcId} from '../sidequests';
 import {regionFor, SPEAKERS, LESSON_BEATS} from '../story';
 import {TAUNTS} from '../play';
@@ -91,6 +91,7 @@ export const STORY = {
   if (id === 'mom') return !c.has('mom-talked');
   if (id === 'moss') return c.place() === 'lab' && !!c.starter() && !c.has('moss-lamps');
   if (id === 'bram') return !c.has('beat-bram');
+  if (id.startsWith('tr:')) return !c.has(`beat:${id}`);
   const t = townOf(c.place());
   if (id === 'kit') return !!t;
   if (t && (NPCS as Record<string, unknown>)[id]) { const u = c.units()[t]; return !!u && questsFor(u.id, id as NpcId).some(q => questStatus(q, stateOf(c, t), readJournal()) === 'available'); }
@@ -107,7 +108,13 @@ export const STORY = {
   c.set('woke');
  },
 
+ /** Flags that follow from your progress: the roads to every town on your map are open. */
+ sync(c: Ctx) { if (!c.units().length) return; TOWN_NAMES.forEach((_, k) => { if (k > 0 && reachable(c, k) && !c.has(`open:${k}`)) c.set(`open:${k}`); }); },
+
  async enter(c: Ctx, place: string) {
+  STORY.sync(c);
+  const r = /^route:(\d+)$/.exec(place);
+  if (r && !c.has(`walked:${place}`)) { c.set(`walked:${place}`); await c.say(null, `Route ${Number(r[1]) + 1}. The road east to ${TOWN_NAMES[Number(r[1]) + 1]}. Trainers like to wait where the road bends.`); }
   if (place === 'lab' && !c.starter() && !c.has('lab-intro')) await labIntro(c);
   const t = townOf(place);
   if (t && !c.has(`visited:${t}`)) {
@@ -135,6 +142,13 @@ export const STORY = {
 
  async talk(c: Ctx, id: string) {
   const units = c.units(), lit = LAMP_LESSONS.filter(l => c.done().includes(l)).length;
+  if (id.startsWith('tr:')) { await routeTrainer(c, id); return; }
+  if (id.startsWith('ranger:')) {
+   const k = Number(id.split(':')[1]) + 1;
+   await c.say('Route ranger', `The road to ${TOWN_NAMES[k]} is still grey and overgrown. Nobody gets through until the Hush lifts a little.`);
+   await c.say('Route ranger', `Finish a lesson in ${TOWN_NAMES[k - 1]} and Moss will chart the way. Then I'll wave you through.`);
+   return;
+  }
   switch (id) {
    case 'mom':
     if (!c.starter()) {
@@ -233,9 +247,12 @@ export const STORY = {
   ];
   await c.say(null, lines[(c.done().length + (c.at().x + c.at().y)) % lines.length]);
  },
- sees(c: Ctx, id: string): boolean { return id === 'bram' && !c.has('beat-bram') && (!c.has('bram-told') || (c.student() && LAMP_LESSONS.some(l => c.done().includes(l)))); },
+ sees(c: Ctx, id: string): boolean {
+  if (id.startsWith('tr:')) return !c.has(`beat:${id}`) && (!c.has(`told:${id}`) || canFight(c, Number(id.split(':')[1])));
+  return id === 'bram' && !c.has('beat-bram') && (!c.has('bram-told') || (c.student() && LAMP_LESSONS.some(l => c.done().includes(l)))); },
  async spotted(c: Ctx, id: string) {
   if (id === 'bram') { await c.say(null, '!'); await c.approach('bram'); await bramBattle(c); }
+  if (id.startsWith('tr:')) { await c.say(null, '!'); await c.approach(id); await routeTrainer(c, id); }
  },
 
  async wild(c: Ctx, unit: string) {
@@ -361,4 +378,30 @@ async function bramBattle(c: Ctx) {
  const r = await c.battle({kind: 'trainer', unit: 'py.u01', name: 'Glint', sprite: '/battle/glint.svg', element: 'storm', companion: 'glint', trainer: {name: 'Trainer Bram', look: avatar('bram')}}, {canRun: false});
  if (r === 'won') { c.set('beat-bram'); await c.say('Trainer Bram', 'Aw, Glint! You know your stuff. Moss picked a good one.'); }
  else await c.say('Trainer Bram', 'Ha! Go practise, then come back. I’ll be right here.');
+}
+
+// ---------- trainers on the routes: their questions come from the town you just left
+const canFight = (c: Ctx, t: number) => c.student() && !!c.starter() && unitStarted(c, t);
+const TRAINER_HELLO = [
+ 'You walked right into my line of sight. You know what that means!',
+ 'I’ve been practising all morning. Let’s see if it shows!',
+ 'A new apprentice on my road? I can’t let that pass!',
+ 'My companion has been itching for a battle. Ready?',
+];
+const TRAINER_BEATEN = [
+ 'Wow. You really know your stuff.',
+ 'I’ll be studying tonight, that’s for sure.',
+ 'Fair and square. The road is yours.',
+ 'Next time I’ll read the question twice!',
+];
+async function routeTrainer(c: Ctx, id: string) {
+ const [, ts, ns] = id.split(':'), t = Number(ts), n = Number(ns);
+ const who = ROUTE_TRAINERS[((t - 1) * 2 + n) % ROUTE_TRAINERS.length];
+ if (c.has(`beat:${id}`)) { await c.say(who.name, TRAINER_BEATEN[(t + n) % TRAINER_BEATEN.length] + ' Good luck up ahead.'); return; }
+ await c.say(who.name, TRAINER_HELLO[(t + n) % TRAINER_HELLO.length]);
+ if (!canFight(c, t)) { c.set(`told:${id}`); await c.say(who.name, `Hmm, you haven’t lit a single lamp in ${TOWN_NAMES[t]} yet. Come back when you have; I want a real battle.`); return; }
+ const unit = c.units()[t]?.id; if (!unit) return;
+ const r = await c.battle({kind: 'trainer', unit, name: COMPANIONS[who.pet].name, sprite: `/battle/${who.pet}.svg`, element: COMPANIONS[who.pet].element, companion: who.pet, trainer: {name: who.name, look: {...who.look, item: 'none', outfit_style: 'jacket'}}}, {canRun: false});
+ if (r === 'won') { c.set(`beat:${id}`); await c.say(who.name, TRAINER_BEATEN[(t + n) % TRAINER_BEATEN.length]); }
+ else await c.say(who.name, 'Ha! Go rest up and try me again. I’m not going anywhere.');
 }

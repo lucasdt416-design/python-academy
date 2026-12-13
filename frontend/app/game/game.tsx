@@ -140,7 +140,7 @@ export default function Game() {
    },
    faceEachOther: (id) => { const a = actor(id), me = state.current!.me; if (!a) return; const dx = me.x - a.x, dy = me.y - a.y; a.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); },
    has: f => !!state.current?.save.flags.includes(f),
-   set: f => { const s = state.current!; if (!s.save.flags.includes(f)) { s.save = {...s.save, flags: [...s.save.flags, f]}; store(s.save); } s.people = s.people.concat(placeOf(s.save.place)!.people.filter(n => visible(n, s.save.flags) && !s.people.some(a => a.id === n.id)).map(n => ({id: n.id, x: n.x, y: n.y, dir: n.dir, t: 0, ms: STEP_MS, look: n.look, name: n.name, wander: n.wander, nextWander: performance.now() + 3000}))); },
+   set: f => { const s = state.current!; if (!s.save.flags.includes(f)) { s.save = {...s.save, flags: [...s.save.flags, f]}; store(s.save); } s.people = s.people.filter(a => { const n = placeOf(s.save.place)!.people.find(p => p.id === a.id); return !n || visible(n, s.save.flags); }).concat(placeOf(s.save.place)!.people.filter(n => visible(n, s.save.flags) && !s.people.some(a => a.id === n.id)).map(n => ({id: n.id, x: n.x, y: n.y, dir: n.dir, t: 0, ms: STEP_MS, look: n.look, name: n.name, wander: n.wander, nextWander: performance.now() + 3000}))); },
    unset: f => { const s = state.current!; s.save = {...s.save, flags: s.save.flags.filter(x => x !== f)}; store(s.save); s.people = s.people.filter(a => { const n = placeOf(s.save.place)!.people.find(p => p.id === a.id); return !n || visible(n, s.save.flags); }); },
    place: () => state.current!.save.place,
    at: () => ({x: state.current!.me.x, y: state.current!.me.y}),
@@ -171,6 +171,9 @@ export default function Game() {
   lock.current++; setBusy(true);
   try { await fn(); } finally { lock.current--; if (!lock.current) setBusy(false); if (state.current) state.current.held = []; }
  }, []);
+
+ // progress opens roads: whenever lessons or the catalog arrive, catch the flags up
+ useEffect(() => { if (save && ready.current && state.current && state.current.save.flags.includes('woke')) STORY.sync(ctx); }, [save, ctx, done]);
 
  // The opening scene, once.
  const introStarted = useRef(false);

@@ -261,3 +261,49 @@ test("a town's homes can be walked into: a bed to rest in, and back out through 
  await step(page, 'ArrowDown', 1); await step(page, 'ArrowRight', 2); await step(page, 'ArrowDown', 3);
  await expect.poll(() => at(page)).toBe('town:1:4,7:down');
 });
+
+test('roads join the towns: east out of Tallywater Shoals is Route 2, and west takes you back', async ({page}) => {
+ await mock(page, {completed: ['hello', 'py.arithmetic'], save: {place: 'town:1', x: 21, y: 10, dir: 'right', flags: ['woke', 'lab-intro', 'visited:1', 'kit-beat:1'], starter: 'nori'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('town:1:21,10:right');
+ await step(page, 'ArrowRight', 2);
+ const said = await talkThrough(page);
+ expect(said.join(' ')).toContain('Route 2. The road east to The Wheelwood');
+ await expect.poll(() => at(page)).toBe('route:1:1,6:right');
+ await expect(page.locator('.gw-place')).toHaveText('Route 2');
+ await step(page, 'ArrowLeft', 1);
+ await expect.poll(() => at(page)).toBe('town:1:22,10:left');
+});
+
+test('a trainer on the road sees you, walks up and battles you with questions from the town behind you', async ({page}) => {
+ await mock(page, {completed: ['hello', 'py.arithmetic'], save: {place: 'route:1', x: 11, y: 4, dir: 'right', flags: ['woke', 'lab-intro', 'walked:route:1'], starter: 'wick'}});
+ await page.route('**/api/review?unit=py.u02', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({cards: [{id: 'py.arithmetic.review.predict', lesson: 'py.arithmetic', kind: 'predict', prompt: 'What prints?', code: 'print(2 + 3)', options: ['5', '23']}], tamed: [], bonds: {}, creatures: []})}));
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('route:1:11,4:right');
+ await step(page, 'ArrowRight', 2);
+ const said = await talkThrough(page);
+ expect(said.join(' ')).toContain('practising all morning');
+ const fight = page.getByRole('dialog', {name: "Battle: Beachcomber Rui's Riffle"});
+ await expect(fight).toBeVisible();
+ await expect(fight).toContainText('Beachcomber Rui wants to battle!');
+});
+
+test('the ranger at the end of a road waits until the next town is on your map', async ({page}) => {
+ await mock(page, {completed: ['hello'], save: {place: 'route:1', x: 28, y: 6, dir: 'right', flags: ['woke', 'lab-intro', 'walked:route:1'], starter: 'nori'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('route:1:28,6:right');
+ await page.keyboard.press('z');
+ const said = await talkThrough(page);
+ expect(said.join(' ')).toContain('still grey and overgrown');
+ await step(page, 'ArrowRight', 1);
+ await expect.poll(() => at(page)).toBe('route:1:28,6:right');
+});
+
+test('once the next town is open the ranger is gone, and the road leads into it', async ({page}) => {
+ await mock(page, {completed: ['hello', 'py.arithmetic'], save: {place: 'route:1', x: 28, y: 6, dir: 'right', flags: ['woke', 'lab-intro', 'walked:route:1', 'visited:2'], starter: 'nori'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('route:1:28,6:right');
+ await step(page, 'ArrowRight', 3);
+ await expect.poll(() => at(page)).toBe('town:2:1,10:right');
+ await expect(page.locator('.gw-place')).toHaveText('The Wheelwood');
+});
