@@ -504,3 +504,17 @@ const review:SceneDef={title:'The test bench',draw:r=>{
  </>};
 }};
 Object.assign(UNIT_7_TO_11,{'py.game-loop':gameLoop,'py.save-between-runs':saveRuns,'py.multiline-strings':multiline,'py.escaping':escaping,'py.final-milestones':milestones,'py.final-review':review});
+
+const htmlText:SceneDef={title:'The guide pages',draw:r=>{
+ const lines=outLines(r),title=lines.map(l=>/^<h1>(.*)<\/h1>$/.exec(l)?.[1]).find(Boolean),links=lines.map(l=>/<a href="([^"]*)">([^<]*)<\/a>/.exec(l)).filter(Boolean).slice(0,4).map(m=>({href:m![1],text:m![2]})),para=lines.map(l=>/^<p>(.*)<\/p>$/.exec(l)?.[1]).find(Boolean);
+ return {say:r?`${title?`A page headed ${title}`:'A page'}${para?`, saying: ${para}`:''}${links.length?`, linking to ${links.map(x=>`${x.text} (${x.href})`).join(', ')}`:''}.`:'Pages built as text: a heading, a paragraph, and links between pages.',svg:<>
+  <Ground tone="slate"/>
+  <g className="drop"><rect className="f-white s-ink" x="12" y="14" width="140" height="124" rx="6"/><rect className="f-cream s-ink-s" x="12" y="14" width="140" height="14" rx="6"/>
+   {title&&<text className="mono f-ink" x="82" y="48" fontSize="13" textAnchor="middle">{fit(title,16)}</text>}
+   {para&&<text className={'mono f-ink type '+d(1)} x="20" y="70" fontSize="8">{fit(para,26)}</text>}
+   {links.map((x,i)=><text key={i} className={'mono f-plum type '+d(2+i)} x="22" y={70+i*16} fontSize="10">• {fit(x.text,16)}</text>)}</g>
+  {links.map((x,i)=><g key={i} className={'slide '+d(4+i*2)}><path className="s-ink-s scene-dashed" d={`M150 ${66+i*16}L200 ${30+i*30}`}/><rect className="f-cream s-ink-s" x="200" y={18+i*30} width="108" height="24" rx="4"/><text className="mono f-ink" x="208" y={34+i*30} fontSize="9">{fit(x.href,15)}</text></g>)}
+  {!r&&<Note text={IDLE}/>}
+ </>};
+}};
+Object.assign(UNIT_7_TO_11,{'py.html-as-text':htmlText});

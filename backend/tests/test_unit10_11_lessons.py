@@ -249,8 +249,40 @@ ESCAPING = Spec(
     ],
 )
 
-globals().update({f'{k}_u10': v for k, v in make_tests('py.u10', {'py.string-methods': STRINGS, 'py.regex-basics': REGEX, 'py.regex-groups': GROUPS, 'py.validate-formats': VALIDATE, 'py.multiline-strings': TEMPLATES, 'py.escaping': ESCAPING},
-                                                         ['Wordsmith', 'Pattern spotter', 'Code breaker', 'Form checker', 'Template maker', 'Page guard']).items()})
+
+H_REF = 'def slug(name):\n    return name.lower().replace(" ", "-")\n\ndef link(name):\n    return \'<a href="\' + slug(name) + \'.html">\' + name + \'</a>\'\n\ntitle = input("Title? ")\ncount = int(input("How many places? "))\nprint("<h1>" + title + "</h1>")\nprint("<ul>")\nfor n in range(count):\n    place = input("Place? ")\n    print("<li>" + link(place) + "</li>")\nprint("</ul>")\n'
+PAGES = Spec(
+    start='def slug(name):\n    return name\n\ndef link(name):\n    return name\n',
+    reference=H_REF,
+    creative=['def slug(n):\n    return n.lower().replace(" ", "-")\n\ndef link(n):\n    return "<a href=\\"%s.html\\">%s</a>" % (slug(n), n)\n\nt = input()\nn = int(input())\nout = ["<h1>%s</h1>" % t, "<ul>"]\nfor i in range(n):\n    out.append("<li>%s</li>" % link(input()))\nprint("\\n".join(out + ["</ul>"]))'],
+    wrong=[
+        ('no heading', H_REF.replace('print("<h1>" + title + "</h1>")\n', ''), 'needs_work', 'py.html-as-text.case.two'),
+        ('contrived: link() makes its own address, and slug() is unfinished', H_REF.replace('    return name.lower().replace(" ", "-")\n', '    return name\n').replace("'<a href=\"' + slug(name) + '.html\">'", "'<a href=\"' + name.lower().replace(\" \", \"-\") + '.html\">'"), 'needs_work', 'py.html-as-text.case.slug'),
+        ('contrived: the list builds its own links, and link() leaves out .html', H_REF.replace("'.html\">' + name + '</a>'", "'\">' + name + '</a>'").replace('    print("<li>" + link(place) + "</li>")', '    print("<li>" + \'<a href="\' + slug(place) + \'.html">\' + place + "</a>" + "</li>")'), 'needs_work', 'py.html-as-text.case.link'),
+        ('no list when there are no places', H_REF.replace('print("<ul>")\nfor n in range(count):', 'if count > 0:\n    print("<ul>")\nfor n in range(count):').replace('print("</ul>")\n', 'if count > 0:\n    print("</ul>")\n'), 'needs_work', 'py.html-as-text.case.none'),
+        ('only the first space changed', H_REF.replace('.replace(" ", "-")', '.replace(" ", "-", 1)'), 'needs_work', 'py.html-as-text.case.long'),
+        ('contrived: a name in capitals kept as it is', H_REF.replace('    return name.lower().replace(" ", "-")\n', '    if name.isupper():\n        return name.replace(" ", "-")\n    return name.lower().replace(" ", "-")\n'), 'needs_work', 'py.html-as-text.case.capitals'),
+        ('a misspelt name', H_REF.replace('link(place)', 'lnk(place)'), 'execution_error', ('error', 'NameError', 13)),
+        ('a module the browser does not have', 'import pygame\n' + H_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'file_name': 'slug', 'title': 'name'},
+    claims=[
+        ('example', LESSONS['py.html-as-text'].task('example').code, ['Tally'], '<h1>Tally</h1>\n<p>Welcome to Tally.</p>'),
+        ('predict: Reef', LESSONS['py.html-as-text'].task('example').code, ['Reef'], '<h1>Reef</h1>\n<p>Welcome to Reef.</p>'),
+        ('similar example', sim('py.html-as-text'), [], 'ship_log.txt\nmap_notes.txt'),
+    ],
+)
+
+globals().update({f'{k}_u10': v for k, v in make_tests('py.u10', {'py.string-methods': STRINGS, 'py.regex-basics': REGEX, 'py.regex-groups': GROUPS, 'py.validate-formats': VALIDATE},
+                                                         ['Wordsmith', 'Pattern spotter', 'Code breaker', 'Form checker']).items()})
+# Unit 10's Site Builder lessons, in a group of their own: one student doing all seven at once would pass the
+# attempts limit (20 a minute) in the XP test, which is about one learner, not about the limit.
+globals().update({f'{k}_u10_pages': v for k, v in make_tests('py.u10', {'py.multiline-strings': TEMPLATES, 'py.html-as-text': PAGES, 'py.escaping': ESCAPING},
+                                                               ['Template maker', 'Page builder', 'Page guard']).items() if k != 'test_the_unit_is_released_with_these_lessons'})
+
+
+def test_unit_10_lists_its_seven_lessons_in_order():
+    assert released_unit('py.u10').lessons == ['py.string-methods', 'py.regex-basics', 'py.regex-groups', 'py.validate-formats', 'py.multiline-strings', 'py.html-as-text', 'py.escaping']
 globals().update({f'{k}_u11': v for k, v in make_tests('py.u11', {'py.classes': CLASSES, 'py.methods': METHODS, 'py.composition': COMPOSITION},
                                                          ['Hero maker', 'Spellcaster', 'Outfitter']).items()})
 

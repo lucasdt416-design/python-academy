@@ -464,6 +464,13 @@
               "badge": "Template maker"
             },
             {
+              "id": "py.html-as-text",
+              "title": "A page is text",
+              "concept": "HTML · tags, links and lists, built by Python as text",
+              "description": "Build an island guide's index page, with a link to each place, from a program.",
+              "badge": "Page builder"
+            },
+            {
               "id": "py.escaping",
               "title": "Safe to show",
               "concept": "Escaping · text from people and files, made safe for a web page",

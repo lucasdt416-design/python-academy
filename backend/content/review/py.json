@@ -2539,6 +2539,35 @@
    "answer": 0,
    "why": "< becomes &lt;, and then the & at its start is changed again. That is why & must be changed first.",
    "probe": "safe"
+  },
+  {
+   "id": "py.html-as-text.review.predict",
+   "lesson": "py.html-as-text",
+   "kind": "predict",
+   "prompt": "If the reply were Reef, what would the first line be?",
+   "code": "# A tiny page, built as text\nname = input(\"Island? \")\npage = \"<h1>\" + name + \"</h1>\\n<p>Welcome to \" + name + \".</p>\"\nprint(page)",
+   "options": [
+    "<h1>Reef</h1>",
+    "<h1>name</h1>",
+    "Reef"
+   ],
+   "answer": 0,
+   "why": "The reply goes between <h1> and </h1>, and \\n ends the line before the paragraph."
+  },
+  {
+   "id": "py.html-as-text.review.trace",
+   "lesson": "py.html-as-text",
+   "kind": "trace",
+   "prompt": "What does address hold?",
+   "code": "name = \"Tide Pool\"\naddress = name.lower().replace(\" \", \"-\") + \".html\"",
+   "options": [
+    "tide-pool.html",
+    "Tide-Pool.html",
+    "tide pool.html"
+   ],
+   "answer": 0,
+   "why": "lower() makes every letter small, and replace() swaps the space for a -, then .html is added.",
+   "probe": "address"
   }
  ]
 }

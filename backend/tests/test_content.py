@@ -38,8 +38,8 @@ def test_real_content_is_valid_and_matches_the_original_lessons():
     catalog, lessons = content.load()
     assert content.legacy_lessons(catalog, lessons) == json.loads(FIXTURE.read_text())
     listed = [lesson for c in catalog.courses for u in c.units for lesson in u.lessons]
-    assert sorted(lessons) == sorted(listed) and len(lessons) == 67
-    assert sum(1 for lesson in lessons.values() if lesson.course == 'py') == 60
+    assert sorted(lessons) == sorted(listed) and len(lessons) == 68
+    assert sum(1 for lesson in lessons.values() if lesson.course == 'py') == 61
     assert {'py.arithmetic', 'py.while-loops', 'py.lists', 'py.functions', 'py.tracebacks', 'py.import', 'py.assert-tests', 'py.text-files', 'py.string-methods', 'py.classes'} <= set(lessons)
     assert [c.id for c in catalog.courses] == ['py', 'hack', 'git', 'web', 'js', 'sql', 'data', 'cs', 'node', 'fullstack', 'ce']
     released = [(c.id, u.id) for c in catalog.courses for u in c.units if u.status == 'released']
