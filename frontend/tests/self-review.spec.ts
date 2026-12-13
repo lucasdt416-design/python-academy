@@ -63,7 +63,7 @@ test('a review with parts to change says what, beside each part, and the page ke
  await expect(form(page).getByText('Tick this when you have done it.')).toHaveCount(3);
  await expect(user).toHaveValue('my cousin');
  expect(posted.map(p => p.path)).toEqual(['/api/self-review/preview']);
- await expect(page.getByRole('button', {name: 'Revisit this quest'})).toBeDisabled();
+ await expect(page.getByRole('button', {name: 'Next quest →'})).toBeDisabled();   // the milestones lesson comes next
 });
 
 test('a finished review in a preview is ready, and nothing is saved', async ({page}) => {

@@ -279,6 +279,13 @@
               "concept": "Input · asking again until the reply is valid",
               "description": "The bridge keeper keeps asking until the reply makes sense, and says what was wrong each time.",
               "badge": "Gatekeeper"
+            },
+            {
+              "id": "py.game-loop",
+              "title": "Play until it ends",
+              "concept": "Game loops · state that changes each turn until a win, a loss or a quit",
+              "description": "A practice lock: keep reading guesses until it opens, jams, or the player walks away.",
+              "badge": "Game master"
             }
           ]
         },
@@ -484,9 +491,9 @@
         {
           "id": "py.u12",
           "title": "Final project",
-          "summary": "Plan, build, test, and explain a project of your own. Choosing and planning it opens first; building and reviewing it come next.",
+          "summary": "Plan, build, test, and explain a project of your own: choose it, build it in milestones, then test, show and review it.",
           "status": "released",
-          "complete": false,
+          "complete": true,
           "lessons": [
             {
               "id": "py.final-brief",
@@ -494,6 +501,20 @@
               "concept": "Planning · a brief before the build",
               "description": "Pick your final project, from a word game to a full app, and plan it: who it is for, what it must do, and what waits.",
               "badge": "Project planner"
+            },
+            {
+              "id": "py.final-milestones",
+              "title": "Build it in milestones",
+              "concept": "Planning · small steps you can run and show",
+              "description": "Build your project one milestone at a time, so there is always a version that works.",
+              "badge": "Milestone maker"
+            },
+            {
+              "id": "py.final-review",
+              "title": "Test it, show it, review it",
+              "concept": "Reviewing · tests, a demo and an honest look back",
+              "description": "Finish your project: make the tests pass, show it to someone, and explain what you built and why.",
+              "badge": "Project finisher"
             }
           ]
         }

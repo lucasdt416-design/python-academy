@@ -340,6 +340,7 @@ export const LESSON_BEATS: Record<string, string> = {
  'py.try-except': 'Traders type anything at the counter. The ledger must not fall over.',
  'py.raise': 'Some trades break the market’s rules. Refuse them, and say why.',
  'py.validate-input': 'Tamsin asks until the answer makes sense. The bridge stays shut until then.',
+ 'py.game-loop': 'Tamsin built a practice lock for apprentices. It opens, it jams, or you walk away: the loop decides.',
  // Unit 7, Gearwharf Harbor
  'py.import': 'Dov points at the round tower. Borrow the harbor’s maths tools to measure it.',
  'py.random': 'The harbor’s dice decide who unloads first. Make chance repeatable.',
@@ -369,6 +370,8 @@ export const LESSON_BEATS: Record<string, string> = {
  'py.when-not-oop': 'Not everything needs the forge. Know when a list will do.',
  // Unit 12, The Keystone
  'py.final-brief': 'Corvane’s challenge: plan a program that holds. Choose it well.',
+ 'py.final-milestones': 'One stone at a time: build the keystone in pieces that each hold on their own.',
+ 'py.final-review': 'Show the Keystone to the islands. Test it, let them try it, and tell them how it works.',
 };
 
 export const regionFor = (unit: string | undefined | null): Region | null => (unit && REGIONS[unit]) || null;

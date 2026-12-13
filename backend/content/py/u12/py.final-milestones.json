@@ -1,0 +1,104 @@
+{
+  "id": "py.final-milestones",
+  "version": 1,
+  "course": "py",
+  "unit": "py.u12",
+  "title": "Build it in milestones",
+  "concept": "Planning · small steps you can run and show",
+  "description": "Build your project one milestone at a time, so there is always a version that works.",
+  "badge": {
+    "id": "py.badge.milestone-maker",
+    "version": 1,
+    "title": "Milestone maker",
+    "category": "project"
+  },
+  "tasks": [
+    {
+      "id": "py.final-milestones.discover",
+      "type": "discover",
+      "title": "Always have a version that runs",
+      "body": "A milestone is a small piece of your project that you can run and show, like the word appearing as underscores. Build one, run it, then start the next.\n\nThat way, if you stop at any point, you still have a program that works.",
+      "detail": "Open your project from Projects, where your files are saved between visits, and build there. When something goes wrong, write down what happened and how you fixed it: that note is part of your final review.\n\nA test for each required function, written as soon as the function exists, catches a mistake before it hides inside the next milestone."
+    },
+    {
+      "id": "py.final-milestones.example",
+      "type": "example",
+      "code": "# A milestone checklist, kept as Python data\nmilestones = [\n    (\"the word shows as underscores\", True),\n    (\"one guess updates it\", True),\n    (\"six misses end the round\", False),\n]\ndone = 0\nfor name, finished in milestones:\n    mark = \"x\" if finished else \" \"\n    print(f\"[{mark}] {name}\")\n    if finished:\n        done = done + 1\nprint(done, \"of\", len(milestones), \"done\")",
+      "output": "[x] the word shows as underscores\n[x] one guess updates it\n[ ] six misses end the round\n2 of 3 done",
+      "note": "Each milestone is a pair: what it is, and whether it is done. The checklist prints an x beside each finished one, then counts them.",
+      "inputs": []
+    },
+    {
+      "id": "py.final-milestones.predict",
+      "type": "predict",
+      "question": "Which of these is a good milestone for Lockpick?",
+      "options": [
+        "The word shows as _ _ _ _ _ when the game starts",
+        "Finish the code",
+        "Make the game good"
+      ],
+      "answer": 0,
+      "why": "It is small, and you can run it and see it work. The other two never say when they are done."
+    },
+    {
+      "id": "py.final-milestones.guided",
+      "type": "guided",
+      "prompt": "Predict, then run: mark the third milestone as finished. Then add a fourth, \"play again\", that is not finished yet."
+    },
+    {
+      "id": "py.final-milestones.challenge",
+      "type": "challenge",
+      "prompt": "Open your project in Projects and build your first milestones.\n\n1. Build the smallest version that runs.\n2. Add one milestone at a time, running it after each.\n3. Write a test for each required function as soon as it exists.\n\nThen record what you did. Nothing checks your project here: your answers are kept as your own review.",
+      "starter": "",
+      "hints": [
+        "Start with the milestone that everything else needs. For Lockpick, that is showing the word as underscores.",
+        "Run your program after every small change, not only at the end. A mistake is easiest to find right after you made it.",
+        "Write the test before you move on: one assert for the usual case and one for an edge, like a repeated letter."
+      ],
+      "error_hints": [],
+      "similar_example": null,
+      "other_ways": [],
+      "input_labels": [],
+      "validator": {
+        "id": "self-review",
+        "version": 1
+      },
+      "version": 1,
+      "self_review": {
+        "kind": "rubric",
+        "criteria": [
+          {
+            "id": "workspace",
+            "text": "I opened my project in Projects and saved my files there.",
+            "ask": "Which project, and which files does it have so far?",
+            "min_words": 8
+          },
+          {
+            "id": "first",
+            "text": "I finished my first milestone and ran it.",
+            "ask": "What does your first milestone do when you run it?",
+            "min_words": 10
+          },
+          {
+            "id": "test",
+            "text": "I wrote a test for a required function.",
+            "ask": "Which function, and what does your test check?",
+            "min_words": 10
+          },
+          {
+            "id": "stuck",
+            "text": "I noted something that went wrong and how I fixed it.",
+            "ask": "What went wrong, and how did you find and fix it?",
+            "min_words": 12
+          },
+          {
+            "id": "next",
+            "text": "I chose my next milestone.",
+            "ask": "What is your next milestone, and how will you know it works?",
+            "min_words": 10
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -280,6 +280,13 @@
         "concept": "Input · asking again until the reply is valid",
         "description": "The bridge keeper keeps asking until the reply makes sense, and says what was wrong each time.",
         "badge": "Gatekeeper"
+       },
+       {
+        "id": "py.game-loop",
+        "title": "Play until it ends",
+        "concept": "Game loops · state that changes each turn until a win, a loss or a quit",
+        "description": "A practice lock: keep reading guesses until it opens, jams, or the player walks away.",
+        "badge": "Game master"
        }
       ]
      },
@@ -485,9 +492,9 @@
      {
       "id": "py.u12",
       "title": "Final project",
-      "summary": "Plan, build, test, and explain a project of your own. Choosing and planning it opens first; building and reviewing it come next.",
+      "summary": "Plan, build, test, and explain a project of your own: choose it, build it in milestones, then test, show and review it.",
       "status": "released",
-      "complete": false,
+      "complete": true,
       "lessons": [
        {
         "id": "py.final-brief",
@@ -495,6 +502,20 @@
         "concept": "Planning · a brief before the build",
         "description": "Pick your final project, from a word game to a full app, and plan it: who it is for, what it must do, and what waits.",
         "badge": "Project planner"
+       },
+       {
+        "id": "py.final-milestones",
+        "title": "Build it in milestones",
+        "concept": "Planning · small steps you can run and show",
+        "description": "Build your project one milestone at a time, so there is always a version that works.",
+        "badge": "Milestone maker"
+       },
+       {
+        "id": "py.final-review",
+        "title": "Test it, show it, review it",
+        "concept": "Reviewing · tests, a demo and an honest look back",
+        "description": "Finish your project: make the tests pass, show it to someone, and explain what you built and why.",
+        "badge": "Project finisher"
        }
       ]
      }
@@ -3794,6 +3815,113 @@
     "course": "py",
     "unit": "py.u06",
     "check": "browser-tests"
+   },
+   {
+    "id": "py.game-loop",
+    "title": "Play until it ends",
+    "concept": "Game loops · state that changes each turn until a win, a loss or a quit",
+    "badge": "Game master",
+    "description": "A practice lock: keep reading guesses until it opens, jams, or the player walks away.",
+    "learnTitle": "One loop, many turns",
+    "learn": "A game is a loop. Each time round is one turn: read what the player does, change the game's state (a score, the tries used), then decide: keep playing, or stop.\n\nThe state lives in names made above the loop, like tries = 0, so they keep their values from one turn to the next.",
+    "detail": "A game can end in more than one way: a win, a loss, or the player quitting. Each ending needs its own break.\n\ncontinue skips the rest of this turn and starts the next one. Use it for a turn that should not count, like an empty reply.",
+    "example": "# Score points until you reach 10, or stop\nscore = 0\nturns = 0\nwhile True:\n    move = input(\"Move? \")\n    if move == \"rest\":\n        print(\"You rest.\")\n        continue\n    if move == \"stop\":\n        break\n    turns = turns + 1\n    score = score + int(move)\n    print(\"Score:\", score)\n    if score >= 10:\n        print(\"You win in\", turns, \"turns!\")\n        break\nprint(\"Game over\")",
+    "exampleOutput": "Score: 4\nYou rest.\nScore: 11\nYou win in 2 turns!\nGame over",
+    "exampleNote": "score and turns are made before the loop, so they remember every turn. rest uses continue, so it does not count as a turn. There are two ways out: stop, or reaching 10. Both reach Game over.",
+    "question": "With the moves 3 and then stop, what prints last?",
+    "options": [
+     "Game over",
+     "Score: 3",
+     "You win in 1 turns!"
+    ],
+    "answer": 0,
+    "why": "stop breaks out of the loop before any win, and Game over is the line after the loop, so it always prints last.",
+    "guided": "Predict, then run: try the moves rest, rest and 10. How many turns did it count? Then change the winning score to 15 and try 9 and then 9.",
+    "starter": "# The lock opens with the word key\n",
+    "challenge": "A practice lock opens with the word key. Keep reading guesses until the lock opens, the player types quit, or three wrong guesses jam it.\n\n1. For an empty guess, print say something. It does not count as a try.\n2. For quit, print you walked away and stop. It does not count as a try either.\n3. For key, print open, then the number of tries it took, counting this one, and stop.\n4. For any other guess, print wrong. After the third wrong guess, print the lock jams and stop.",
+    "hints": [
+     "Count the tries in a name that starts at 0 above the loop, and read one guess at the start of each turn.",
+     "Check the empty guess first and continue, so it is not counted. Check quit next. Only then add one to the tries, and check whether the guess is key.",
+     "With other names: if move == \"stop\": then break, and if score >= 10: print the win, then break."
+    ],
+    "inputs": [
+     "Guess 1",
+     "Guess 2",
+     "Guess 3"
+    ],
+    "exampleInputs": [
+     "4",
+     "rest",
+     "7"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "EOFError"
+      ],
+      "text": "Your loop asked for another guess after the game had ended. Every ending (open, quit and the jam) needs a break."
+     },
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "Give each name a value before the loop uses it, such as the count of tries, and spell it the same way every time."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.first"
+      ],
+      "text": "A first guess of key prints open, and then 1 on its own line."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.mixed"
+      ],
+      "text": "With door, an empty guess and key: wrong, say something, open, then 2. The empty guess was not a try."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.jam"
+      ],
+      "text": "Three wrong guesses: wrong three times, then the lock jams. Count only real guesses."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.quit"
+      ],
+      "text": "quit prints you walked away and ends the game, without counting a try."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.last-chance"
+      ],
+      "text": "Empty guesses do not count toward the jam either: two wrong guesses and an empty one still leave a last chance."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.empties"
+      ],
+      "text": "Check two empty guesses in a row. Neither one is a try."
+     }
+    ],
+    "similarExample": {
+     "code": "moves = [\"\", \"left\", \"stop\", \"right\"]\nsteps = 0\nfor move in moves:\n    if move == \"\":\n        continue\n    if move == \"stop\":\n        print(\"stopped after\", steps, \"steps\")\n        break\n    steps = steps + 1",
+     "note": "The same idea over a fixed list of moves: continue skips an empty move, and break ends at stop. Your lock reads its guesses with input() instead, counts its tries, and has three ways to end."
+    },
+    "otherWays": [
+     {
+      "code": "tries = 0\nopened = False\nleaving = False\nwhile tries < 3 and not opened and not leaving:\n    guess = input(\"Guess: \")\n    if guess == \"\":\n        print(\"say something\")\n    elif guess == \"quit\":\n        print(\"you walked away\")\n        leaving = True\n    else:\n        tries += 1\n        if guess == \"key\":\n            opened = True\n            print(\"open\")\n            print(tries)\n        else:\n            print(\"wrong\")\nif tries == 3 and not opened:\n    print(\"the lock jams\")",
+      "note": "Instead of while True and break, the loop runs while the game is still going: fewer than three tries, not open, and the player has not quit. The jam is decided after the loop."
+     },
+     {
+      "code": "tries = 0\nguess = None\nwhile guess != \"key\" and tries < 3:\n    guess = input(\"Guess: \")\n    if guess == \"\":\n        print(\"say something\")\n        continue\n    if guess == \"quit\":\n        print(\"you walked away\")\n        break\n    tries += 1\n    print(\"open\" if guess == \"key\" else \"wrong\")\nif guess == \"key\":\n    print(tries)\nelif guess != \"quit\":\n    print(\"the lock jams\")",
+      "note": "The loop's own condition can carry the game: it keeps going until the word is right or the tries run out, and after the loop the program looks at how it ended."
+     }
+    ],
+    "course": "py",
+    "unit": "py.u06",
+    "check": "browser-tests"
    }
   ],
   "py.u07": [
@@ -6052,6 +6180,152 @@
     "course": "py",
     "unit": "py.u12",
     "check": "self-review"
+   },
+   {
+    "id": "py.final-milestones",
+    "title": "Build it in milestones",
+    "concept": "Planning · small steps you can run and show",
+    "badge": "Milestone maker",
+    "description": "Build your project one milestone at a time, so there is always a version that works.",
+    "learnTitle": "Always have a version that runs",
+    "learn": "A milestone is a small piece of your project that you can run and show, like the word appearing as underscores. Build one, run it, then start the next.\n\nThat way, if you stop at any point, you still have a program that works.",
+    "detail": "Open your project from Projects, where your files are saved between visits, and build there. When something goes wrong, write down what happened and how you fixed it: that note is part of your final review.\n\nA test for each required function, written as soon as the function exists, catches a mistake before it hides inside the next milestone.",
+    "example": "# A milestone checklist, kept as Python data\nmilestones = [\n    (\"the word shows as underscores\", True),\n    (\"one guess updates it\", True),\n    (\"six misses end the round\", False),\n]\ndone = 0\nfor name, finished in milestones:\n    mark = \"x\" if finished else \" \"\n    print(f\"[{mark}] {name}\")\n    if finished:\n        done = done + 1\nprint(done, \"of\", len(milestones), \"done\")",
+    "exampleOutput": "[x] the word shows as underscores\n[x] one guess updates it\n[ ] six misses end the round\n2 of 3 done",
+    "exampleNote": "Each milestone is a pair: what it is, and whether it is done. The checklist prints an x beside each finished one, then counts them.",
+    "question": "Which of these is a good milestone for Lockpick?",
+    "options": [
+     "The word shows as _ _ _ _ _ when the game starts",
+     "Finish the code",
+     "Make the game good"
+    ],
+    "answer": 0,
+    "why": "It is small, and you can run it and see it work. The other two never say when they are done.",
+    "guided": "Predict, then run: mark the third milestone as finished. Then add a fourth, \"play again\", that is not finished yet.",
+    "starter": "",
+    "challenge": "Open your project in Projects and build your first milestones.\n\n1. Build the smallest version that runs.\n2. Add one milestone at a time, running it after each.\n3. Write a test for each required function as soon as it exists.\n\nThen record what you did. Nothing checks your project here: your answers are kept as your own review.",
+    "hints": [
+     "Start with the milestone that everything else needs. For Lockpick, that is showing the word as underscores.",
+     "Run your program after every small change, not only at the end. A mistake is easiest to find right after you made it.",
+     "Write the test before you move on: one assert for the usual case and one for an edge, like a repeated letter."
+    ],
+    "inputs": [],
+    "exampleInputs": [],
+    "expected": null,
+    "errorHints": [],
+    "similarExample": null,
+    "otherWays": [],
+    "selfReview": {
+     "kind": "rubric",
+     "criteria": [
+      {
+       "id": "workspace",
+       "text": "I opened my project in Projects and saved my files there.",
+       "ask": "Which project, and which files does it have so far?",
+       "min_words": 8
+      },
+      {
+       "id": "first",
+       "text": "I finished my first milestone and ran it.",
+       "ask": "What does your first milestone do when you run it?",
+       "min_words": 10
+      },
+      {
+       "id": "test",
+       "text": "I wrote a test for a required function.",
+       "ask": "Which function, and what does your test check?",
+       "min_words": 10
+      },
+      {
+       "id": "stuck",
+       "text": "I noted something that went wrong and how I fixed it.",
+       "ask": "What went wrong, and how did you find and fix it?",
+       "min_words": 12
+      },
+      {
+       "id": "next",
+       "text": "I chose my next milestone.",
+       "ask": "What is your next milestone, and how will you know it works?",
+       "min_words": 10
+      }
+     ]
+    },
+    "course": "py",
+    "unit": "py.u12",
+    "check": "self-review"
+   },
+   {
+    "id": "py.final-review",
+    "title": "Test it, show it, review it",
+    "concept": "Reviewing · tests, a demo and an honest look back",
+    "badge": "Project finisher",
+    "description": "Finish your project: make the tests pass, show it to someone, and explain what you built and why.",
+    "learnTitle": "Finished means tested, shown and explained",
+    "learn": "A project is finished when its tests pass, someone else has used it, and you can explain how it works.\n\nShow it to a friend or family member and watch them use it without helping. What they get stuck on is your most useful feedback.",
+    "detail": "Write a short README: what the project does, how to run it, and one thing you would do differently next time.\n\nA tradeoff is a choice with a cost, like keeping everything in one file to finish sooner. Saying what you chose and what it cost shows you understand your own program.",
+    "example": "# Tests for Lockpick's mask(), run before every demo\ndef mask(word, guessed):\n    return \" \".join(c if c in guessed else \"_\" for c in word)\n\nassert mask(\"vault\", set()) == \"_ _ _ _ _\"\nassert mask(\"vault\", {\"a\", \"t\"}) == \"_ a _ _ t\"\nassert mask(\"all\", {\"l\"}) == \"_ l l\"\nprint(\"3 tests passed\")",
+    "exampleOutput": "3 tests passed",
+    "exampleNote": "Each assert checks one behaviour. If any is wrong, the program stops there with an AssertionError, so reaching the last line means every test passed.",
+    "question": "What does mask(\"all\", {\"l\"}) give?",
+    "options": [
+     "_ l l",
+     "_ l _",
+     "a l l"
+    ],
+    "answer": 0,
+    "why": "Each letter that has been guessed shows, and every other letter is an underscore. Both l letters were guessed, and a was not.",
+    "guided": "Predict, then run: add a test for a word with a repeated letter that has not been guessed. Then break mask() on purpose and see which test catches it.",
+    "starter": "",
+    "challenge": "Finish and review your project.\n\n1. Run your tests and make them pass.\n2. Show your project to someone and watch them use it.\n3. Fix one thing their turn showed you.\n4. Write a README, and explain one choice you made.\n\nThen record what you did. Nothing checks your project here: your answers are kept as your own review.",
+    "hints": [
+     "Before the demo, run your tests. A demo that crashes on the first turn teaches you less than one that works.",
+     "During the demo, say nothing. Write down every place they pause, frown or ask a question.",
+     "For the choice to explain, think of something you did one way when you could have done it another, like one file instead of several."
+    ],
+    "inputs": [],
+    "exampleInputs": [],
+    "expected": null,
+    "errorHints": [],
+    "similarExample": null,
+    "otherWays": [],
+    "selfReview": {
+     "kind": "rubric",
+     "criteria": [
+      {
+       "id": "tests",
+       "text": "I ran my tests and they pass.",
+       "ask": "How many tests do you have, and what do they check?",
+       "min_words": 10
+      },
+      {
+       "id": "demo",
+       "text": "Someone used my project while I watched.",
+       "ask": "Who tried it, and what happened while they used it?",
+       "min_words": 12
+      },
+      {
+       "id": "fix",
+       "text": "I fixed something the demo showed me.",
+       "ask": "What did you change after the demo, and why?",
+       "min_words": 10
+      },
+      {
+       "id": "readme",
+       "text": "I wrote a README.",
+       "ask": "What does your README tell a new user?",
+       "min_words": 10
+      },
+      {
+       "id": "choice",
+       "text": "I explained one choice I made and what it cost.",
+       "ask": "What did you choose, what else could you have done, and what did your choice cost?",
+       "min_words": 15
+      }
+     ]
+    },
+    "course": "py",
+    "unit": "py.u12",
+    "check": "self-review"
    }
   ]
  },
@@ -7178,6 +7452,78 @@
       "2.5",
       "-1",
       "4"
+     ]
+    }
+   ]
+  },
+  "py.game-loop": {
+   "lesson_id": "py.game-loop",
+   "task_id": "py.game-loop.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "first",
+     "visibility": "visible",
+     "description": "the right word first time",
+     "inputs": [
+      "key"
+     ],
+     "expected": "open\n1"
+    },
+    {
+     "id": "mixed",
+     "visibility": "visible",
+     "description": "a wrong guess, an empty one, then the right word",
+     "inputs": [
+      "door",
+      "",
+      "key"
+     ],
+     "expected": "wrong\nsay something\nopen\n2"
+    },
+    {
+     "id": "jam",
+     "visibility": "visible",
+     "description": "three wrong guesses",
+     "inputs": [
+      "a",
+      "b",
+      "c"
+     ],
+     "expected": "wrong\nwrong\nwrong\nthe lock jams"
+    },
+    {
+     "id": "quit",
+     "visibility": "visible",
+     "description": "a wrong guess, then quit",
+     "inputs": [
+      "door",
+      "quit"
+     ],
+     "expected": "wrong\nyou walked away"
+    },
+    {
+     "id": "last-chance",
+     "visibility": "hidden",
+     "description": "a miss, a blank guess, another miss, then the right word",
+     "inputs": [
+      "gate",
+      "",
+      "bolt",
+      "key"
+     ]
+    },
+    {
+     "id": "empties",
+     "visibility": "hidden",
+     "description": "two blank guesses, one miss, then the right word",
+     "inputs": [
+      "",
+      "",
+      "latch",
+      "key"
      ]
     }
    ]
@@ -9837,6 +10183,100 @@
      },
      {
       "id": "decimal",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
+  "py.game-loop": {
+   "reference": "tries = 0\nwhile True:\n    guess = input(\"Guess: \")\n    if guess == \"\":\n        print(\"say something\")\n        continue\n    if guess == \"quit\":\n        print(\"you walked away\")\n        break\n    tries = tries + 1\n    if guess == \"key\":\n        print(\"open\")\n        print(tries)\n        break\n    print(\"wrong\")\n    if tries == 3:\n        print(\"the lock jams\")\n        break\n",
+   "modules": {},
+   "request": {
+    "lesson_id": "py.game-loop",
+    "code": "tries = 0\nwhile True:\n    guess = input(\"Guess: \")\n    if guess == \"\":\n        print(\"say something\")\n        continue\n    if guess == \"quit\":\n        print(\"you walked away\")\n        break\n    tries = tries + 1\n    if guess == \"key\":\n        print(\"open\")\n        print(tries)\n        break\n    print(\"wrong\")\n    if tries == 3:\n        print(\"the lock jams\")\n        break\n",
+    "output": "open\n1\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "first",
+      "status": "ok",
+      "output": "open\n1\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "mixed",
+      "status": "ok",
+      "output": "wrong\nsay something\nopen\n2\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "jam",
+      "status": "ok",
+      "output": "wrong\nwrong\nwrong\nthe lock jams\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "quit",
+      "status": "ok",
+      "output": "wrong\nyou walked away\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "last-chance",
+      "status": "ok",
+      "output": "wrong\nsay something\nwrong\nopen\n3\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "empties",
+      "status": "ok",
+      "output": "say something\nsay something\nwrong\nopen\n2\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 6 test cases, including 2 hidden cases. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "first",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "mixed",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "jam",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "quit",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "last-chance",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "empties",
       "visibility": "hidden",
       "status": "passed"
      }

@@ -2350,6 +2350,108 @@
    "answer": 0,
    "why": "A method always gets the object first, by convention called self. Without it, Python has nowhere to put the object, and the call fails.",
    "expected": "Pip says hi"
+  },
+  {
+   "id": "py.game-loop.review.predict",
+   "lesson": "py.game-loop",
+   "kind": "predict",
+   "prompt": "With the moves 3 and then stop, what prints last?",
+   "code": "# Score points until you reach 10, or stop\nscore = 0\nturns = 0\nwhile True:\n    move = input(\"Move? \")\n    if move == \"rest\":\n        print(\"You rest.\")\n        continue\n    if move == \"stop\":\n        break\n    turns = turns + 1\n    score = score + int(move)\n    print(\"Score:\", score)\n    if score >= 10:\n        print(\"You win in\", turns, \"turns!\")\n        break\nprint(\"Game over\")",
+   "options": [
+    "Game over",
+    "Score: 3",
+    "You win in 1 turns!"
+   ],
+   "answer": 0,
+   "why": "stop breaks out of the loop before any win, and Game over is the line after the loop, so it always prints last."
+  },
+  {
+   "id": "py.game-loop.review.trace",
+   "lesson": "py.game-loop",
+   "kind": "trace",
+   "prompt": "The moves are 2, rest, 2 and stop. What does turns hold at the end?",
+   "code": "turns = 0\nfor move in [\"2\", \"rest\", \"2\", \"stop\"]:\n    if move == \"rest\":\n        continue\n    if move == \"stop\":\n        break\n    turns = turns + 1\nprint(turns)",
+   "options": [
+    "2",
+    "3",
+    "4"
+   ],
+   "answer": 0,
+   "why": "rest is skipped with continue and stop leaves the loop, so only the two 2s are counted as turns.",
+   "probe": "turns"
+  },
+  {
+   "id": "py.game-loop.review.bug",
+   "lesson": "py.game-loop",
+   "kind": "bug",
+   "prompt": "This should print 3, one for each guess. Which line has the bug?",
+   "code": "tries = 0\nfor guess in [\"a\", \"b\", \"c\"]:\n    tries = 1\nprint(tries)",
+   "fixed": "tries = 0\nfor guess in [\"a\", \"b\", \"c\"]:\n    tries = tries + 1\nprint(tries)",
+   "options": [
+    "Line 1: tries = 0",
+    "Line 3: tries = 1",
+    "Line 4: print(tries)"
+   ],
+   "answer": 1,
+   "why": "tries = 1 sets the count back to 1 every turn instead of adding one to it. A game's state has to build on what it was last turn."
+  },
+  {
+   "id": "py.final-milestones.review.predict",
+   "lesson": "py.final-milestones",
+   "kind": "predict",
+   "prompt": "Which of these is a good milestone for Lockpick?",
+   "code": "# A milestone checklist, kept as Python data\nmilestones = [\n    (\"the word shows as underscores\", True),\n    (\"one guess updates it\", True),\n    (\"six misses end the round\", False),\n]\ndone = 0\nfor name, finished in milestones:\n    mark = \"x\" if finished else \" \"\n    print(f\"[{mark}] {name}\")\n    if finished:\n        done = done + 1\nprint(done, \"of\", len(milestones), \"done\")",
+   "options": [
+    "The word shows as _ _ _ _ _ when the game starts",
+    "Finish the code",
+    "Make the game good"
+   ],
+   "answer": 0,
+   "why": "It is small, and you can run it and see it work. The other two never say when they are done."
+  },
+  {
+   "id": "py.final-milestones.review.trace",
+   "lesson": "py.final-milestones",
+   "kind": "trace",
+   "prompt": "What does done hold at the end?",
+   "code": "milestones = [(\"underscores\", True), (\"one guess\", False), (\"six misses\", True)]\ndone = 0\nfor name, finished in milestones:\n    if finished:\n        done = done + 1",
+   "options": [
+    "2",
+    "3",
+    "1"
+   ],
+   "answer": 0,
+   "why": "Two of the three milestones are marked True, so done is added to twice.",
+   "probe": "done"
+  },
+  {
+   "id": "py.final-review.review.predict",
+   "lesson": "py.final-review",
+   "kind": "predict",
+   "prompt": "What does mask(\"all\", {\"l\"}) give?",
+   "code": "# Tests for Lockpick's mask(), run before every demo\ndef mask(word, guessed):\n    return \" \".join(c if c in guessed else \"_\" for c in word)\n\nassert mask(\"vault\", set()) == \"_ _ _ _ _\"\nassert mask(\"vault\", {\"a\", \"t\"}) == \"_ a _ _ t\"\nassert mask(\"all\", {\"l\"}) == \"_ l l\"\nprint(\"3 tests passed\")",
+   "options": [
+    "_ l l",
+    "_ l _",
+    "a l l"
+   ],
+   "answer": 0,
+   "why": "Each letter that has been guessed shows, and every other letter is an underscore. Both l letters were guessed, and a was not."
+  },
+  {
+   "id": "py.final-review.review.trace",
+   "lesson": "py.final-review",
+   "kind": "trace",
+   "prompt": "What does shown hold?",
+   "code": "def mask(word, guessed):\n    return \" \".join(c if c in guessed else \"_\" for c in word)\n\nshown = mask(\"keep\", {\"e\"})",
+   "options": [
+    "_ e e _",
+    "_ e _ _",
+    "k e e p"
+   ],
+   "answer": 0,
+   "why": "Both e letters were guessed, so both show. k and p were not, so they are underscores.",
+   "probe": "shown"
   }
  ]
 }
