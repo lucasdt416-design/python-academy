@@ -455,6 +455,13 @@
               "concept": "re · checking a shape, and its limits",
               "description": "Check usernames and times on the sign-up form: the right shape first, then values that make sense.",
               "badge": "Form checker"
+            },
+            {
+              "id": "py.multiline-strings",
+              "title": "Fill in the template",
+              "concept": "Templates · triple-quoted strings filled with format()",
+              "description": "Make an explorer's card from a template with gaps, the way a website builds every page from one layout.",
+              "badge": "Template maker"
             }
           ]
         },

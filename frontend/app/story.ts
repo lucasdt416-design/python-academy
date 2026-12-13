@@ -364,6 +364,7 @@ export const LESSON_BEATS: Record<string, string> = {
  'py.regex-basics': 'Corvane’s orders carry ticket codes. Spot every one.',
  'py.regex-groups': 'Pull the time and the speaker out of each order in the log.',
  'py.validate-formats': 'The Spire’s sign-up form must turn away anything that only looks right.',
+ 'py.multiline-strings': 'The spire sends the same notice to every island, with each name filled in. Write it once, fill it a hundred times.',
  // Unit 11, The Kindred Forge
  'py.classes': 'Ilse’s blueprint: design a hero once, then forge a whole party.',
  'py.methods': 'Give the heroes actions of their own: blows, potions, and rules about both.',

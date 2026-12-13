@@ -199,8 +199,33 @@ COMPOSITION = Spec(
     ],
 )
 
-globals().update({f'{k}_u10': v for k, v in make_tests('py.u10', {'py.string-methods': STRINGS, 'py.regex-basics': REGEX, 'py.regex-groups': GROUPS, 'py.validate-formats': VALIDATE},
-                                                         ['Wordsmith', 'Pattern spotter', 'Code breaker', 'Form checker']).items()})
+
+T_REF = 'CARD = """=== {name} ===\nLevel {level} explorer\nItems: {items}"""\n\nname = input("Name? ")\nlevel = int(input("Level? "))\nreply = input("Items? ")\nitems = [item.strip() for item in reply.split(",") if item.strip()]\nif items:\n    listed = ", ".join(items) + " (" + str(len(items)) + ")"\nelse:\n    listed = "none"\nprint(CARD.format(name=name.upper(), level=level, items=listed))\n'
+TEMPLATES = Spec(
+    start='CARD = """=== {name} ===\nLevel {level} explorer\nItems: {items}"""\n',
+    reference=T_REF,
+    creative=['name, level, reply = input(), int(input()), input()\nfound = [x.strip() for x in reply.split(",")]\nfound = [x for x in found if x != ""]\nPAGE = """=== {0} ===\nLevel {1} explorer\nItems: {2}"""\nprint(PAGE.format(name.upper(), level, "none" if not found else ", ".join(found) + f" ({len(found)})"))'],
+    wrong=[
+        ('the name as typed', T_REF.replace('name=name.upper()', 'name=name'), 'needs_work', 'py.multiline-strings.case.two'),
+        ('an empty reply counted as an item', T_REF.replace(' if item.strip()]', ']'), 'needs_work', 'py.multiline-strings.case.nothing'),
+        ('contrived: no count for a single item', T_REF.replace('    listed = ", ".join(items) + " (" + str(len(items)) + ")"\n', '    listed = ", ".join(items) + (" (" + str(len(items)) + ")" if len(items) > 1 else "")\n'), 'needs_work', 'py.multiline-strings.case.one'),
+        ('items not stripped', T_REF.replace('[item.strip() for item in reply.split(",") if item.strip()]', '[item for item in reply.split(",") if item]'), 'needs_work', 'py.multiline-strings.case.spaces'),
+        ('the level kept as text', T_REF.replace('level = int(input("Level? "))', 'level = input("Level? ")'), 'needs_work', 'py.multiline-strings.case.long-name'),
+        ('a gap left without a value', T_REF.replace(', items=listed)', ')'), 'execution_error', ('error', 'KeyError', 13)),
+        ('a misspelt name', T_REF.replace('items=listed', 'items=lsted'), 'execution_error', ('error', 'NameError', 13)),
+        ('a module the browser does not have', 'import pygame\n' + T_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'BADGE': 'CARD', 'title': 'name', 'who': 'items'},
+    claims=[
+        ('example', LESSONS['py.multiline-strings'].task('example').code, ['Kai', '3', 'the dock'], 'Dear Kai,\nYou found 3 keys today.\nSee you at the dock!'),
+        ('predict: Ada, 1 and the gate', LESSONS['py.multiline-strings'].task('example').code, ['Ada', '1', 'the gate'], 'Dear Ada,\nYou found 1 keys today.\nSee you at the gate!'),
+        ('discover: a gap without a value', 'print("Hi {name}".format())', [], ('KeyError',)),
+        ('similar example', sim('py.multiline-strings'), [], '[ Lamp lighter ]\nearned by Nova\n[ Map maker ]\nearned by Bo'),
+    ],
+)
+
+globals().update({f'{k}_u10': v for k, v in make_tests('py.u10', {'py.string-methods': STRINGS, 'py.regex-basics': REGEX, 'py.regex-groups': GROUPS, 'py.validate-formats': VALIDATE, 'py.multiline-strings': TEMPLATES},
+                                                         ['Wordsmith', 'Pattern spotter', 'Code breaker', 'Form checker', 'Template maker']).items()})
 globals().update({f'{k}_u11': v for k, v in make_tests('py.u11', {'py.classes': CLASSES, 'py.methods': METHODS, 'py.composition': COMPOSITION},
                                                          ['Hero maker', 'Spellcaster', 'Outfitter']).items()})
 

@@ -2481,6 +2481,35 @@
    "answer": 0,
    "why": "Without the file, plays keeps its default of 0, and this run adds one.",
    "probe": "plays"
+  },
+  {
+   "id": "py.multiline-strings.review.predict",
+   "lesson": "py.multiline-strings",
+   "kind": "predict",
+   "prompt": "If the replies were Ada, 1 and the gate, what would the last line be?",
+   "code": "# A message from a template\nLETTER = \"\"\"Dear {name},\nYou found {count} keys today.\nSee you at {place}!\"\"\"\n\nname = input(\"Name? \")\ncount = int(input(\"Keys? \"))\nplace = input(\"Place? \")\nprint(LETTER.format(name=name, count=count, place=place))",
+   "options": [
+    "See you at the gate!",
+    "See you at {place}!",
+    "See you at place!"
+   ],
+   "answer": 0,
+   "why": "format() replaces {place} with the value given for place, which is the third reply."
+  },
+  {
+   "id": "py.multiline-strings.review.trace",
+   "lesson": "py.multiline-strings",
+   "kind": "trace",
+   "prompt": "What does line hold?",
+   "code": "TEMPLATE = \"{who} has {n} coins\"\nline = TEMPLATE.format(n=4, who=\"Bo\")",
+   "options": [
+    "Bo has 4 coins",
+    "4 has Bo coins",
+    "{who} has {n} coins"
+   ],
+   "answer": 0,
+   "why": "format() fills each gap by its name, whatever order the values are given in.",
+   "probe": "line"
   }
  ]
 }
