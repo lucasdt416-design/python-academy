@@ -186,3 +186,31 @@ test('the ferry takes you to the next town once you have studied: its story play
  expect(save.flags).toContain('visited:1');
  expect(save.flags).toContain('kit-waits:1');
 });
+
+test.describe('axe', () => {
+ test.use({bypassCSP: true});
+ const AXE = require('path').join(__dirname, '..', 'node_modules', 'axe-core', 'axe.min.js');
+ const audit = (page: Page) => page.evaluate(async () => {
+  const axe = (window as unknown as {axe: {run: (c: Document, o: object) => Promise<{violations: {id: string; nodes: {target: string[]}[]}[]}>}}).axe;
+  const result = await axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}});
+  return result.violations.map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(', ')}`);
+ });
+ test('the world, a talk box and the first battle: no WCAG A or AA findings', async ({page}) => {
+  await mock(page, {save: {place: 'lab', x: 4, y: 5, dir: 'up', flags: ['woke', 'lab-intro', 'kit-in-lab'], starter: null}});
+  await page.goto('/play');
+  await expect.poll(() => at(page)).toBe('lab:4,5:up');
+  await page.addScriptTag({path: AXE});
+  expect(await audit(page)).toEqual([]);
+  await page.keyboard.press('z');
+  await expect(page.locator('.gw-talk')).toContainText('Choose Wick?');
+  expect(await audit(page)).toEqual([]);
+  await page.getByRole('button', {name: 'Yes, Wick!'}).click();
+  await talkThrough(page);
+  const fight = page.getByRole('dialog', {name: "Battle: Kit's Embi"});
+  await fight.locator('.gb-next').click();
+  expect(await audit(page)).toEqual([]);
+  await fight.getByRole('button', {name: 'FIGHT'}).click();
+  await fight.getByRole('button', {name: /Kiln Flare/}).click();
+  expect(await audit(page)).toEqual([]);
+ });
+});
