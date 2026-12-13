@@ -44,12 +44,12 @@ function renderPlace(p: Place, lit: (prefabIndex: number) => boolean): HTMLCanva
   const tile = new Px(TILE, TILE);
   for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
    tile.data.fill(0);
-   (TILES[p.rows[y][x]] ?? TILES['.']).paint(tile, x, y, b, frame);
+   (TILES[p.rows[y][x]] ?? TILES['.']).paint(tile, x, y, b, frame, (dx, dy) => p.rows[y + dy]?.[x + dx] ?? (p.indoor ? '#' : 'T'));
    for (let j = 0; j < TILE; j++) for (let i = 0; i < TILE; i++) { const k = (j * TILE + i) * 4; if (tile.data[k + 3]) px.set(x * TILE + i, y * TILE + j, [tile.data[k], tile.data[k + 1], tile.data[k + 2]]); }
   }
   p.prefabs.forEach((pf, n) => {
    const art = paintPrefab({...pf, lit: lit(n)});
-   for (let j = 0; j < art.h; j++) for (let i = 0; i < art.w; i++) { const k = (j * art.w + i) * 4; if (art.data[k + 3]) px.set(pf.x * TILE + i, pf.y * TILE + j, [art.data[k], art.data[k + 1], art.data[k + 2]]); }
+   px.over(art, pf.x * TILE, pf.y * TILE);
   });
   return px.canvas();
  });
