@@ -2350,6 +2350,282 @@
    "answer": 0,
    "why": "A method always gets the object first, by convention called self. Without it, Python has nowhere to put the object, and the call fails.",
    "expected": "Pip says hi"
+  },
+  {
+   "id": "py.game-loop.review.predict",
+   "lesson": "py.game-loop",
+   "kind": "predict",
+   "prompt": "With the moves 3 and then stop, what prints last?",
+   "code": "# Score points until you reach 10, or stop\nscore = 0\nturns = 0\nwhile True:\n    move = input(\"Move? \")\n    if move == \"rest\":\n        print(\"You rest.\")\n        continue\n    if move == \"stop\":\n        break\n    turns = turns + 1\n    score = score + int(move)\n    print(\"Score:\", score)\n    if score >= 10:\n        print(\"You win in\", turns, \"turns!\")\n        break\nprint(\"Game over\")",
+   "options": [
+    "Game over",
+    "Score: 3",
+    "You win in 1 turns!"
+   ],
+   "answer": 0,
+   "why": "stop breaks out of the loop before any win, and Game over is the line after the loop, so it always prints last."
+  },
+  {
+   "id": "py.game-loop.review.trace",
+   "lesson": "py.game-loop",
+   "kind": "trace",
+   "prompt": "The moves are 2, rest, 2 and stop. What does turns hold at the end?",
+   "code": "turns = 0\nfor move in [\"2\", \"rest\", \"2\", \"stop\"]:\n    if move == \"rest\":\n        continue\n    if move == \"stop\":\n        break\n    turns = turns + 1\nprint(turns)",
+   "options": [
+    "2",
+    "3",
+    "4"
+   ],
+   "answer": 0,
+   "why": "rest is skipped with continue and stop leaves the loop, so only the two 2s are counted as turns.",
+   "probe": "turns"
+  },
+  {
+   "id": "py.game-loop.review.bug",
+   "lesson": "py.game-loop",
+   "kind": "bug",
+   "prompt": "This should print 3, one for each guess. Which line has the bug?",
+   "code": "tries = 0\nfor guess in [\"a\", \"b\", \"c\"]:\n    tries = 1\nprint(tries)",
+   "fixed": "tries = 0\nfor guess in [\"a\", \"b\", \"c\"]:\n    tries = tries + 1\nprint(tries)",
+   "options": [
+    "Line 1: tries = 0",
+    "Line 3: tries = 1",
+    "Line 4: print(tries)"
+   ],
+   "answer": 1,
+   "why": "tries = 1 sets the count back to 1 every turn instead of adding one to it. A game's state has to build on what it was last turn."
+  },
+  {
+   "id": "py.final-milestones.review.predict",
+   "lesson": "py.final-milestones",
+   "kind": "predict",
+   "prompt": "Which of these is a good milestone for Lockpick?",
+   "code": "# A milestone checklist, kept as Python data\nmilestones = [\n    (\"the word shows as underscores\", True),\n    (\"one guess updates it\", True),\n    (\"six misses end the round\", False),\n]\ndone = 0\nfor name, finished in milestones:\n    mark = \"x\" if finished else \" \"\n    print(f\"[{mark}] {name}\")\n    if finished:\n        done = done + 1\nprint(done, \"of\", len(milestones), \"done\")",
+   "options": [
+    "The word shows as _ _ _ _ _ when the game starts",
+    "Finish the code",
+    "Make the game good"
+   ],
+   "answer": 0,
+   "why": "It is small, and you can run it and see it work. The other two never say when they are done."
+  },
+  {
+   "id": "py.final-milestones.review.trace",
+   "lesson": "py.final-milestones",
+   "kind": "trace",
+   "prompt": "What does done hold at the end?",
+   "code": "milestones = [(\"underscores\", True), (\"one guess\", False), (\"six misses\", True)]\ndone = 0\nfor name, finished in milestones:\n    if finished:\n        done = done + 1",
+   "options": [
+    "2",
+    "3",
+    "1"
+   ],
+   "answer": 0,
+   "why": "Two of the three milestones are marked True, so done is added to twice.",
+   "probe": "done"
+  },
+  {
+   "id": "py.final-review.review.predict",
+   "lesson": "py.final-review",
+   "kind": "predict",
+   "prompt": "What does mask(\"all\", {\"l\"}) give?",
+   "code": "# Tests for Lockpick's mask(), run before every demo\ndef mask(word, guessed):\n    return \" \".join(c if c in guessed else \"_\" for c in word)\n\nassert mask(\"vault\", set()) == \"_ _ _ _ _\"\nassert mask(\"vault\", {\"a\", \"t\"}) == \"_ a _ _ t\"\nassert mask(\"all\", {\"l\"}) == \"_ l l\"\nprint(\"3 tests passed\")",
+   "options": [
+    "_ l l",
+    "_ l _",
+    "a l l"
+   ],
+   "answer": 0,
+   "why": "Each letter that has been guessed shows, and every other letter is an underscore. Both l letters were guessed, and a was not."
+  },
+  {
+   "id": "py.final-review.review.trace",
+   "lesson": "py.final-review",
+   "kind": "trace",
+   "prompt": "What does shown hold?",
+   "code": "def mask(word, guessed):\n    return \" \".join(c if c in guessed else \"_\" for c in word)\n\nshown = mask(\"keep\", {\"e\"})",
+   "options": [
+    "_ e e _",
+    "_ e _ _",
+    "k e e p"
+   ],
+   "answer": 0,
+   "why": "Both e letters were guessed, so both show. k and p were not, so they are underscores.",
+   "probe": "shown"
+  },
+  {
+   "id": "py.save-between-runs.review.predict",
+   "lesson": "py.save-between-runs",
+   "kind": "predict",
+   "prompt": "If there were no best.json and the score were 10, what would the last line be?",
+   "code": "# Keep the best score between runs\nimport json\n\nscore = int(input(\"Score? \"))\ntry:\n    with open(\"best.json\") as f:\n        best = json.load(f)\nexcept FileNotFoundError:\n    best = 0\nif score > best:\n    best = score\n    print(\"New best!\")\nwith open(\"best.json\", \"w\") as f:\n    json.dump(best, f)\nprint(\"Best so far:\", best)",
+   "options": [
+    "Best so far: 10",
+    "Best so far: 0",
+    "New best!"
+   ],
+   "answer": 0,
+   "why": "Without the file, best starts at 0. 10 is more than 0, so it becomes the best, and the last line shows it."
+  },
+  {
+   "id": "py.save-between-runs.review.trace",
+   "lesson": "py.save-between-runs",
+   "kind": "trace",
+   "prompt": "There is no save file. What does plays hold at the end?",
+   "code": "plays = 0\ntry:\n    plays = int(open(\"plays.txt\").read())\nexcept FileNotFoundError:\n    pass\nplays = plays + 1",
+   "options": [
+    "1",
+    "0",
+    "2"
+   ],
+   "answer": 0,
+   "why": "Without the file, plays keeps its default of 0, and this run adds one.",
+   "probe": "plays"
+  },
+  {
+   "id": "py.multiline-strings.review.predict",
+   "lesson": "py.multiline-strings",
+   "kind": "predict",
+   "prompt": "If the replies were Ada, 1 and the gate, what would the last line be?",
+   "code": "# A message from a template\nLETTER = \"\"\"Dear {name},\nYou found {count} keys today.\nSee you at {place}!\"\"\"\n\nname = input(\"Name? \")\ncount = int(input(\"Keys? \"))\nplace = input(\"Place? \")\nprint(LETTER.format(name=name, count=count, place=place))",
+   "options": [
+    "See you at the gate!",
+    "See you at {place}!",
+    "See you at place!"
+   ],
+   "answer": 0,
+   "why": "format() replaces {place} with the value given for place, which is the third reply."
+  },
+  {
+   "id": "py.multiline-strings.review.trace",
+   "lesson": "py.multiline-strings",
+   "kind": "trace",
+   "prompt": "What does line hold?",
+   "code": "TEMPLATE = \"{who} has {n} coins\"\nline = TEMPLATE.format(n=4, who=\"Bo\")",
+   "options": [
+    "Bo has 4 coins",
+    "4 has Bo coins",
+    "{who} has {n} coins"
+   ],
+   "answer": 0,
+   "why": "format() fills each gap by its name, whatever order the values are given in.",
+   "probe": "line"
+  },
+  {
+   "id": "py.escaping.review.predict",
+   "lesson": "py.escaping",
+   "kind": "predict",
+   "prompt": "If the reply were Tom & Jo, what would print?",
+   "code": "# Text that looks like a tag is shown as text once it is escaped\ndef escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\")\n    text = text.replace(\">\", \"&gt;\")\n    return text\n\nname = input(\"Name? \")\nprint(\"<h1>\" + escape(name) + \"</h1>\")",
+   "options": [
+    "<h1>Tom &amp; Jo</h1>",
+    "<h1>Tom & Jo</h1>",
+    "<h1>Tom &amp;amp; Jo</h1>"
+   ],
+   "answer": 0,
+   "why": "The & is changed to &amp; once, and there is no < or > to change."
+  },
+  {
+   "id": "py.escaping.review.trace",
+   "lesson": "py.escaping",
+   "kind": "trace",
+   "prompt": "The & is changed last here. What does safe hold?",
+   "code": "safe = \"<\"\nsafe = safe.replace(\"<\", \"&lt;\")\nsafe = safe.replace(\"&\", \"&amp;\")",
+   "options": [
+    "&amp;lt;",
+    "&lt;",
+    "<"
+   ],
+   "answer": 0,
+   "why": "< becomes &lt;, and then the & at its start is changed again. That is why & must be changed first.",
+   "probe": "safe"
+  },
+  {
+   "id": "py.html-as-text.review.predict",
+   "lesson": "py.html-as-text",
+   "kind": "predict",
+   "prompt": "If the reply were Reef, what would the first line be?",
+   "code": "# A tiny page, built as text\nname = input(\"Island? \")\npage = \"<h1>\" + name + \"</h1>\\n<p>Welcome to \" + name + \".</p>\"\nprint(page)",
+   "options": [
+    "<h1>Reef</h1>",
+    "<h1>name</h1>",
+    "Reef"
+   ],
+   "answer": 0,
+   "why": "The reply goes between <h1> and </h1>, and \\n ends the line before the paragraph."
+  },
+  {
+   "id": "py.html-as-text.review.trace",
+   "lesson": "py.html-as-text",
+   "kind": "trace",
+   "prompt": "What does address hold?",
+   "code": "name = \"Tide Pool\"\naddress = name.lower().replace(\" \", \"-\") + \".html\"",
+   "options": [
+    "tide-pool.html",
+    "Tide-Pool.html",
+    "tide pool.html"
+   ],
+   "answer": 0,
+   "why": "lower() makes every letter small, and replace() swaps the space for a -, then .html is added.",
+   "probe": "address"
+  },
+  {
+   "id": "py.command-loop.review.predict",
+   "lesson": "py.command-loop",
+   "kind": "predict",
+   "prompt": "If the commands were shout hey and then stop, what would print first?",
+   "code": "# Read commands until stop\nwhile True:\n    word, _, rest = input(\"> \").partition(\" \")\n    if word == \"stop\":\n        break\n    elif word == \"say\":\n        print(rest)\n    elif word == \"shout\":\n        print(rest.upper() + \"!\")\n    else:\n        print(\"I don't know\", word)\nprint(\"Done\")",
+   "options": [
+    "HEY!",
+    "hey",
+    "I don't know shout"
+   ],
+   "answer": 0,
+   "why": "shout is a known word: the rest, hey, is printed in capitals with an exclamation mark."
+  },
+  {
+   "id": "py.command-loop.review.trace",
+   "lesson": "py.command-loop",
+   "kind": "trace",
+   "prompt": "What does rest hold?",
+   "code": "line = \"add buy new rope\"\nword, _, rest = line.partition(\" \")",
+   "options": [
+    "buy new rope",
+    "buy",
+    "add"
+   ],
+   "answer": 0,
+   "why": "partition() splits only at the first space, so the rest keeps its own spaces.",
+   "probe": "rest"
+  },
+  {
+   "id": "py.app-structure.review.predict",
+   "lesson": "py.app-structure",
+   "kind": "predict",
+   "prompt": "If there were 0 games, what would the last line be?",
+   "code": "# main.py talks to the player; scores.py only works things out\nfrom scores import best, average\n\nscores = []\nfor n in range(int(input(\"How many games? \"))):\n    scores.append(int(input(\"Score? \")))\nprint(\"Best:\", best(scores))\nprint(\"Average:\", average(scores))",
+   "options": [
+    "Average: 0",
+    "Average: 0.0",
+    "An error: there is nothing to divide by"
+   ],
+   "answer": 0,
+   "why": "average() checks for an empty list first and returns 0, so nothing is divided by zero."
+  },
+  {
+   "id": "py.app-structure.review.trace",
+   "lesson": "py.app-structure",
+   "kind": "trace",
+   "prompt": "What does found hold?",
+   "code": "def finish(tasks, number):\n    if 1 <= number <= len(tasks):\n        return tasks[number - 1]\n    return None\n\nfound = finish([\"milk\", \"bread\"], 3)",
+   "options": [
+    "None",
+    "bread",
+    "milk"
+   ],
+   "answer": 0,
+   "why": "There is no task 3 in a list of two, so finish() returns None, and the part that talks to people decides what to say.",
+   "probe": "found"
   }
  ]
 }

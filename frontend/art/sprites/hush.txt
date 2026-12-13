@@ -1,0 +1,125 @@
+id: hush
+name: The Hush
+label: The Hush, a hunched cloak of grey-violet static with hollow pale eyes, paused cards circling it
+out: battle/creatures/hush.svg
+faces: left
+outline: none
+colour: a #1d183f
+colour: b #4f4778
+colour: c #f6f2fa
+colour: d #e6e0ee
+colour: e #c8c0d8
+colour: f #3a3458
+colour: g #655d9a
+colour: h #463e72
+colour: i #d8ccff
+colour: j #2e2850
+colour: k #9a92ae
+colour: l #6d609c
+colour: m #3a3057
+colour: n #0c0a1a
+colour: o #141026
+colour: p #08060f
+colour: q #ffffff
+colour: r #1d1830
+colour: s #cbbcff
+colour: t #f9f0ff
+colour: u #e8e2ff
+colour: v #1c1830
+grid:
+.....................a..........bccddef.........
+....................aga.........bdcddef.........
+...................agghaa.......bdddeef.........
+............i.....aggghhha......bdddeef...bbb...
+..................aggghhhja.....bddeeef.bbccdf..
+.................aggggghhjjaa...beeekefbcccdef..
+..bbbbb..........aggggghhhhhha...fffff.bdllleb..
+.bcccddf........agggggghhhhhhja........bddddeef.
+.bcccdef.......aggggggghhhhhhjja........mllleef.
+.bdcdeef.......aggggggghhhhhhjjja.......bdeeeef.
+.bdddeef......agggggggghhhhhhjjjjn......beeeff..
+.bddeeef.....agggoooooooooohhjjjja.......fff....
+.beeekef.....agoooooooooooooojjjjja...i.........
+..fffff.....agoooooooooooooooojjjjjn............
+...........agoooooooooooooooooojjjja............
+..bbb......aoooooooooooooooooooojjjjn.....bbbbb.
+bbccdf....agooppooooooooppoooooojjjja....bcccddf
+cccdef....agoopqppoooooopqppoooojjjjja...bcccdef
+dllleb...aggoopqqrppoooopqqrppoojjjjjja..bdcdeef
+ddddeef.agggooprrsqpooooprrsqpoojhhhjjja.bdddeef
+mllleef.agggooppttppooooopttpooohhhhhjjjabddeeef
+bdeeeef.agggooooppooooooooppoooohhhhhjjjjbeeekef
+beeeff.aggggoooooooooooooooooooohhhhhjjjjafffff.
+.fff...ahggggoooooooooooooooooohhhhhjjjjjjn.....
+a......ahhggghouououououououoohhhhhjjjjjjvn.....
+ha.....ahggghhjououououououoohhhhhjjghjjvvn.....
+hhaaaaagggghhjjhhoooooooooojjjhhjjjgghhhvvn.....
+hhhggggggghhjjjghhhjjjjjjjjjjjjjjjggghhhhvaaaaa.
+jhjhhhhhhhjjjvvhhhjjjjjjjjjjjjjjjjhhhhhhhhggghhn
+hajhjjjjjjjjvvhhjjjjjjjjjjjjjjjjjjjjjjjhhhhhhjjn
+n.ajjjjjjjvvghhjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjvn.
+...nnaggggghhhjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjvn..
+.....ahgggghjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjnn...
+.....ahhghhjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjva....
+....agghijjgghhvvgghhvvgghhvvgghhvvgghhjgghhn...
+....agghjjvgghjvvgghjvvgghjvvgghjvvgghjvgghjn...
+....ahhhjvvhhhjvvhhhjvvhhhjvvhhhjvvhhhjvhhhjn...
+....ahhjjvvhhjjvvhhjjvvhhjjvvhhjjvvhhjjvhhjjn...
+....ahhjjnahhjjnahhjjnahhjjnahhjjnahhjjahhjjn...
+....ahhjn.ahhjn.ahhjn.ahhjn.ahhjn.ahhjnahhjn....
+....ahhjn.ahhjn.ahhjn.ahhjn.ahhjn.ahhjnahhjn....
+....ahjjn.ahhjn.ahjjn.ahhjn.ahjjn.ahhjnahjjn....
+....ahjn...ahjn.ahjn...ahjn.ahjn...ahjnahjn.....
+....ahjn...ahjn.ahjn...ahjn.ahjn...ahjnahjn.....
+....ahjn....ajn.ahjn....ajn.ahjn....ajnahjn.....
+....ajjn....ajn.ajjn....ajn.ajjn....ajnajjn.....
+.....nn......n...nn......n...nn......n..nn......
+................................................
+frame2:
+00|_____________________.__________.bbbbb._________
+01|____________________.a.__________c_c_d__________
+02|___________________.a_a..________cccd___________
+03|____________._____.a___aa.________c_______...___
+04|____________i____________a.________d____..bbb.__
+05|__bbbbb__________.a___h___a..____dd_e__.bb_cd___
+06|_bcccddf_________________jjaa.__beeekef_cccd_f__
+07|______e_________.a___________a.__fffff___lll_b._
+08|__d_de_________.a_____________a._______bdddd____
+09|___d___________________________a._______mlll____
+10|____e_________.a________________a._______d__eef_
+11|__ee_k_______.a__gggggghhhh______n____i_beeeff__
+12|_.fffff._______gg__________hh____a.___.__fff____
+13|__....._____.ag______________j____a.____________
+14|___________.ag________________j____n______bbbbb_
+15|__..._______g__________________j___a.____bcccddf
+16|..bbb.____.a__oo________oo__________n_________e_
+17|bb_cd__________poo_______poo________a.____d_de__
+18|cccd_f___.a_____ppoo______ppoo_______a.____d____
+19|_lll_b._.a_____qqrp______qqrp____jjj__a.____e___
+20|dddd___________rrsq_____prrsqp__j___j__a._ee_k__
+21|mlll__________ppttpp_____pttp___________a.fffff.
+22|_d__eef.a_______pp________pp_____________n....._
+23|beeeff__g___o__________________o____h____a._____
+24|.fff_____g___o_o_o_o_o_o_o_o__o____h_____j______
+25|a._______h__g_ououououououou_o____h_jj__j_______
+26|_a.....a___g_h_ou_u_u_u_u_uooh__hh_j__jj________
+27|__aaaaa___g_h____oooooooooo_______j_____v_n...._
+28|h_hggggggghh_jj___________________ggg____vaaaaa.
+29|jh__hhhhhh__j_v___________________hhhhh___ggghh_
+30|hajh______jjvv_________________________hhhhhhjjn
+31|n_ajjjjjjjvv________________________________jvn_
+32|___nn_g_____h______________________________jvn__
+33|_______gig__________________vvv_____________n___
+34|________hh___________jj_________________________
+35|_____________________jj_________________________
+36|___agg_j________gg_j_j______gg_j_______gg_j_____
+37|___ag___________g___________g__________g________
+38|___ah_j_n______ah_j_vvv____vh_j_n______h_j_n.___
+39|___ah_j______hjah_j__n___hjah_j______hjh_j______
+40|___ah_jn._.a_hjah_jn._.a_hjah_jn._.a_hjh_jn.____
+41|___ah__n._.a_hjah__n._.a_hjah__n._.a_hjh__n.____
+42|______________jn__________jn__________j_________
+43|___________.a__________.a__________.a___________
+44|______n._____h____n._____h____n._____h___n._____
+45|______n.__________n.__________n._________n._____
+46|______.___________.___________.__________.______

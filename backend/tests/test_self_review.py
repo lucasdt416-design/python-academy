@@ -16,7 +16,7 @@ from app.main import CONTENT, engine
 from test_profiles import sign_in
 from test_unit2_lessons import client  # noqa: F401
 
-LESSONS = ['py.when-not-oop', 'py.final-brief']
+LESSONS = ['py.when-not-oop', 'py.final-brief', 'py.final-milestones', 'py.final-review']
 GOOD = {
     'py.when-not-oop': {
         'data-only': 'The settings in my quiz program were one record read at the start, so a plain dict was enough there.',
@@ -29,6 +29,20 @@ GOOD = {
         'must': 'Show the word as underscores, take one letter at a time, explain bad guesses, stop after six misses, offer another round.',
         'not-yet': 'Hints that cost a try, and a two player mode.',
         'milestones': 'First the word prints as underscores, then one guess updates it, then the whole round ends with a win or a loss.',
+    },
+    'py.final-milestones': {
+        'workspace': 'Lockpick, with game.py for the play and words.txt holding the secret words to pick from.',
+        'first': 'It picks a word from my file and prints it as underscores with a space between each one.',
+        'test': 'mask(), with an assert for no guesses yet and another for a doubled letter like the two l in all.',
+        'stuck': 'My loop never ended after six misses because I reset the counter inside it; printing the counter each turn showed it.',
+        'next': 'Taking one letter at a time and refusing repeats, which works when a repeated letter prints a warning.',
+    },
+    'py.final-review': {
+        'tests': 'Seven asserts covering mask, is_open and problem_with, including empty guesses and repeated letters.',
+        'demo': 'My cousin played three rounds; she typed whole words at first and got confused by the plain error message.',
+        'fix': 'The message for a long guess now says type one letter at a time, because she kept typing full words.',
+        'readme': 'How to start a round, the rules about six misses, and where the word list file lives.',
+        'choice': 'I kept everything in one file instead of splitting modules, which was faster but makes game.py long and harder to scan.',
     },
 }
 

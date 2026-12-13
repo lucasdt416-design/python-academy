@@ -1,0 +1,413 @@
+'use client';
+// The game (/play): a top-down 2D world you walk tile by tile, Pokémon style. You wake up in your room,
+// go downstairs, get your first companion at Moss's lab, and set off. Lessons, battles and the boss all
+// happen inside the game; the story (game/story.ts) decides what happens when you talk, step or look.
+//
+// Drawing: a <canvas> at the Game Boy Advance's 240 x 160, scaled up by whole numbers with CSS so the
+// pixels stay square. The page allows no inline styles, so nothing here uses a style attribute; sizes are
+// classes, and the canvas draws everything inside itself.
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import AvatarPicture, {type Avatar} from '../avatar';
+import Adventure from '../adventure';
+import BossFight from '../boss-fight';
+import {useAccount, useCatalog, type Unit} from '../catalog-data';
+import {COMPANIONS, STARTERS, teamFor, spriteOf, formName, bondLevel, type CompanionId} from '../battle-rules';
+import {giftsIn, readJournal, recordMastery, type NpcId} from '../sidequests';
+import RegionPeople from '../npc-talk';
+import {playMusic, setSoundOn, sfx, soundOn, stopMusic} from '../sound';
+import {BIOMES, Px, TILE, TILES, paintPrefab, personFrames, type Facing, type Look} from './art';
+const toLook = (a: Avatar): Look => ({skin: a.skin, hair: a.hair, hair_colour: a.hair_colour, outfit: a.outfit, hat: a.hat ?? 'none', eyes: a.eyes ?? 'brown'});
+import {placeOf, setUnits, type Person, type Place} from './maps';
+import GameBattle, {type Foe, type LocalCard, type Outcome} from './battle';
+import {STORY, type Ctx} from './story';
+
+const VW = 15, VH = 10;                 // the view, in tiles
+const STEP_MS = 190, RUN_MS = 110;      // how long one step takes, walking and running (hold B / Shift)
+const SAVE_KEY = 'game.v1';
+const DIRS: Record<Facing, [number, number]> = {up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]};
+const KEYS: Record<string, Facing> = {ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right'};
+
+type Save = {place: string; x: number; y: number; dir: Facing; flags: string[]; starter: CompanionId | null};
+const NEW_GAME: Save = {place: 'bedroom', x: 3, y: 3, dir: 'down', flags: [], starter: null};
+function load(): Save { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null'); if (s && typeof s.place === 'string' && (placeOf(s.place) || /^town:\d+$/.test(s.place))) return {...NEW_GAME, ...s}; } catch { /* fresh */ } return {...NEW_GAME}; }
+function store(s: Save) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch { /* private mode */ } }
+
+type Actor = {id: string; x: number; y: number; dir: Facing; from?: {x: number; y: number}; t: number; ms: number; look: Look; name: string; wander?: boolean; nextWander: number};
+type Overlay = {kind: 'quests'; unit: string; npc: NpcId; done: () => void} | {kind: 'battle'; foe: Foe; cards?: LocalCard[]; canRun: boolean; done: (o: Outcome) => void} | {kind: 'lesson'; id: string; done: () => void} | {kind: 'boss'; id: string; done: () => void} | null;
+type Talk = {who: string | null; text: string; options?: string[]; done: (i: number) => void} | null;
+
+/** Pre-renders a place's ground and furniture: two frames (for water and swaying grass). */
+function renderPlace(p: Place, lit: (prefabIndex: number) => boolean): HTMLCanvasElement[] {
+ const b = BIOMES[p.biome];
+ return [0, 1].map(frame => {
+  const px = new Px(p.w * TILE, p.h * TILE);
+  const tile = new Px(TILE, TILE);
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+   tile.data.fill(0);
+   (TILES[p.rows[y][x]] ?? TILES['.']).paint(tile, x, y, b, frame, (dx, dy) => p.rows[y + dy]?.[x + dx] ?? (p.indoor ? '#' : 'T'));
+   for (let j = 0; j < TILE; j++) for (let i = 0; i < TILE; i++) { const k = (j * TILE + i) * 4; if (tile.data[k + 3]) px.set(x * TILE + i, y * TILE + j, [tile.data[k], tile.data[k + 1], tile.data[k + 2]]); }
+  }
+  p.prefabs.forEach((pf, n) => {
+   const art = paintPrefab({...pf, lit: lit(n)});
+   px.over(art, pf.x * TILE, pf.y * TILE);
+  });
+  return px.canvas();
+ });
+}
+
+export default function Game() {
+ const {user, awards, loading} = useAccount();
+ const {catalog} = useCatalog();
+ const student = user?.role === 'student';
+ const [save, setSave] = useState<Save | null>(null);
+ const [done, setDone] = useState<string[]>([]);
+ const [look, setLook] = useState<Avatar>({skin: 'peach', hair: 'short', hair_colour: 'brown', outfit: 'plum', item: 'none', outfit_style: 'tunic', hat: 'none', eyes: 'brown'});
+ const [talk, setTalk] = useState<Talk>(null), [overlay, setOverlay] = useState<Overlay>(null), [menu, setMenu] = useState<'main' | 'team' | 'map' | null>(null);
+ const [fade, setFade] = useState(false), [placeName, setPlaceName] = useState(''), [sound, setSound] = useState(false), [busy, setBusy] = useState(false);
+ const [bonds, setBonds] = useState<Partial<Record<CompanionId, number>>>({}), [tamed, setTamed] = useState<string[]>([]);
+ const canvas = useRef<HTMLCanvasElement>(null), wrap = useRef<HTMLDivElement>(null);
+ const state = useRef<{save: Save; me: Actor; pal: {x: number; y: number; from?: {x: number; y: number}; t: number; ms: number}; people: Actor[]; bg: HTMLCanvasElement[]; held: Facing[]; run: boolean; frames: Map<string, Record<Facing, HTMLCanvasElement[]>>; companions: Map<string, HTMLImageElement>; steps: number} | null>(null);
+ const lock = useRef(0);   // > 0 while a scene, talk or overlay has the controls
+ /** Where the player stands, on the root element (data-at), for tests and assistive tools. */
+ const mark = () => { const s = state.current; if (s && wrap.current) wrap.current.dataset.at = `${s.save.place}:${s.me.x},${s.me.y}:${s.me.dir}`; };
+
+ useEffect(() => { setSave(load()); setSound(soundOn()); }, []);
+ useEffect(() => { if (awards?.completed) setDone(awards.completed); }, [awards]);
+ useEffect(() => { if (student) fetch('/api/profile').then(r => r.ok ? r.json() : null).then(p => { if (p?.avatar) setLook(p.avatar); }).catch(() => {}); }, [student]);
+ useEffect(() => { if (student) fetch('/api/review').then(r => r.ok ? r.json() : null).then(s => { if (s) { setBonds(s.bonds ?? {}); setTamed(s.tamed ?? []); } }).catch(() => {}); }, [student]);
+ useEffect(() => { if (soundOn()) playMusic(0); return () => stopMusic(); }, []);
+
+ const units: Unit[] = useMemo(() => catalog?.courses.find(c => c.id === 'py')?.units ?? [], [catalog]);
+ setUnits(units);
+ const refresh = useCallback(async () => { try { const r = await fetch('/api/awards'); if (r.ok) { const a = await r.json(); if (a?.completed) { setDone(a.completed); return a.completed as string[]; } } } catch { /* offline */ } return null; }, []);
+ const doneRef = useRef(done); doneRef.current = done;
+ // Nothing moves until the account and the catalog have loaded, so lamps and people know what you've done.
+ const ready = useRef(false); ready.current = !loading && !!catalog && (!student || !!awards);
+ useEffect(() => { if (wrap.current) { wrap.current.dataset.ready = ready.current ? 'yes' : 'no'; wrap.current.dataset.busy = busy ? 'yes' : 'no'; } });
+
+ const team = useCallback((): CompanionId[] => {
+  const st = state.current?.save.starter ?? null;
+  if (!st) return ['pip'];
+  const t = teamFor(tamed.length, giftsIn(readJournal()), st);
+  return [st, ...t.filter(id => id !== st)];
+ }, [tamed]);
+
+ // ---------- the world
+ const enterPlace = useCallback((id: string, x: number, y: number, dir: Facing) => {
+  const s = state.current!; const p = placeOf(id)!;
+  s.save = {...s.save, place: id, x, y, dir};
+  s.me.x = x; s.me.y = y; s.me.dir = dir; s.me.from = undefined;
+  s.pal = {x: x - DIRS[dir][0], y: y - DIRS[dir][1], t: 0, ms: STEP_MS};
+  s.people = p.people.filter(n => visible(n, s.save.flags)).map(n => ({id: n.id, x: n.x, y: n.y, dir: n.dir, t: 0, ms: STEP_MS, look: n.look, name: n.name, wander: n.wander, nextWander: performance.now() + 2000 + Math.random() * 3000}));
+  s.bg = renderPlace(p, n => lampLit(p, n, doneRef.current));
+  setPlaceName(p.name); store(s.save);
+  mark();
+ }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+ useEffect(() => {
+  if (!save || state.current || (save.place.startsWith('town:') && !units.length)) return;
+  state.current = {save, pal: {x: save.x, y: save.y - 1, t: 0, ms: STEP_MS}, me: {id: 'player', x: save.x, y: save.y, dir: save.dir, t: 0, ms: STEP_MS, look: toLook(look), name: 'You', nextWander: 0}, people: [], bg: [], held: [], run: false, frames: new Map(), companions: new Map(), steps: 0};
+  enterPlace(save.place, save.x, save.y, save.dir);
+ }, [save, enterPlace, look, units.length]);
+ // Re-dress the player when their avatar loads, and re-light lamps when lessons finish.
+ useEffect(() => { if (state.current) { state.current.me.look = toLook(look); state.current.frames.delete('player'); } }, [look]);
+ useEffect(() => { const s = state.current; if (s) { const p = placeOf(s.save.place)!; s.bg = renderPlace(p, n => lampLit(p, n, done)); } }, [done]);
+
+ // ---------- the scene API the story uses
+ const ctx: Ctx = useMemo(() => {
+  const say = (who: string | null, text: string) => new Promise<void>(res => { sfx('blip'); setTalk({who, text, done: () => { setTalk(null); res(); }}); });
+  const ask = (text: string, options: string[], who: string | null = null) => new Promise<number>(res => setTalk({who, text, options, done: i => { setTalk(null); res(i); }}));
+  const actor = (id: string) => id === 'player' ? state.current!.me : state.current!.people.find(a => a.id === id);
+  const walk = async (id: string, path: Facing[]) => {
+   for (const d of path) {
+    const a = actor(id); if (!a) return;
+    if (id === 'player') { const s = state.current!; s.pal = {from: {x: s.pal.x, y: s.pal.y}, x: a.x, y: a.y, t: performance.now(), ms: STEP_MS}; }
+    a.dir = d; a.from = {x: a.x, y: a.y}; a.x += DIRS[d][0]; a.y += DIRS[d][1]; a.t = performance.now(); a.ms = STEP_MS;
+    await new Promise(r => window.setTimeout(r, STEP_MS + 10));
+    a.from = undefined;
+   }
+   if (id === 'player') { const s = state.current!; s.save = {...s.save, x: s.me.x, y: s.me.y, dir: s.me.dir}; store(s.save); mark(); }
+  };
+  const c: Ctx = {
+   say, ask, walk,
+   face: (id, dir) => { const a = actor(id); if (a) a.dir = dir; },
+   approach: async id => {
+    const a = actor(id), me = state.current!.me; if (!a) return;
+    const n = Math.abs(me.x - a.x) + Math.abs(me.y - a.y) - 1;
+    if (n > 0) await walk(id, Array(n).fill(a.dir));
+    c.faceEachOther(id); me.dir = a.dir === 'up' ? 'down' : a.dir === 'down' ? 'up' : a.dir === 'left' ? 'right' : 'left'; mark();
+   },
+   faceEachOther: (id) => { const a = actor(id), me = state.current!.me; if (!a) return; const dx = me.x - a.x, dy = me.y - a.y; a.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); },
+   has: f => !!state.current?.save.flags.includes(f),
+   set: f => { const s = state.current!; if (!s.save.flags.includes(f)) { s.save = {...s.save, flags: [...s.save.flags, f]}; store(s.save); } s.people = s.people.concat(placeOf(s.save.place)!.people.filter(n => visible(n, s.save.flags) && !s.people.some(a => a.id === n.id)).map(n => ({id: n.id, x: n.x, y: n.y, dir: n.dir, t: 0, ms: STEP_MS, look: n.look, name: n.name, wander: n.wander, nextWander: performance.now() + 3000}))); },
+   unset: f => { const s = state.current!; s.save = {...s.save, flags: s.save.flags.filter(x => x !== f)}; store(s.save); s.people = s.people.filter(a => { const n = placeOf(s.save.place)!.people.find(p => p.id === a.id); return !n || visible(n, s.save.flags); }); },
+   place: () => state.current!.save.place,
+   at: () => ({x: state.current!.me.x, y: state.current!.me.y}),
+   warp: async (to, x, y, dir) => { setFade(true); await new Promise(r => window.setTimeout(r, 260)); enterPlace(to, x, y, dir); await new Promise(r => window.setTimeout(r, 60)); setFade(false); },
+   battle: (foe, opts = {}) => new Promise<Outcome>(res => { sfx('encounter'); setFade(true); window.setTimeout(() => { setFade(false); setOverlay({kind: 'battle', foe, cards: opts.cards, canRun: opts.canRun ?? foe.kind === 'wild', done: o => { setOverlay(null); res(o); }}); }, 420); }),
+   lesson: id => new Promise<void>(res => setOverlay({kind: 'lesson', id, done: () => { setOverlay(null); res(); }})),
+   boss: id => new Promise<void>(res => setOverlay({kind: 'boss', id, done: () => { setOverlay(null); res(); }})),
+   quests: (unit, npc) => new Promise<void>(res => setOverlay({kind: 'quests', unit, npc: npc as NpcId, done: () => { setOverlay(null); res(); }})),
+   lamps: () => placeOf(state.current!.save.place)!.prefabs.filter(pf => pf.kind === 'lamp' && pf.lesson).map(pf => {
+    const lesson = pf.lesson!; const u = units.find(x => x.lessons.some(l => l.id === lesson));
+    return {id: lesson, title: u?.lessons.find(l => l.id === lesson)?.title ?? lesson};
+   }),
+   refresh: async () => (await refresh()) ?? doneRef.current,
+   done: () => doneRef.current,
+   starter: () => state.current?.save.starter ?? null,
+   setStarter: id => { const s = state.current!; s.save = {...s.save, starter: id}; store(s.save); try { localStorage.setItem('arena.starter', id); } catch { /* fine */ } },
+   team: () => team(),
+   student: () => student,
+   units: () => units,
+   sfx, wait: ms => new Promise(r => window.setTimeout(r, ms)),
+   redraw: () => { const s = state.current!; const p = placeOf(s.save.place)!; s.bg = renderPlace(p, n => lampLit(p, n, doneRef.current)); },
+  };
+  return c;
+ }, [enterPlace, refresh, team, student, units]);
+
+ /** Runs a story scene with the controls locked. */
+ const scene = useCallback(async (fn: () => Promise<void> | void) => {
+  lock.current++; setBusy(true);
+  try { await fn(); } finally { lock.current--; if (!lock.current) setBusy(false); if (state.current) state.current.held = []; }
+ }, []);
+
+ // The opening scene, once.
+ const introStarted = useRef(false);
+ useEffect(() => {
+  if (!save || !ready.current || !state.current || introStarted.current) return;
+  introStarted.current = true;
+  // a new game opens with the wake-up scene; a saved one picks up where you are (the place's own scene, if it has one waiting)
+  if (!state.current.save.flags.includes('woke')) void scene(() => STORY.intro(ctx));
+  else void scene(() => STORY.enter(ctx, state.current!.save.place));
+ }, [save, loading, catalog, awards, placeName, ctx, scene]);
+
+ // ---------- moving, looking, stepping
+ const blocked = useCallback((x: number, y: number, who?: Actor) => {
+  const s = state.current!, p = placeOf(s.save.place)!;
+  if (x < 0 || y < 0 || x >= p.w || y >= p.h) return true;
+  if (TILES[p.rows[y][x]]?.solid) return true;
+  if (p.prefabs.some(pf => pf.solid.some(([a, b]) => a === x && b === y))) return true;
+  if (p.spots.some(sp => sp.x === x && sp.y === y && sp.id.startsWith('starter') && !s.save.starter)) return true;
+  if (s.people.some(a => a !== who && ((a.x === x && a.y === y) || (a.from && a.from.x === x && a.from.y === y)))) return true;
+  if (who !== s.me && s.me.x === x && s.me.y === y) return true;
+  return false;
+ }, []);
+
+ const afterStep = useCallback(async () => {
+  const s = state.current!, p = placeOf(s.save.place)!;
+  s.save = {...s.save, x: s.me.x, y: s.me.y, dir: s.me.dir};
+  mark();
+  if (++s.steps % 8 === 0) store(s.save);
+  const warp = p.warps.find(w => w.x === s.me.x && w.y === s.me.y);
+  if (warp) { await scene(async () => { sfx('select'); await ctx.warp(warp.to, warp.tx, warp.ty, warp.dir); await STORY.enter(ctx, warp.to); }); return; }
+  const trig = p.triggers.find(t => s.me.x >= t.x && s.me.x < t.x + t.w && s.me.y >= t.y && s.me.y < t.y + t.h);
+  if (trig) { await scene(() => STORY.trigger(ctx, trig.id)); return; }
+  // trainers who see you
+  for (const a of s.people) {
+   const [dx, dy] = DIRS[a.dir];
+   for (let k = 1; k <= 4; k++) {
+    const tx = a.x + dx * k, ty = a.y + dy * k;
+    if (blocked(tx, ty, a) && !(tx === s.me.x && ty === s.me.y)) break;
+    if (tx === s.me.x && ty === s.me.y) { if (STORY.sees(ctx, a.id)) { await scene(async () => { sfx('encounter'); await STORY.spotted(ctx, a.id); }); return; } break; }
+   }
+  }
+  if (TILES[p.rows[s.me.y][s.me.x]]?.tall && p.wild && Math.random() < 0.13) await scene(() => STORY.wild(ctx, p.wild!));
+ }, [blocked, ctx, scene]);
+
+ const interact = useCallback(async () => {
+  const s = state.current!, p = placeOf(s.save.place)!;
+  const [dx, dy] = DIRS[s.me.dir], fx = s.me.x + dx, fy = s.me.y + dy;
+  // across a counter, you talk to whoever stands behind it
+  const counter = p.prefabs.some(pf => pf.kind === 'counter' && pf.solid.some(([a, b]) => a === fx && b === fy));
+  const person = s.people.find(a => a.x === fx && a.y === fy) ?? (counter ? s.people.find(a => a.x === fx + dx && a.y === fy + dy) : undefined);
+  if (person) { await scene(async () => { ctx.faceEachOther(person.id); await STORY.talk(ctx, person.id); }); return; }
+  const sign = p.signs.find(g => g.x === fx && g.y === fy);
+  if (sign) { await scene(() => ctx.say(null, sign.text)); return; }
+  const spot = p.spots.find(g => g.x === fx && g.y === fy);
+  if (spot) { await scene(() => STORY.spot(ctx, spot.id)); return; }
+  if (TILES[p.rows[fy]?.[fx]]?.water) await scene(() => ctx.say(null, 'The water is clear and cold. Something silver darts past.'));
+ }, [ctx, scene]);
+
+ // ---------- input
+ useEffect(() => {
+  const down = (e: KeyboardEvent) => {
+   const s = state.current; if (!s) return;
+   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+   if (overlay) return;
+   if (talk) { if (!talk.options && (k === 'Enter' || k === ' ' || k === 'z' || k === 'e')) { e.preventDefault(); talk.done(0); } return; }
+   if (menu) { if (k === 'Escape' || k === 'x') { e.preventDefault(); setMenu(null); } return; }
+   if (KEYS[k]) { e.preventDefault(); if (!s.held.includes(KEYS[k])) s.held.unshift(KEYS[k]); }
+   else if (k === 'Shift' || k === 'x') s.run = true;
+   else if ((k === 'Enter' || k === ' ' || k === 'z' || k === 'e') && ready.current && !lock.current && !s.me.from) { e.preventDefault(); void interact(); }
+   else if ((k === 'Escape' || k === 'm') && !lock.current) { e.preventDefault(); setMenu('main'); }
+  };
+  const up = (e: KeyboardEvent) => {
+   const s = state.current; if (!s) return;
+   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+   if (KEYS[k]) s.held = s.held.filter(d => d !== KEYS[k]);
+   if (k === 'Shift' || k === 'x') s.run = false;
+  };
+  window.addEventListener('keydown', down); window.addEventListener('keyup', up);
+  return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
+ }, [talk, overlay, menu, interact]);
+
+ // ---------- the frame loop
+ useEffect(() => {
+  let raf = 0, pressed = 0;
+  const frameOf = (a: Actor) => {
+   const s = state.current!;
+   if (!s.frames.has(a.id)) s.frames.set(a.id, personFrames(a.look));
+   return s.frames.get(a.id)!;
+  };
+  const tick = (now: number) => {
+   raf = requestAnimationFrame(tick);
+   const s = state.current, cv = canvas.current; if (!s || !cv || !s.bg.length) return;
+   const g = cv.getContext('2d')!; g.imageSmoothingEnabled = false;
+   const p = placeOf(s.save.place)!;
+   // the player steps when a direction is held and nothing else has the controls
+   const free = ready.current && !lock.current && !talk && !overlay && !menu;
+   if (s.me.from && now - s.me.t >= s.me.ms) { s.me.from = undefined; if (free) void afterStep(); }
+   if (free && !s.me.from && s.held.length) {
+    const d = s.held[0];
+    if (s.me.dir !== d && !pressed) { s.me.dir = d; pressed = now; mark(); }
+    else if (!pressed || now - pressed > 70) {
+     s.me.dir = d;
+     const nx = s.me.x + DIRS[d][0], ny = s.me.y + DIRS[d][1];
+     if (!blocked(nx, ny, s.me)) { s.pal = {from: {x: s.pal.x, y: s.pal.y}, x: s.me.x, y: s.me.y, t: now, ms: s.run ? RUN_MS : STEP_MS}; s.me.from = {x: s.me.x, y: s.me.y}; s.me.x = nx; s.me.y = ny; s.me.t = now; s.me.ms = s.run ? RUN_MS : STEP_MS; }
+     else if (!s.me.from && now - (s.me.t || 0) > 300) { s.me.t = now; sfx('blip'); }
+    }
+   }
+   if (!s.held.length) pressed = 0;
+   // people who wander take a step now and then
+   for (const a of s.people) {
+    if (a.from && now - a.t >= a.ms) a.from = undefined;
+    if (a.wander && !a.from && free && now > a.nextWander) {
+     a.nextWander = now + 1500 + Math.random() * 3500;
+     const d = (['up', 'down', 'left', 'right'] as Facing[])[Math.floor(Math.random() * 4)];
+     a.dir = d;
+     const nx = a.x + DIRS[d][0], ny = a.y + DIRS[d][1];
+     const home = p.people.find(n => n.id === a.id)!;
+     if (Math.abs(nx - home.x) <= 2 && Math.abs(ny - home.y) <= 2 && !blocked(nx, ny, a) && !p.warps.some(w => w.x === nx && w.y === ny)) { a.from = {x: a.x, y: a.y}; a.x = nx; a.y = ny; a.t = now; a.ms = STEP_MS * 1.4; }
+    }
+   }
+   // where everyone is drawn, in pixels
+   const posOf = (a: Actor) => { if (!a.from) return {x: a.x * TILE, y: a.y * TILE, k: 0}; const k = Math.min(1, (now - a.t) / a.ms); return {x: (a.from.x + (a.x - a.from.x) * k) * TILE, y: (a.from.y + (a.y - a.from.y) * k) * TILE, k}; };
+   const me = posOf(s.me);
+   const W = p.w * TILE, H = p.h * TILE, vw = VW * TILE, vh = VH * TILE;
+   const cx = W <= vw ? (W - vw) / 2 : Math.max(0, Math.min(W - vw, me.x + 8 - vw / 2));
+   const cy = H <= vh ? (H - vh) / 2 : Math.max(0, Math.min(H - vh, me.y + 8 - vh / 2));
+   const ox = Math.round(-cx), oy = Math.round(-cy);
+   g.fillStyle = p.indoor ? '#1c1a2a' : '#2a3a2a'; g.fillRect(0, 0, vw, vh);
+   g.drawImage(s.bg[Math.floor(now / 600) % 2], ox, oy);
+   // companions waiting on the lab's pedestals
+   if (p.id === 'lab' && !s.save.starter) for (const sp of p.spots) {
+    const id = sp.id.split(':')[1]; if (!STARTERS.includes(id as CompanionId)) continue;
+    let img = s.companions.get(id); if (!img) { img = new Image(); img.src = `/battle/${id}.svg`; s.companions.set(id, img); }
+    if (img.complete) { const bob = Math.floor(now / 500) % 2; g.drawImage(img, ox + sp.x * TILE - 2, oy + sp.y * TILE - 9 - bob, 20, 20); }
+   }
+   // your lead companion trots behind you once you have one
+   const lead = s.save.starter ? (team()[0] ?? s.save.starter) : null;
+   type Draw = {y: number; draw: () => void};
+   const draws: Draw[] = [];
+   if (lead && !(s.pal.x === s.me.x && s.pal.y === s.me.y)) {
+    let img = s.companions.get('pal:' + lead); if (!img) { img = new Image(); img.src = spriteOf(lead, bondLevel(bonds[lead] ?? 0)); s.companions.set('pal:' + lead, img); }
+    const k = s.pal.from ? Math.min(1, (now - s.pal.t) / s.pal.ms) : 1; if (k >= 1) s.pal.from = undefined;
+    const px = ((s.pal.from ? s.pal.from.x + (s.pal.x - s.pal.from.x) * k : s.pal.x)) * TILE, py = ((s.pal.from ? s.pal.from.y + (s.pal.y - s.pal.from.y) * k : s.pal.y)) * TILE;
+    const hop = s.pal.from && k < .5 ? 2 : Math.floor(now / 400) % 2;
+    const im = img;
+    draws.push({y: py, draw: () => { if (!im.complete) return; g.fillStyle = 'rgba(20,20,40,.25)'; g.fillRect(ox + px + 3, oy + py + 13, 10, 3); g.drawImage(im, ox + px - 1, oy + py - 3 - hop, 18, 18); }});
+   }
+   // people, you and your companion, back to front
+   for (const {a, x, y, k} of [...s.people, s.me].map(a => ({a, ...posOf(a)}))) draws.push({y, draw: () => {
+    const fr = frameOf(a)[a.dir], step = a.from ? (k < .5 ? 1 + (Math.floor((a.from.x + a.from.y)) % 2) : 0) : 0;
+    const bob = a.from && k < .5 ? 1 : 0;
+    g.fillStyle = 'rgba(20,20,40,.25)'; g.fillRect(ox + x + 3, oy + y + 13, 10, 3);
+    g.drawImage(fr[step], ox + x, oy + y - 5 - bob);
+    // tall grass hides your feet
+    const tx = Math.round(x / TILE), ty = Math.round(y / TILE);
+    if (TILES[p.rows[ty]?.[tx]]?.tall) g.drawImage(s.bg[Math.floor(now / 600) % 2], tx * TILE, ty * TILE + 9, TILE, 7, ox + tx * TILE, oy + ty * TILE + 9, TILE, 7);
+   }});
+   draws.sort((u, v) => u.y - v.y).forEach(d => d.draw());
+   // a "!" over anyone with something new to say
+   for (const a of s.people) if (STORY.marked(ctx, a.id)) { const q = posOf(a); g.fillStyle = '#ffd84a'; g.fillRect(ox + q.x + 6, oy + q.y - 15, 4, 7); g.fillRect(ox + q.x + 6, oy + q.y - 7, 4, 2); g.strokeStyle = '#1c1a2a'; g.strokeRect(ox + q.x + 5.5, oy + q.y - 15.5, 5, 8); }
+  };
+  raf = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(raf);
+ }, [talk, overlay, menu, blocked, afterStep, ctx, team, bonds]);
+
+ // ---------- on-screen pad for touch
+ const hold = (d: Facing, on: boolean) => { const s = state.current; if (!s) return; s.held = on ? [d, ...s.held.filter(x => x !== d)] : s.held.filter(x => x !== d); };
+
+ if (!save) return <div className="gw-root gw-loading" role="status">Loading…</div>;
+ const starter = state.current?.save.starter ?? save.starter;
+ return <div className="gw-root" ref={wrap}>
+  <div className="gw-screen">
+   <canvas ref={canvas} className="gw-canvas" width={VW * TILE} height={VH * TILE} role="img" aria-label={`${placeName}. Arrow keys or WASD to walk, Z or Enter to talk and look, Escape for the menu.`}/>
+   {fade && <div className="gw-fade" aria-hidden="true"/>}
+   <p className="gw-place" aria-live="polite">{placeName}</p>
+  </div>
+
+  {talk && <div className="gw-talk" role="dialog" aria-modal="true" aria-labelledby="gw-talk-who">
+   <p className="gw-who" id="gw-talk-who">{talk.who ?? ''}</p>
+   <p className="gw-text">{talk.text}</p>
+   {talk.options ? <div className="gw-choices">{talk.options.map((o, i) => <button key={o} type="button" className="gw-choice" autoFocus={i === 0} onClick={() => { sfx('select'); talk.done(i); }}>{o}</button>)}</div>
+    : <button type="button" className="gw-next" autoFocus onClick={() => talk.done(0)} aria-label="Next">▼</button>}
+  </div>}
+
+  <div className="gw-pad" aria-hidden="true">
+   {(['up', 'left', 'right', 'down'] as Facing[]).map(d => <button key={d} type="button" tabIndex={-1} className={'gw-dir ' + d} onPointerDown={() => hold(d, true)} onPointerUp={() => hold(d, false)} onPointerLeave={() => hold(d, false)}>{d === 'up' ? '▲' : d === 'down' ? '▼' : d === 'left' ? '◀' : '▶'}</button>)}
+  </div>
+  <div className="gw-ab">
+   <button type="button" className="gw-a" onClick={() => { if (talk && !talk.options) talk.done(0); else if (!lock.current) void interact(); }}>A</button>
+   <button type="button" className="gw-menu-btn" disabled={busy || !!talk} onClick={() => setMenu('main')}>Menu</button>
+  </div>
+
+  {menu === 'main' && <div className="gw-menu" role="dialog" aria-modal="true" aria-label="Menu">
+   <ul>
+    <li><button type="button" autoFocus onClick={() => setMenu('team')} disabled={!starter}>Team</button></li>
+    {state.current?.save.flags.includes('town-map') && <li><button type="button" onClick={() => setMenu('map')}>Town Map</button></li>}
+    <li><button type="button" aria-pressed={sound} onClick={() => { setSoundOn(!sound); setSound(!sound); if (!sound) playMusic(0); }}>Sound: {sound ? 'on' : 'off'}</button></li>
+    <li><a href="/courses">All courses</a></li>
+    <li><button type="button" onClick={() => setMenu(null)}>Close</button></li>
+   </ul>
+  </div>}
+  {menu === 'team' && <div className="gw-menu wide" role="dialog" aria-modal="true" aria-label="Team">
+   <h2>Your team</h2>
+   <ul className="gw-team">{team().map(id => { const lvl = bondLevel(bonds[id] ?? 0); return <li key={id}><img className="sprite" src={spriteOf(id, lvl)} alt=""/><strong>{formName(id, lvl)}</strong><small>{COMPANIONS[id].about}</small></li>; })}</ul>
+   <button type="button" autoFocus onClick={() => setMenu('main')}>Back</button>
+  </div>}
+  {menu === 'map' && <div className="gw-menu wide" role="dialog" aria-modal="true" aria-label="Town Map">
+   <h2>Town Map</h2>
+   <img className="gw-map" src="/world/map.svg" alt="The archipelago: Firstlight Village in the south-west, the other towns still grey."/>
+   <button type="button" autoFocus onClick={() => setMenu('main')}>Back</button>
+  </div>}
+
+  {overlay?.kind === 'battle' && <GameBattle foe={overlay.foe} team={team()} bonds={bonds} player={look} cards={overlay.cards} canRun={overlay.canRun} onEnd={o => window.setTimeout(() => overlay.done(o), 300)}/>}
+  {overlay?.kind === 'lesson' && <div className="gw-overlay" role="dialog" aria-modal="true" aria-label="Lesson">
+   <div className="gw-overlay-bar"><strong>Lesson</strong><button type="button" className="btn small" onClick={overlay.done}>Back to the game</button></div>
+   <div className="gw-overlay-body wrap"><Adventure key={overlay.id} preview={!student} lessonId={overlay.id} onSaved={() => void refresh()}/></div>
+  </div>}
+  {overlay?.kind === 'quests' && <div className="gw-overlay" role="dialog" aria-modal="true" aria-label="Sidequests">
+   <div className="gw-overlay-bar"><strong>Sidequest</strong><button type="button" className="btn small" onClick={overlay.done}>Back to the game</button></div>
+   <div className="gw-overlay-body wrap"><RegionPeople unit={overlay.unit} region={doneOf(units, overlay.unit, done)} journal={readJournal()} first={overlay.npc} onMastered={q => recordMastery(readJournal(), q.id)}/></div>
+  </div>}
+  {overlay?.kind === 'boss' && <div className="gw-overlay" role="dialog" aria-modal="true" aria-label="Boss fight">
+   <div className="gw-overlay-bar"><strong>Hushwarden</strong><button type="button" className="btn small" onClick={overlay.done}>Back to the game</button></div>
+   <div className="gw-overlay-body wrap"><BossFight key={overlay.id} id={overlay.id}/></div>
+  </div>}
+ </div>;
+}
+
+function visible(n: Person, flags: string[]) { return (!n.when || flags.includes(n.when)) && (!n.unless || !flags.includes(n.unless)); }
+/** A lamp prefab is lit once the lesson it stands for is finished. */
+function lampLit(p: Place, n: number, done: string[]): boolean {
+ const pf = p.prefabs[n];
+ return pf.kind === 'lamp' && !!pf.lesson && done.includes(pf.lesson);
+}
+
+/** How far a unit has got: open, started or done. */
+function doneOf(units: Unit[], unit: string, done: string[]): 'open' | 'started' | 'done' {
+ const u = units.find(x => x.id === unit); if (!u) return 'open';
+ const n = u.lessons.filter(l => done.includes(l.id)).length;
+ return n === u.lessons.length && n ? 'done' : n ? 'started' : 'open';
+}

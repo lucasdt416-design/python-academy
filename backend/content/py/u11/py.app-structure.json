@@ -1,0 +1,270 @@
+{
+  "id": "py.app-structure",
+  "version": 1,
+  "course": "py",
+  "unit": "py.u11",
+  "title": "Split the app",
+  "concept": "App structure · rules in one module, talking to people in another",
+  "description": "The planner gets two files: one that keeps the plan and its rules, and one that talks to you.",
+  "badge": {
+    "id": "py.badge.app-builder",
+    "version": 1,
+    "title": "App builder",
+    "category": "practice"
+  },
+  "tasks": [
+    {
+      "id": "py.app-structure.discover",
+      "type": "discover",
+      "title": "Who talks, and who thinks",
+      "body": "As a program grows, give each file one job. One file holds the data and the rules: it works things out and returns answers. Another file talks to people: it asks with input() and answers with print().\n\nThe rules file never asks or prints, so it can be tested on its own and reused, for example behind a web page instead of a keyboard.",
+      "detail": "main.py imports the functions it needs with from tasks import add, finish, summary, and calls them like its own.\n\nA function that returns None is saying there was no answer. The part that talks to people decides what to say about it."
+    },
+    {
+      "id": "py.app-structure.example",
+      "type": "example",
+      "code": "# main.py talks to the player; scores.py only works things out\nfrom scores import best, average\n\nscores = []\nfor n in range(int(input(\"How many games? \"))):\n    scores.append(int(input(\"Score? \")))\nprint(\"Best:\", best(scores))\nprint(\"Average:\", average(scores))",
+      "output": "Best: 40\nAverage: 25.0",
+      "note": "scores.py only works things out and returns the answers. main.py asks for the scores and prints the results. Neither file needs to know how the other does its job.",
+      "inputs": [
+        "3",
+        "10",
+        "40",
+        "25"
+      ],
+      "modules": {
+        "scores.py": "# Working things out: nothing here asks or prints\ndef best(scores):\n    return max(scores) if scores else 0\n\ndef average(scores):\n    return sum(scores) / len(scores) if scores else 0\n"
+      }
+    },
+    {
+      "id": "py.app-structure.predict",
+      "type": "predict",
+      "question": "If there were 0 games, what would the last line be?",
+      "options": [
+        "Average: 0",
+        "Average: 0.0",
+        "An error: there is nothing to divide by"
+      ],
+      "answer": 0,
+      "why": "average() checks for an empty list first and returns 0, so nothing is divided by zero."
+    },
+    {
+      "id": "py.app-structure.guided",
+      "type": "guided",
+      "prompt": "Predict, then run: try 0 games. Then add a third function to scores.py that returns how many scores there are, and print its answer from main.py."
+    },
+    {
+      "id": "py.app-structure.challenge",
+      "type": "challenge",
+      "prompt": "Split the planner into two files. tasks.py holds the plan and its rules, and never uses input() or print(). main.py talks to the person. Each task is a list of its text and whether it is done, like [\"milk\", False].\n\n1. In tasks.py, write add(tasks, text), which adds the task and returns its number.\n2. Also write finish(tasks, number), which marks that task done and returns its text, or returns None when there is no such task.\n3. Also write summary(tasks), which returns how many tasks are done and how many there are.\n4. In main.py, start with from tasks import add, finish, summary. Read commands until quit, which prints bye.\n5. add prints added and the number. done prints done: and the task, no task and the number, or done needs a number when what follows is not a whole number. stats prints like 1 of 2 done.",
+      "starter": "from tasks import add, finish, summary\n\ntasks = []\n",
+      "modules": {
+        "tasks.py": "# The planner's data and rules: no input(), no print()\n"
+      },
+      "hints": [
+        "Start in tasks.py: each function takes the list of tasks and returns what main.py needs to say, without printing it.",
+        "Keep each task as [text, False]. finish() checks that the number is from 1 to the number of tasks; summary() counts the tasks whose second item is True.",
+        "With other names: def total_weight(items): then return sum(weight for name, weight in items), and in the other file print(\"Pack weighs\", total_weight(pack))."
+      ],
+      "error_hints": [
+        {
+          "tags": [
+            "NameError"
+          ],
+          "text": "main.py can only use what it imports. Start it with from tasks import add, finish, summary, and spell each name the same in both files."
+        },
+        {
+          "tags": [
+            "py.app-structure.case.session"
+          ],
+          "text": "Adding milk and bread, then done 2 and stats: added 1, added 2, done: bread, 1 of 2 done, then bye."
+        },
+        {
+          "tags": [
+            "py.app-structure.case.add"
+          ],
+          "text": "add([], \"rope\") should return 1: the number of the task just added. main.py is the one that prints it."
+        },
+        {
+          "tags": [
+            "py.app-structure.case.finish"
+          ],
+          "text": "finish() should return the task's text, like \"b\" for task 2, not True and not None."
+        },
+        {
+          "tags": [
+            "py.app-structure.case.quiet"
+          ],
+          "text": "finish() printed something. Nothing in tasks.py prints: return the text, and let main.py print done: and the task."
+        },
+        {
+          "tags": [
+            "py.app-structure.case.summary"
+          ],
+          "text": "summary() of three tasks with two done should return 2 and 3 together: the done count first, then the total."
+        },
+        {
+          "tags": [
+            "py.app-structure.case.mistakes"
+          ],
+          "text": "Check tasks that are not there, and a word where the number should be: each gets its own message, and the planner keeps going."
+        }
+      ],
+      "similar_example": {
+        "code": "def total_weight(items):\n    return sum(weight for name, weight in items)\n\npack = [(\"rope\", 4), (\"map\", 1)]\nprint(\"Pack weighs\", total_weight(pack))",
+        "note": "A function that works something out and returns it, and a line that prints the answer. Your planner keeps every such function in tasks.py, and every print() in main.py."
+      },
+      "other_ways": [
+        {
+          "code": "# tasks.py, written another way\ndef add(tasks, text):\n    tasks += [[text, False]]\n    return len(tasks)\n\ndef finish(tasks, number):\n    if number not in range(1, len(tasks) + 1):\n        return None\n    task = tasks[number - 1]\n    task[1] = True\n    return task[0]\n\ndef summary(tasks):\n    return sum(1 for task in tasks if task[1]), len(tasks)\n\n# main.py\ndef on_add(tasks, rest):\n    print(\"added\", add(tasks, rest))\n\ndef on_done(tasks, rest):\n    if not rest.isdigit():\n        print(\"done needs a number\")\n    elif finish(tasks, int(rest)) is None:\n        print(\"no task\", rest)\n    else:\n        print(\"done:\", tasks[int(rest) - 1][0])\n\ndef on_stats(tasks, rest):\n    done, total = summary(tasks)\n    print(done, \"of\", total, \"done\")\n\nACTIONS = {\"add\": on_add, \"done\": on_done, \"stats\": on_stats}\ntasks = []\nwhile True:\n    word, _, rest = input().partition(\" \")\n    if word == \"quit\":\n        print(\"bye\")\n        break\n    if word in ACTIONS:\n        ACTIONS[word](tasks, rest)",
+          "note": "Both files shown as one, with tasks.py first. finish() checks the number with range(), and main.py looks up each command's function by its word."
+        },
+        {
+          "code": "# tasks.py\ndef add(tasks, text):\n    tasks.append([text, False])\n    return len(tasks)\n\ndef finish(tasks, number):\n    if 1 <= number <= len(tasks):\n        tasks[number - 1][1] = True\n        return tasks[number - 1][0]\n    return None\n\ndef summary(tasks):\n    done = 0\n    for text, finished in tasks:\n        if finished:\n            done = done + 1\n    return done, len(tasks)\n\n# main.py\nplan = []\nline = input()\nwhile line != \"quit\":\n    parts = line.split(\" \", 1)\n    word, rest = parts[0], parts[1] if len(parts) > 1 else \"\"\n    if word == \"add\":\n        print(\"added\", add(plan, rest))\n    elif word == \"done\":\n        try:\n            number = int(rest)\n        except ValueError:\n            print(\"done needs a number\")\n        else:\n            text = finish(plan, number)\n            print(\"no task \" + rest if text is None else \"done: \" + text)\n    elif word == \"stats\":\n        print(\"{} of {} done\".format(*summary(plan)))\n    line = input()\nprint(\"bye\")",
+          "note": "Both files shown as one, with tasks.py first. main.py reads the first command before the loop and the next at the end of each turn, so it stops on quit without break."
+        }
+      ],
+      "input_labels": [
+        "Reply 1",
+        "Reply 2",
+        "Reply 3",
+        "Reply 4"
+      ],
+      "check": {
+        "cases": [
+          {
+            "id": "session",
+            "description": "two tasks, one finished, then the count",
+            "inputs": [
+              "add milk",
+              "add bread",
+              "done 2",
+              "stats",
+              "quit"
+            ],
+            "expected": "added 1\nadded 2\ndone: bread\n1 of 2 done\nbye"
+          },
+          {
+            "id": "add",
+            "description": "add() on an empty plan",
+            "inputs": [
+              "quit"
+            ],
+            "call": {
+              "function": "add",
+              "args": [
+                [],
+                "rope"
+              ],
+              "kwargs": {}
+            },
+            "returns": {
+              "value": 1
+            }
+          },
+          {
+            "id": "finish",
+            "description": "finish() on the second of two tasks",
+            "inputs": [
+              "quit"
+            ],
+            "call": {
+              "function": "finish",
+              "args": [
+                [
+                  [
+                    "a",
+                    false
+                  ],
+                  [
+                    "b",
+                    false
+                  ]
+                ],
+                2
+              ],
+              "kwargs": {}
+            },
+            "returns": {
+              "value": "b"
+            }
+          },
+          {
+            "id": "quiet",
+            "description": "finish() prints nothing",
+            "inputs": [
+              "quit"
+            ],
+            "call": {
+              "function": "finish",
+              "args": [
+                [
+                  [
+                    "a",
+                    false
+                  ]
+                ],
+                1
+              ],
+              "kwargs": {}
+            },
+            "expected": ""
+          },
+          {
+            "id": "summary",
+            "description": "summary() of three tasks, two finished",
+            "inputs": [
+              "quit"
+            ],
+            "call": {
+              "function": "summary",
+              "args": [
+                [
+                  [
+                    "a",
+                    true
+                  ],
+                  [
+                    "b",
+                    false
+                  ],
+                  [
+                    "c",
+                    true
+                  ]
+                ]
+              ],
+              "kwargs": {}
+            },
+            "returns": {
+              "value": [
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "id": "mistakes",
+            "description": "tasks that are not there, and a word for a number",
+            "inputs": [
+              "done 1",
+              "done x",
+              "add map",
+              "done 3",
+              "stats",
+              "quit"
+            ],
+            "expected": "no task 1\ndone needs a number\nadded 1\nno task 3\n0 of 1 done\nbye",
+            "visibility": "hidden"
+          }
+        ],
+        "time_limit_ms": 3000
+      },
+      "validator": {
+        "id": "browser-tests",
+        "version": 1
+      },
+      "version": 1
+    }
+  ]
+}

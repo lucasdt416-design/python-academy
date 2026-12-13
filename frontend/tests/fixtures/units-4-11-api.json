@@ -280,6 +280,13 @@
         "concept": "Input · asking again until the reply is valid",
         "description": "The bridge keeper keeps asking until the reply makes sense, and says what was wrong each time.",
         "badge": "Gatekeeper"
+       },
+       {
+        "id": "py.game-loop",
+        "title": "Play until it ends",
+        "concept": "Game loops · state that changes each turn until a win, a loss or a quit",
+        "description": "A practice lock: keep reading guesses until it opens, jams, or the player walks away.",
+        "badge": "Game master"
        }
       ]
      },
@@ -405,6 +412,13 @@
         "concept": "Files · coping with missing and bad data",
         "description": "Load the game's settings even when the file is missing or damaged, and say what was skipped.",
         "badge": "Data medic"
+       },
+       {
+        "id": "py.save-between-runs",
+        "title": "Keep it for next time",
+        "concept": "Saving · load at the start, save at the end, survive a missing or damaged file",
+        "description": "The game remembers how many times you played and your best score, even when its save file goes missing.",
+        "badge": "Game saver"
        }
       ]
      },
@@ -442,13 +456,41 @@
         "concept": "re · checking a shape, and its limits",
         "description": "Check usernames and times on the sign-up form: the right shape first, then values that make sense.",
         "badge": "Form checker"
+       },
+       {
+        "id": "py.multiline-strings",
+        "title": "Fill in the template",
+        "concept": "Templates · triple-quoted strings filled with format()",
+        "description": "Make an explorer's card from a template with gaps, the way a website builds every page from one layout.",
+        "badge": "Template maker"
+       },
+       {
+        "id": "py.html-as-text",
+        "title": "A page is text",
+        "concept": "HTML · tags, links and lists, built by Python as text",
+        "description": "Build an island guide's index page, with a link to each place, from a program.",
+        "badge": "Page builder"
+       },
+       {
+        "id": "py.escaping",
+        "title": "Safe to show",
+        "concept": "Escaping · text from people and files, made safe for a web page",
+        "description": "Visitors' comments go on the page as text, never as code, even when they look like tags.",
+        "badge": "Page guard"
+       },
+       {
+        "id": "py.command-loop",
+        "title": "Read the command",
+        "concept": "Command loops · split, check, choose, and explain what went wrong",
+        "description": "The planner takes commands like add milk and done 2, and says clearly what it could not do.",
+        "badge": "Command reader"
        }
       ]
      },
      {
       "id": "py.u11",
       "title": "Model a larger program",
-      "summary": "Classes and attributes, methods that change an object, objects built from other objects, and when a dictionary or a function does the job better.",
+      "summary": "Classes and attributes, methods that change an object, objects built from other objects, an app split into modules, and when a dictionary or a function does the job better.",
       "status": "released",
       "complete": true,
       "lessons": [
@@ -474,6 +516,13 @@
         "badge": "Outfitter"
        },
        {
+        "id": "py.app-structure",
+        "title": "Split the app",
+        "concept": "App structure · rules in one module, talking to people in another",
+        "description": "The planner gets two files: one that keeps the plan and its rules, and one that talks to you.",
+        "badge": "App builder"
+       },
+       {
         "id": "py.when-not-oop",
         "title": "Not everything needs a class",
         "concept": "Design · class, dictionary or function?",
@@ -485,9 +534,9 @@
      {
       "id": "py.u12",
       "title": "Final project",
-      "summary": "Plan, build, test, and explain a project of your own. Choosing and planning it opens first; building and reviewing it come next.",
+      "summary": "Plan, build, test, and explain a project of your own: choose it, build it in milestones, then test, show and review it.",
       "status": "released",
-      "complete": false,
+      "complete": true,
       "lessons": [
        {
         "id": "py.final-brief",
@@ -495,6 +544,20 @@
         "concept": "Planning · a brief before the build",
         "description": "Pick your final project, from a word game to a full app, and plan it: who it is for, what it must do, and what waits.",
         "badge": "Project planner"
+       },
+       {
+        "id": "py.final-milestones",
+        "title": "Build it in milestones",
+        "concept": "Planning · small steps you can run and show",
+        "description": "Build your project one milestone at a time, so there is always a version that works.",
+        "badge": "Milestone maker"
+       },
+       {
+        "id": "py.final-review",
+        "title": "Test it, show it, review it",
+        "concept": "Reviewing · tests, a demo and an honest look back",
+        "description": "Finish your project: make the tests pass, show it to someone, and explain what you built and why.",
+        "badge": "Project finisher"
        }
       ]
      }
@@ -3794,6 +3857,113 @@
     "course": "py",
     "unit": "py.u06",
     "check": "browser-tests"
+   },
+   {
+    "id": "py.game-loop",
+    "title": "Play until it ends",
+    "concept": "Game loops · state that changes each turn until a win, a loss or a quit",
+    "badge": "Game master",
+    "description": "A practice lock: keep reading guesses until it opens, jams, or the player walks away.",
+    "learnTitle": "One loop, many turns",
+    "learn": "A game is a loop. Each time round is one turn: read what the player does, change the game's state (a score, the tries used), then decide: keep playing, or stop.\n\nThe state lives in names made above the loop, like tries = 0, so they keep their values from one turn to the next.",
+    "detail": "A game can end in more than one way: a win, a loss, or the player quitting. Each ending needs its own break.\n\ncontinue skips the rest of this turn and starts the next one. Use it for a turn that should not count, like an empty reply.",
+    "example": "# Score points until you reach 10, or stop\nscore = 0\nturns = 0\nwhile True:\n    move = input(\"Move? \")\n    if move == \"rest\":\n        print(\"You rest.\")\n        continue\n    if move == \"stop\":\n        break\n    turns = turns + 1\n    score = score + int(move)\n    print(\"Score:\", score)\n    if score >= 10:\n        print(\"You win in\", turns, \"turns!\")\n        break\nprint(\"Game over\")",
+    "exampleOutput": "Score: 4\nYou rest.\nScore: 11\nYou win in 2 turns!\nGame over",
+    "exampleNote": "score and turns are made before the loop, so they remember every turn. rest uses continue, so it does not count as a turn. There are two ways out: stop, or reaching 10. Both reach Game over.",
+    "question": "With the moves 3 and then stop, what prints last?",
+    "options": [
+     "Game over",
+     "Score: 3",
+     "You win in 1 turns!"
+    ],
+    "answer": 0,
+    "why": "stop breaks out of the loop before any win, and Game over is the line after the loop, so it always prints last.",
+    "guided": "Predict, then run: try the moves rest, rest and 10. How many turns did it count? Then change the winning score to 15 and try 9 and then 9.",
+    "starter": "# The lock opens with the word key\n",
+    "challenge": "A practice lock opens with the word key. Keep reading guesses until the lock opens, the player types quit, or three wrong guesses jam it.\n\n1. For an empty guess, print say something. It does not count as a try.\n2. For quit, print you walked away and stop. It does not count as a try either.\n3. For key, print open, then the number of tries it took, counting this one, and stop.\n4. For any other guess, print wrong. After the third wrong guess, print the lock jams and stop.",
+    "hints": [
+     "Count the tries in a name that starts at 0 above the loop, and read one guess at the start of each turn.",
+     "Check the empty guess first and continue, so it is not counted. Check quit next. Only then add one to the tries, and check whether the guess is key.",
+     "With other names: if move == \"stop\": then break, and if score >= 10: print the win, then break."
+    ],
+    "inputs": [
+     "Guess 1",
+     "Guess 2",
+     "Guess 3"
+    ],
+    "exampleInputs": [
+     "4",
+     "rest",
+     "7"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "EOFError"
+      ],
+      "text": "Your loop asked for another guess after the game had ended. Every ending (open, quit and the jam) needs a break."
+     },
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "Give each name a value before the loop uses it, such as the count of tries, and spell it the same way every time."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.first"
+      ],
+      "text": "A first guess of key prints open, and then 1 on its own line."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.mixed"
+      ],
+      "text": "With door, an empty guess and key: wrong, say something, open, then 2. The empty guess was not a try."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.jam"
+      ],
+      "text": "Three wrong guesses: wrong three times, then the lock jams. Count only real guesses."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.quit"
+      ],
+      "text": "quit prints you walked away and ends the game, without counting a try."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.last-chance"
+      ],
+      "text": "Empty guesses do not count toward the jam either: two wrong guesses and an empty one still leave a last chance."
+     },
+     {
+      "tags": [
+       "py.game-loop.case.empties"
+      ],
+      "text": "Check two empty guesses in a row. Neither one is a try."
+     }
+    ],
+    "similarExample": {
+     "code": "moves = [\"\", \"left\", \"stop\", \"right\"]\nsteps = 0\nfor move in moves:\n    if move == \"\":\n        continue\n    if move == \"stop\":\n        print(\"stopped after\", steps, \"steps\")\n        break\n    steps = steps + 1",
+     "note": "The same idea over a fixed list of moves: continue skips an empty move, and break ends at stop. Your lock reads its guesses with input() instead, counts its tries, and has three ways to end."
+    },
+    "otherWays": [
+     {
+      "code": "tries = 0\nopened = False\nleaving = False\nwhile tries < 3 and not opened and not leaving:\n    guess = input(\"Guess: \")\n    if guess == \"\":\n        print(\"say something\")\n    elif guess == \"quit\":\n        print(\"you walked away\")\n        leaving = True\n    else:\n        tries += 1\n        if guess == \"key\":\n            opened = True\n            print(\"open\")\n            print(tries)\n        else:\n            print(\"wrong\")\nif tries == 3 and not opened:\n    print(\"the lock jams\")",
+      "note": "Instead of while True and break, the loop runs while the game is still going: fewer than three tries, not open, and the player has not quit. The jam is decided after the loop."
+     },
+     {
+      "code": "tries = 0\nguess = None\nwhile guess != \"key\" and tries < 3:\n    guess = input(\"Guess: \")\n    if guess == \"\":\n        print(\"say something\")\n        continue\n    if guess == \"quit\":\n        print(\"you walked away\")\n        break\n    tries += 1\n    print(\"open\" if guess == \"key\" else \"wrong\")\nif guess == \"key\":\n    print(tries)\nelif guess != \"quit\":\n    print(\"the lock jams\")",
+      "note": "The loop's own condition can carry the game: it keeps going until the word is right or the tries run out, and after the loop the program looks at how it ended."
+     }
+    ],
+    "course": "py",
+    "unit": "py.u06",
+    "check": "browser-tests"
    }
   ],
   "py.u07": [
@@ -5201,6 +5371,115 @@
     "course": "py",
     "unit": "py.u09",
     "check": "browser-tests"
+   },
+   {
+    "id": "py.save-between-runs",
+    "title": "Keep it for next time",
+    "concept": "Saving · load at the start, save at the end, survive a missing or damaged file",
+    "badge": "Game saver",
+    "description": "The game remembers how many times you played and your best score, even when its save file goes missing.",
+    "learnTitle": "A program forgets everything when it stops",
+    "learn": "Names and lists live only while the program runs. To remember something for next time, a program saves it to a file before it ends, and loads it again when it starts.\n\nThe pattern is always the same: load at the start, change the data while the program runs, save at the end.",
+    "detail": "The first time, there is no file yet: that is a FileNotFoundError, and the program starts from defaults.\n\nA file can also be damaged, half-written or edited by hand. A program that trusts its save file can crash on it, so check what you load before you use it.\n\nOn this page each run starts from the files the case gives, so a case can begin with a save, or without one.",
+    "example": "# Keep the best score between runs\nimport json\n\nscore = int(input(\"Score? \"))\ntry:\n    with open(\"best.json\") as f:\n        best = json.load(f)\nexcept FileNotFoundError:\n    best = 0\nif score > best:\n    best = score\n    print(\"New best!\")\nwith open(\"best.json\", \"w\") as f:\n    json.dump(best, f)\nprint(\"Best so far:\", best)",
+    "exampleOutput": "New best!\nBest so far: 45",
+    "exampleNote": "best.json holds a single number. Without the file, the best starts at 0. Whatever happens, the new best is written back with json.dump(), ready for the next run.",
+    "question": "If there were no best.json and the score were 10, what would the last line be?",
+    "options": [
+     "Best so far: 10",
+     "Best so far: 0",
+     "New best!"
+    ],
+    "answer": 0,
+    "why": "Without the file, best starts at 0. 10 is more than 0, so it becomes the best, and the last line shows it.",
+    "guided": "Predict, then run: change the score to 20, which is lower than the saved 30. Then take best.json away and run again: what does the program start from?",
+    "starter": "import json\n\nscore = int(input(\"Score? \"))\n",
+    "challenge": "The game keeps its record in save.json, like {\"plays\": 2, \"best\": 40}. Each run, the player types their score.\n\n1. If there is no save.json, print first game and start from 0 plays and a best of 0.\n2. If save.json is not JSON, or does not have whole numbers for plays and best, print save damaged, starting fresh and start from 0 and 0 too.\n3. Add one to plays. If the score is more than the best, it becomes the best: print new best!\n4. Save the record back to save.json.\n5. Then open save.json again, and print plays and best from what you read, like plays 3 and then best 40.",
+    "hints": [
+     "Load at the start and save at the end. Open the file inside try:, and keep the starting record, 0 plays and a best of 0, ready for when there is no file.",
+     "Two things can go wrong when loading: no file, which is a FileNotFoundError, and a file that is not a good save. json.load() raises a ValueError for text that is not JSON; raise one yourself when plays or best is missing or not a whole number, and handle both in one except ValueError:.",
+     "With other names: with open(\"player.json\") as f: then player = json.load(f), and at the end with open(\"player.json\", \"w\") as f: then json.dump(player, f)."
+    ],
+    "inputs": [
+     "Score"
+    ],
+    "exampleInputs": [
+     "45"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "FileNotFoundError"
+      ],
+      "text": "There is no save.json the first time. Open it inside try:, and catch FileNotFoundError to start a new record."
+     },
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "Give each name a value before you use it, and spell it the same way every time."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.first"
+      ],
+      "text": "With no save.json and a score of 25: first game, new best!, then plays 1 and best 25, read back from the file you saved."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.new-best"
+      ],
+      "text": "With 5 plays, a best of 10 and a score of 12: new best!, then plays 6 and best 12. Plays come from the file, plus this one."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.keep"
+      ],
+      "text": "With a best of 40 and a score of 30, the best stays 40, and there is no new best! line. Plays still goes up."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.damaged"
+      ],
+      "text": "Check a save.json that is not JSON at all: it is damaged, so start again from 0 plays and a best of 0."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.tie"
+      ],
+      "text": "Check a score equal to the best: it is not more than the best, so it is not a new best."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.missing-key"
+      ],
+      "text": "Check a save that has lost one of its numbers: it is damaged too."
+     }
+    ],
+    "similarExample": {
+     "code": "try:\n    with open(\"visits.txt\") as f:\n        visits = int(f.read())\nexcept (FileNotFoundError, ValueError):\n    visits = 0\nvisits = visits + 1\nwith open(\"visits.txt\", \"w\") as f:\n    f.write(str(visits))\nprint(\"visit\", visits)",
+     "note": "The same pattern with a plain text file: load at the start, with a default when the file is missing or unreadable, and save at the end. Your game keeps a record of two numbers in JSON, checks it, and reads it back after saving."
+    },
+    "otherWays": [
+     {
+      "code": "import json\n\ndef load(path):\n    try:\n        with open(path) as f:\n            data = json.load(f)\n    except FileNotFoundError:\n        print(\"first game\")\n        return {\"plays\": 0, \"best\": 0}\n    except ValueError:\n        data = None\n    if not isinstance(data, dict) or not isinstance(data.get(\"plays\"), int) or not isinstance(data.get(\"best\"), int):\n        print(\"save damaged, starting fresh\")\n        return {\"plays\": 0, \"best\": 0}\n    return data\n\ndef save(data, path):\n    with open(path, \"w\") as f:\n        json.dump(data, f)\n\nscore = int(input(\"Score? \"))\ngame = load(\"save.json\")\ngame[\"plays\"] += 1\nif score > game[\"best\"]:\n    game[\"best\"] = score\n    print(\"new best!\")\nsave(game, \"save.json\")\nagain = load(\"save.json\")\nprint(\"plays\", again[\"plays\"])\nprint(\"best\", again[\"best\"])",
+      "note": "Loading and saving in functions of their own. load() decides what counts as a good save in one place, and is used again to read the record back."
+     },
+     {
+      "code": "import json\n\nscore = int(input(\"Score? \"))\ncount, top = 0, 0\ntry:\n    text = open(\"save.json\").read()\nexcept FileNotFoundError:\n    print(\"first game\")\nelse:\n    try:\n        data = json.loads(text)\n        count, top = data[\"plays\"], data[\"best\"]\n        if type(count) is not int or type(top) is not int:\n            raise ValueError\n    except (ValueError, KeyError, TypeError):\n        print(\"save damaged, starting fresh\")\n        count, top = 0, 0\ncount += 1\nif score > top:\n    top = score\n    print(\"new best!\")\nwith open(\"save.json\", \"w\") as f:\n    f.write(json.dumps({\"plays\": count, \"best\": top}))\nsaved = json.loads(open(\"save.json\").read())\nprint(\"plays\", saved[\"plays\"])\nprint(\"best\", saved[\"best\"])",
+      "note": "Reading the text first and turning it into JSON with json.loads(). One except catches every kind of damaged save: bad JSON, a missing number, or one that is not whole."
+     }
+    ],
+    "exampleFiles": {
+     "best.json": "30"
+    },
+    "challengeFiles": {
+     "save.json": "{\"plays\": 5, \"best\": 10}"
+    },
+    "course": "py",
+    "unit": "py.u09",
+    "check": "browser-tests"
    }
   ],
   "py.u10": [
@@ -5611,6 +5890,416 @@
     "course": "py",
     "unit": "py.u10",
     "check": "browser-tests"
+   },
+   {
+    "id": "py.multiline-strings",
+    "title": "Fill in the template",
+    "concept": "Templates · triple-quoted strings filled with format()",
+    "badge": "Template maker",
+    "description": "Make an explorer's card from a template with gaps, the way a website builds every page from one layout.",
+    "learnTitle": "Text with gaps",
+    "learn": "Three quotes, \"\"\" at each end, make a string that runs over several lines, keeping every line break.\n\nA template is text with gaps in braces, like {name}. format() fills the gaps: TEMPLATE.format(name=\"Kai\") gives a copy with Kai in place of {name}.",
+    "detail": "The template itself does not change, so one template can be filled again and again, with different values each time. This is how a website builds a hundred pages from one layout.\n\nEvery gap needs a value in the call to format(). A gap without one is a KeyError.",
+    "example": "# A message from a template\nLETTER = \"\"\"Dear {name},\nYou found {count} keys today.\nSee you at {place}!\"\"\"\n\nname = input(\"Name? \")\ncount = int(input(\"Keys? \"))\nplace = input(\"Place? \")\nprint(LETTER.format(name=name, count=count, place=place))",
+    "exampleOutput": "Dear Kai,\nYou found 3 keys today.\nSee you at the dock!",
+    "exampleNote": "The letter keeps its three lines because of the three quotes. format() puts each reply into its gap by name, and the template is left as it was.",
+    "question": "If the replies were Ada, 1 and the gate, what would the last line be?",
+    "options": [
+     "See you at the gate!",
+     "See you at {place}!",
+     "See you at place!"
+    ],
+    "answer": 0,
+    "why": "format() replaces {place} with the value given for place, which is the third reply.",
+    "guided": "Predict, then run: add a fourth line to the letter, like Bring {item}., and a fourth reply for it. What happens if you forget item= in the call?",
+    "starter": "CARD = \"\"\"=== {name} ===\nLevel {level} explorer\nItems: {items}\"\"\"\n",
+    "challenge": "Make an explorer's card from a template. Ask for a name, a level, and the items, typed with commas, like rope,map.\n\nKeep the card in one triple-quoted string with gaps in braces, and fill it with format(). It has three lines:\n\n1. The name in capitals between === marks, like === NOVA ===\n2. Level and the level as a whole number, then explorer, like Level 3 explorer\n3. Items: then the items joined by a comma and a space, and how many in brackets, like Items: rope, map (2). Ignore spaces around an item and empty ones. With no items, it says Items: none.",
+    "hints": [
+     "Ask for the three replies first. Then work out each value the card needs: the name in capitals, the level as a whole number, and the items as one piece of text.",
+     "Split the items reply on commas, strip each one, and keep only those that are not empty. join() puts them back together with \", \", and len() counts them.",
+     "With other names: BADGE.format(title=\"Map maker\", who=\"Bo\") fills {title} and {who} in a template made with three quotes."
+    ],
+    "inputs": [
+     "Name",
+     "Level",
+     "Items"
+    ],
+    "exampleInputs": [
+     "Kai",
+     "3",
+     "the dock"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "KeyError"
+      ],
+      "text": "format() was given a different name from a gap in the template. Every {name} in the template needs a name=... in the call, spelt the same."
+     },
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "Give each name a value before you use it, and spell it the same way every time."
+     },
+     {
+      "tags": [
+       "py.multiline-strings.case.two"
+      ],
+      "text": "With Nova, 3 and rope,map the card is === NOVA ===, then Level 3 explorer, then Items: rope, map (2)."
+     },
+     {
+      "tags": [
+       "py.multiline-strings.case.nothing"
+      ],
+      "text": "An empty items reply means no items at all: the last line is Items: none."
+     },
+     {
+      "tags": [
+       "py.multiline-strings.case.one"
+      ],
+      "text": "A lower-case name still goes in capitals, and one item is counted as (1)."
+     },
+     {
+      "tags": [
+       "py.multiline-strings.case.spaces"
+      ],
+      "text": "Check items typed with extra spaces and an empty slot between two commas: strip them, and leave out the empty one."
+     },
+     {
+      "tags": [
+       "py.multiline-strings.case.long-name"
+      ],
+      "text": "Check a name of two words, and a level typed with a 0 in front."
+     }
+    ],
+    "similarExample": {
+     "code": "BADGE = \"\"\"[ {title} ]\nearned by {who}\"\"\"\n\nprint(BADGE.format(title=\"Lamp lighter\", who=\"Nova\"))\nprint(BADGE.format(title=\"Map maker\", who=\"Bo\"))",
+     "note": "One template, used twice with different values. Your card fills its template once, from the replies, and works out the items line first."
+    },
+    "otherWays": [
+     {
+      "code": "name = input(\"Name? \").upper()\nlevel = input(\"Level? \")\nitems = [i.strip() for i in input(\"Items? \").split(\",\")]\nitems = [i for i in items if i]\nshown = f\"{', '.join(items)} ({len(items)})\" if items else \"none\"\nprint(f\"\"\"=== {name} ===\nLevel {int(level)} explorer\nItems: {shown}\"\"\")",
+      "note": "An f-string with three quotes fills the gaps from names directly, without format()."
+     },
+     {
+      "code": "CARD = \"\"\"=== {} ===\nLevel {} explorer\nItems: {}\"\"\"\n\nname = input(\"Name? \")\nlevel = int(input(\"Level? \"))\nitems = []\nfor item in input(\"Items? \").split(\",\"):\n    if item.strip() != \"\":\n        items.append(item.strip())\nif len(items) == 0:\n    text = \"none\"\nelse:\n    text = \"{} ({})\".format(\", \".join(items), len(items))\nprint(CARD.format(name.upper(), level, text))",
+      "note": "Gaps can be left empty, {}, and filled in order. Named gaps are easier to read when a template has several."
+     }
+    ],
+    "course": "py",
+    "unit": "py.u10",
+    "check": "browser-tests"
+   },
+   {
+    "id": "py.html-as-text",
+    "title": "A page is text",
+    "concept": "HTML · tags, links and lists, built by Python as text",
+    "badge": "Page builder",
+    "description": "Build an island guide's index page, with a link to each place, from a program.",
+    "learnTitle": "Tags around words",
+    "learn": "A web page is text with tags. <h1> starts a big heading and </h1> ends it. <ul> starts a list, and each item goes inside <li> and </li>.\n\nA link is a tag too: <a href=\"well.html\">Well</a> shows the word Well, and goes to the page well.html.",
+    "detail": "Python can build a page the way it builds any text, by joining strings. That is how a site builder makes a hundred pages from one list.\n\nA page's file name should have no spaces or capitals, so it is easy to type and link to. Turning a name into one is called making a slug.",
+    "example": "# A tiny page, built as text\nname = input(\"Island? \")\npage = \"<h1>\" + name + \"</h1>\\n<p>Welcome to \" + name + \".</p>\"\nprint(page)",
+    "exampleOutput": "<h1>Tally</h1>\n<p>Welcome to Tally.</p>",
+    "exampleNote": "The page is one string, joined with +. \\n inside it starts a new line, so the heading and the paragraph each get their own.",
+    "question": "If the reply were Reef, what would the first line be?",
+    "options": [
+     "<h1>Reef</h1>",
+     "<h1>name</h1>",
+     "Reef"
+    ],
+    "answer": 0,
+    "why": "The reply goes between <h1> and </h1>, and \\n ends the line before the paragraph.",
+    "guided": "Predict, then run: add a third line to the page, a link back to index.html, inside <a> and </a>.",
+    "starter": "def slug(name):\n    return name\n\ndef link(name):\n    return name\n",
+    "challenge": "Build the index page of an island guide, as text.\n\n1. Write slug(name): the name in lower case, with each space changed to -, so Moss Lab becomes moss-lab.\n2. Write link(name): a link to the place's own page, like <a href=\"moss-lab.html\">Moss Lab</a>.\n3. Ask for the guide's title and how many places, then each place. Print <h1>, the title and </h1> on one line, then <ul>, then each place's link inside <li> and </li> on its own line, then </ul>.",
+    "hints": [
+     "A page is only text. Build each line by joining pieces of text with +, and print it.",
+     "slug() needs lower() and replace(). link() joins five pieces: '<a href=\"', the slug, '.html\">', the name as it was typed, and '</a>'.",
+     "With other names: def file_name(title): then return title.lower().replace(\" \", \"_\") + \".txt\"."
+    ],
+    "inputs": [
+     "Reply"
+    ],
+    "exampleInputs": [
+     "Tally"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "Give each name a value before you use it, and spell it the same way every time, such as slug and link."
+     },
+     {
+      "tags": [
+       "py.html-as-text.case.two"
+      ],
+      "text": "With Firstlight and the places Moss Lab and Well: <h1>Firstlight</h1>, <ul>, the two links in <li>, then </ul>."
+     },
+     {
+      "tags": [
+       "py.html-as-text.case.slug"
+      ],
+      "text": "slug(\"Moss Lab\") should return \"moss-lab\": lower case, and a - in place of the space."
+     },
+     {
+      "tags": [
+       "py.html-as-text.case.link"
+      ],
+      "text": "link(\"Old Mill\") should return <a href=\"old-mill.html\">Old Mill</a>: the slug in the address, the name as typed between the tags."
+     },
+     {
+      "tags": [
+       "py.html-as-text.case.none"
+      ],
+      "text": "Check a guide with no places: the title, then <ul> and </ul> with nothing between."
+     },
+     {
+      "tags": [
+       "py.html-as-text.case.long"
+      ],
+      "text": "Check a name of three words: every space becomes a -."
+     },
+     {
+      "tags": [
+       "py.html-as-text.case.capitals"
+      ],
+      "text": "Check a name written in capitals: the address is all lower case, but the words shown keep their capitals."
+     }
+    ],
+    "similarExample": {
+     "code": "def file_name(title):\n    return title.lower().replace(\" \", \"_\") + \".txt\"\n\nprint(file_name(\"Ship Log\"))\nprint(file_name(\"Map Notes\"))",
+     "note": "The same idea for file names: lower case, and a safe character in place of each space. Your slug() uses - for web pages, and link() puts it inside a tag."
+    },
+    "otherWays": [
+     {
+      "code": "def slug(name):\n    return \"-\".join(name.lower().split(\" \"))\n\ndef link(name):\n    return f'<a href=\"{slug(name)}.html\">{name}</a>'\n\ntitle = input()\nplaces = [input() for n in range(int(input()))]\nprint(f\"<h1>{title}</h1>\")\nprint(\"<ul>\")\nfor place in places:\n    print(f\"<li>{link(place)}</li>\")\nprint(\"</ul>\")",
+      "note": "split() and join() change the spaces, and f-strings build the tags without +."
+     },
+     {
+      "code": "def slug(name):\n    out = \"\"\n    for ch in name:\n        out += \"-\" if ch == \" \" else ch.lower()\n    return out\n\ndef link(name):\n    return '<a href=\"{}.html\">{}</a>'.format(slug(name), name)\n\ntitle = input()\nlines = [\"<h1>\" + title + \"</h1>\", \"<ul>\"]\nfor n in range(int(input())):\n    lines.append(\"<li>\" + link(input()) + \"</li>\")\nlines.append(\"</ul>\")\nprint(\"\\n\".join(lines))",
+      "note": "slug() built one character at a time, and the lines gathered in a list and printed together."
+     }
+    ],
+    "course": "py",
+    "unit": "py.u10",
+    "check": "browser-tests"
+   },
+   {
+    "id": "py.escaping",
+    "title": "Safe to show",
+    "concept": "Escaping · text from people and files, made safe for a web page",
+    "badge": "Page guard",
+    "description": "Visitors' comments go on the page as text, never as code, even when they look like tags.",
+    "learnTitle": "Text that looks like code",
+    "learn": "A web page is text with tags, like <b> for bold. If a comment that says <b>hi</b> goes straight into a page, the browser reads it as a tag, not as words.\n\nEscaping swaps the characters that mean something in a page for safe codes: < becomes &lt; and > becomes &gt;. The browser then shows them as the characters themselves.",
+    "detail": "& starts every one of those codes, so an & typed by a person must become &amp; too, and it must change first. If you change it last, it also changes the & at the start of every &lt; you just made.\n\nThis matters for any text you did not write yourself: what people type, and what comes from files.",
+    "example": "# Text that looks like a tag is shown as text once it is escaped\ndef escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\")\n    text = text.replace(\">\", \"&gt;\")\n    return text\n\nname = input(\"Name? \")\nprint(\"<h1>\" + escape(name) + \"</h1>\")",
+    "exampleOutput": "<h1>&lt;i&gt;Kai&lt;/i&gt;</h1>",
+    "exampleNote": "The reply looked like italics, but after escaping the page shows the brackets as brackets. & is changed first, so the codes made after it stay as they are.",
+    "question": "If the reply were Tom & Jo, what would print?",
+    "options": [
+     "<h1>Tom &amp; Jo</h1>",
+     "<h1>Tom & Jo</h1>",
+     "<h1>Tom &amp;amp; Jo</h1>"
+    ],
+    "answer": 0,
+    "why": "The & is changed to &amp; once, and there is no < or > to change.",
+    "guided": "Predict, then run: try the reply a < b. Then move the & line to the end of escape(), run again, and see what goes wrong.",
+    "starter": "def escape(text):\n    return text\n",
+    "challenge": "Visitors leave comments on the guide's page. Make them safe to show.\n\n1. Write a function escape(text) that returns the text with & changed to &amp;, < to &lt;, > to &gt; and \" to &quot;. Change & first.\n2. Ask how many comments there are, then for each comment.\n3. Print <ul>, then each comment escaped, inside <li> and </li> on its own line, then </ul>.",
+    "hints": [
+     "Use replace() once for each of the four characters, one after another, and return what is left.",
+     "Change & first. Each of the other changes adds an &, and doing & last would change those too, so &lt; would become &amp;lt;.",
+     "With other names: def safe_file_name(text): then text = text.replace(\"/\", \"-\") and return text, and print(\"<h1>\" + safe_file_name(name) + \"</h1>\")."
+    ],
+    "inputs": [
+     "Reply"
+    ],
+    "exampleInputs": [
+     "<i>Kai</i>"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "Give each name a value before you use it, and spell it the same way every time, such as escape."
+     },
+     {
+      "tags": [
+       "TypeError"
+      ],
+      "text": "Text can only be joined to text. Make sure escape() returns the text, and use + between strings."
+     },
+     {
+      "tags": [
+       "py.escaping.case.plain"
+      ],
+      "text": "Ordinary comments come out unchanged: <ul>, <li>hello</li>, <li>nice map</li>, then </ul>, each on its own line."
+     },
+     {
+      "tags": [
+       "py.escaping.case.tags"
+      ],
+      "text": "<b>hi</b> must not become bold: it shows as &lt;b&gt;hi&lt;/b&gt; inside the <li>."
+     },
+     {
+      "tags": [
+       "py.escaping.case.amp-first"
+      ],
+      "text": "escape(\"Tom & <Jerry>\") should return \"Tom &amp; &lt;Jerry&gt;\". If you see &amp;lt;, change & first."
+     },
+     {
+      "tags": [
+       "py.escaping.case.order"
+      ],
+      "text": "Check a comment with a less-than sign on its own: it becomes &lt;, and nothing more."
+     },
+     {
+      "tags": [
+       "py.escaping.case.quotes"
+      ],
+      "text": "Check quotation marks too: each one becomes &quot;."
+     },
+     {
+      "tags": [
+       "py.escaping.case.none"
+      ],
+      "text": "Check no comments at all: the list is still opened and closed."
+     }
+    ],
+    "similarExample": {
+     "code": "def safe_file_name(text):\n    text = text.replace(\"/\", \"-\")\n    text = text.replace(\" \", \"_\")\n    return text\n\nprint(safe_file_name(\"my map/version 2\"))",
+     "note": "The same idea for file names: replace the characters that would cause trouble before the text is used. Your escape() changes four characters, in the right order, for a web page."
+    },
+    "otherWays": [
+     {
+      "code": "SAFE = {\"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\"}\n\ndef escape(text):\n    out = \"\"\n    for ch in text:\n        out = out + SAFE.get(ch, ch)\n    return out\n\nprint(\"<ul>\")\nfor n in range(int(input())):\n    print(f\"<li>{escape(input())}</li>\")\nprint(\"</ul>\")",
+      "note": "A dictionary says what each risky character becomes, and the loop builds the safe text one character at a time. Order does not matter here, because each character is looked at once."
+     },
+     {
+      "code": "def escape(text):\n    return text.translate(str.maketrans({\"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\"}))\n\ncomments = [input() for n in range(int(input()))]\nlines = [\"<ul>\"] + [\"<li>\" + escape(c) + \"</li>\" for c in comments] + [\"</ul>\"]\nprint(\"\\n\".join(lines))",
+      "note": "str.maketrans() and translate() change every character in one step, from the same kind of dictionary."
+     }
+    ],
+    "course": "py",
+    "unit": "py.u10",
+    "check": "browser-tests"
+   },
+   {
+    "id": "py.command-loop",
+    "title": "Read the command",
+    "concept": "Command loops · split, check, choose, and explain what went wrong",
+    "badge": "Command reader",
+    "description": "The planner takes commands like add milk and done 2, and says clearly what it could not do.",
+    "learnTitle": "A word, then the rest",
+    "learn": "Many programs take commands: a word that says what to do, and the rest of the line that says what to do it to. add milk, done 2, list.\n\nline.partition(\" \") splits a line at its first space into three parts: the word, the space, and the rest. The rest keeps any spaces of its own.",
+    "detail": "A command loop reads a line, splits it, chooses what to do by the first word, and goes round again until it is told to stop.\n\nPeople make mistakes: a word where a number should be, a number that is too big, a command that does not exist. A good program says what was wrong and keeps going, instead of crashing.",
+    "example": "# Read commands until stop\nwhile True:\n    word, _, rest = input(\"> \").partition(\" \")\n    if word == \"stop\":\n        break\n    elif word == \"say\":\n        print(rest)\n    elif word == \"shout\":\n        print(rest.upper() + \"!\")\n    else:\n        print(\"I don't know\", word)\nprint(\"Done\")",
+    "exampleOutput": "hi there\nGO!\nI don't know jump\nDone",
+    "exampleNote": "partition() gives the first word and the rest. if and elif choose what to do by the word, else catches anything unknown, and stop leaves the loop.",
+    "question": "If the commands were shout hey and then stop, what would print first?",
+    "options": [
+     "HEY!",
+     "hey",
+     "I don't know shout"
+    ],
+    "answer": 0,
+    "why": "shout is a known word: the rest, hey, is printed in capitals with an exclamation mark.",
+    "guided": "Predict, then run: add a whisper command that prints the rest in lower case. Then try a command with no rest, like say on its own.",
+    "starter": "tasks = []\n",
+    "challenge": "Make the planner's command loop. Keep reading commands until quit.\n\n1. add then a task adds it, and prints added, its number and the task, like added 1: milk.\n2. done then a number marks that task done and prints done: and the task. If what follows is not a whole number, print done needs a number. If there is no task with that number, print no task and the number.\n3. list prints each task as 1. [x] milk when done, or 1. [ ] milk when not. With no tasks, it prints nothing to do.\n4. quit prints bye and stops. A blank line prints type a command, and any other first word prints unknown command: and the word.",
+    "hints": [
+     "Read one line per turn inside while True:. partition(\" \") splits it into the first word and the rest, even when the rest has spaces in it.",
+     "Choose by the first word with if and elif. Keep each task with whether it is done, for example as [text, False], and check a number with isdigit() before int().",
+     "With other names: word, _, rest = line.partition(\" \"), then if word == \"go\": print(\"walking\", rest)."
+    ],
+    "inputs": [
+     "Command 1",
+     "Command 2",
+     "Command 3",
+     "Command 4"
+    ],
+    "exampleInputs": [
+     "say hi there",
+     "shout go",
+     "jump",
+     "stop"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "EOFError"
+      ],
+      "text": "Your loop asked for another command after quit. Leave the loop with break when the word is quit."
+     },
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "Give each name a value before you use it, and spell it the same way every time."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.basic"
+      ],
+      "text": "Adding milk and bread, then done 1 and list: added 1: milk, added 2: bread, done: milk, 1. [x] milk, 2. [ ] bread, then bye."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.mistakes"
+      ],
+      "text": "done one, done 5 and jump each get their own message: done needs a number, no task 5, then unknown command: jump."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.empty"
+      ],
+      "text": "list before anything is added prints nothing to do."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.long-task"
+      ],
+      "text": "Check a task of several words: everything after add is the task."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.blank"
+      ],
+      "text": "Check a blank line: it is not a command, so say type a command and keep going."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.zero"
+      ],
+      "text": "Check task number 0: the tasks start at 1, so there is no task 0."
+     }
+    ],
+    "similarExample": {
+     "code": "for line in [\"go north\", \"look\", \"go west\"]:\n    word, _, rest = line.partition(\" \")\n    if word == \"go\":\n        print(\"walking\", rest)\n    else:\n        print(\"you see trees\")",
+     "note": "The same split into a word and the rest, over a fixed list of lines. Your planner reads its commands with input(), keeps its tasks, and explains every command it cannot follow."
+    },
+    "otherWays": [
+     {
+      "code": "tasks, done = [], []\n\ndef add(rest):\n    tasks.append(rest)\n    done.append(False)\n    print(\"added \" + str(len(tasks)) + \": \" + rest)\n\ndef finish(rest):\n    if not rest.isdigit():\n        print(\"done needs a number\")\n    elif int(rest) < 1 or int(rest) > len(tasks):\n        print(\"no task \" + rest)\n    else:\n        done[int(rest) - 1] = True\n        print(\"done: \" + tasks[int(rest) - 1])\n\ndef show(rest):\n    if not tasks:\n        print(\"nothing to do\")\n    for i in range(len(tasks)):\n        print(str(i + 1) + \". [\" + (\"x\" if done[i] else \" \") + \"] \" + tasks[i])\n\nCOMMANDS = {\"add\": add, \"done\": finish, \"list\": show}\nwhile True:\n    line = input().strip()\n    if not line:\n        print(\"type a command\")\n        continue\n    word, _, rest = line.partition(\" \")\n    if word == \"quit\":\n        print(\"bye\")\n        break\n    if word in COMMANDS:\n        COMMANDS[word](rest)\n    else:\n        print(\"unknown command: \" + word)",
+      "note": "Each command is a function, looked up by its word in a dictionary. Adding a command means adding a function and one entry."
+     },
+     {
+      "code": "todo = []\nrunning = True\nwhile running:\n    parts = input().split(\" \", 1)\n    word = parts[0].strip()\n    rest = parts[1].strip() if len(parts) > 1 else \"\"\n    if word == \"\":\n        print(\"type a command\")\n    elif word == \"quit\":\n        print(\"bye\")\n        running = False\n    elif word == \"add\":\n        todo.append({\"text\": rest, \"done\": False})\n        print(\"added {}: {}\".format(len(todo), rest))\n    elif word == \"done\":\n        try:\n            n = int(rest)\n        except ValueError:\n            print(\"done needs a number\")\n            continue\n        if 1 <= n <= len(todo):\n            todo[n - 1][\"done\"] = True\n            print(\"done: {}\".format(todo[n - 1][\"text\"]))\n        else:\n            print(\"no task {}\".format(rest))\n    elif word == \"list\":\n        if len(todo) == 0:\n            print(\"nothing to do\")\n        for i, t in enumerate(todo):\n            print(\"{}. [{}] {}\".format(i + 1, \"x\" if t[\"done\"] else \" \", t[\"text\"]))\n    else:\n        print(\"unknown command: \" + word)",
+      "note": "split(\" \", 1) instead of partition(), each task a dictionary, and try with int() instead of isdigit()."
+     }
+    ],
+    "course": "py",
+    "unit": "py.u10",
+    "check": "browser-tests"
    }
   ],
   "py.u11": [
@@ -5918,6 +6607,115 @@
     "check": "browser-tests"
    },
    {
+    "id": "py.app-structure",
+    "title": "Split the app",
+    "concept": "App structure · rules in one module, talking to people in another",
+    "badge": "App builder",
+    "description": "The planner gets two files: one that keeps the plan and its rules, and one that talks to you.",
+    "learnTitle": "Who talks, and who thinks",
+    "learn": "As a program grows, give each file one job. One file holds the data and the rules: it works things out and returns answers. Another file talks to people: it asks with input() and answers with print().\n\nThe rules file never asks or prints, so it can be tested on its own and reused, for example behind a web page instead of a keyboard.",
+    "detail": "main.py imports the functions it needs with from tasks import add, finish, summary, and calls them like its own.\n\nA function that returns None is saying there was no answer. The part that talks to people decides what to say about it.",
+    "example": "# main.py talks to the player; scores.py only works things out\nfrom scores import best, average\n\nscores = []\nfor n in range(int(input(\"How many games? \"))):\n    scores.append(int(input(\"Score? \")))\nprint(\"Best:\", best(scores))\nprint(\"Average:\", average(scores))",
+    "exampleOutput": "Best: 40\nAverage: 25.0",
+    "exampleNote": "scores.py only works things out and returns the answers. main.py asks for the scores and prints the results. Neither file needs to know how the other does its job.",
+    "question": "If there were 0 games, what would the last line be?",
+    "options": [
+     "Average: 0",
+     "Average: 0.0",
+     "An error: there is nothing to divide by"
+    ],
+    "answer": 0,
+    "why": "average() checks for an empty list first and returns 0, so nothing is divided by zero.",
+    "guided": "Predict, then run: try 0 games. Then add a third function to scores.py that returns how many scores there are, and print its answer from main.py.",
+    "starter": "from tasks import add, finish, summary\n\ntasks = []\n",
+    "challenge": "Split the planner into two files. tasks.py holds the plan and its rules, and never uses input() or print(). main.py talks to the person. Each task is a list of its text and whether it is done, like [\"milk\", False].\n\n1. In tasks.py, write add(tasks, text), which adds the task and returns its number.\n2. Also write finish(tasks, number), which marks that task done and returns its text, or returns None when there is no such task.\n3. Also write summary(tasks), which returns how many tasks are done and how many there are.\n4. In main.py, start with from tasks import add, finish, summary. Read commands until quit, which prints bye.\n5. add prints added and the number. done prints done: and the task, no task and the number, or done needs a number when what follows is not a whole number. stats prints like 1 of 2 done.",
+    "hints": [
+     "Start in tasks.py: each function takes the list of tasks and returns what main.py needs to say, without printing it.",
+     "Keep each task as [text, False]. finish() checks that the number is from 1 to the number of tasks; summary() counts the tasks whose second item is True.",
+     "With other names: def total_weight(items): then return sum(weight for name, weight in items), and in the other file print(\"Pack weighs\", total_weight(pack))."
+    ],
+    "inputs": [
+     "Reply 1",
+     "Reply 2",
+     "Reply 3",
+     "Reply 4"
+    ],
+    "exampleInputs": [
+     "3",
+     "10",
+     "40",
+     "25"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "main.py can only use what it imports. Start it with from tasks import add, finish, summary, and spell each name the same in both files."
+     },
+     {
+      "tags": [
+       "py.app-structure.case.session"
+      ],
+      "text": "Adding milk and bread, then done 2 and stats: added 1, added 2, done: bread, 1 of 2 done, then bye."
+     },
+     {
+      "tags": [
+       "py.app-structure.case.add"
+      ],
+      "text": "add([], \"rope\") should return 1: the number of the task just added. main.py is the one that prints it."
+     },
+     {
+      "tags": [
+       "py.app-structure.case.finish"
+      ],
+      "text": "finish() should return the task's text, like \"b\" for task 2, not True and not None."
+     },
+     {
+      "tags": [
+       "py.app-structure.case.quiet"
+      ],
+      "text": "finish() printed something. Nothing in tasks.py prints: return the text, and let main.py print done: and the task."
+     },
+     {
+      "tags": [
+       "py.app-structure.case.summary"
+      ],
+      "text": "summary() of three tasks with two done should return 2 and 3 together: the done count first, then the total."
+     },
+     {
+      "tags": [
+       "py.app-structure.case.mistakes"
+      ],
+      "text": "Check tasks that are not there, and a word where the number should be: each gets its own message, and the planner keeps going."
+     }
+    ],
+    "similarExample": {
+     "code": "def total_weight(items):\n    return sum(weight for name, weight in items)\n\npack = [(\"rope\", 4), (\"map\", 1)]\nprint(\"Pack weighs\", total_weight(pack))",
+     "note": "A function that works something out and returns it, and a line that prints the answer. Your planner keeps every such function in tasks.py, and every print() in main.py."
+    },
+    "otherWays": [
+     {
+      "code": "# tasks.py, written another way\ndef add(tasks, text):\n    tasks += [[text, False]]\n    return len(tasks)\n\ndef finish(tasks, number):\n    if number not in range(1, len(tasks) + 1):\n        return None\n    task = tasks[number - 1]\n    task[1] = True\n    return task[0]\n\ndef summary(tasks):\n    return sum(1 for task in tasks if task[1]), len(tasks)\n\n# main.py\ndef on_add(tasks, rest):\n    print(\"added\", add(tasks, rest))\n\ndef on_done(tasks, rest):\n    if not rest.isdigit():\n        print(\"done needs a number\")\n    elif finish(tasks, int(rest)) is None:\n        print(\"no task\", rest)\n    else:\n        print(\"done:\", tasks[int(rest) - 1][0])\n\ndef on_stats(tasks, rest):\n    done, total = summary(tasks)\n    print(done, \"of\", total, \"done\")\n\nACTIONS = {\"add\": on_add, \"done\": on_done, \"stats\": on_stats}\ntasks = []\nwhile True:\n    word, _, rest = input().partition(\" \")\n    if word == \"quit\":\n        print(\"bye\")\n        break\n    if word in ACTIONS:\n        ACTIONS[word](tasks, rest)",
+      "note": "Both files shown as one, with tasks.py first. finish() checks the number with range(), and main.py looks up each command's function by its word."
+     },
+     {
+      "code": "# tasks.py\ndef add(tasks, text):\n    tasks.append([text, False])\n    return len(tasks)\n\ndef finish(tasks, number):\n    if 1 <= number <= len(tasks):\n        tasks[number - 1][1] = True\n        return tasks[number - 1][0]\n    return None\n\ndef summary(tasks):\n    done = 0\n    for text, finished in tasks:\n        if finished:\n            done = done + 1\n    return done, len(tasks)\n\n# main.py\nplan = []\nline = input()\nwhile line != \"quit\":\n    parts = line.split(\" \", 1)\n    word, rest = parts[0], parts[1] if len(parts) > 1 else \"\"\n    if word == \"add\":\n        print(\"added\", add(plan, rest))\n    elif word == \"done\":\n        try:\n            number = int(rest)\n        except ValueError:\n            print(\"done needs a number\")\n        else:\n            text = finish(plan, number)\n            print(\"no task \" + rest if text is None else \"done: \" + text)\n    elif word == \"stats\":\n        print(\"{} of {} done\".format(*summary(plan)))\n    line = input()\nprint(\"bye\")",
+      "note": "Both files shown as one, with tasks.py first. main.py reads the first command before the loop and the next at the end of each turn, so it stops on quit without break."
+     }
+    ],
+    "exampleModules": {
+     "scores.py": "# Working things out: nothing here asks or prints\ndef best(scores):\n    return max(scores) if scores else 0\n\ndef average(scores):\n    return sum(scores) / len(scores) if scores else 0\n"
+    },
+    "challengeModules": {
+     "tasks.py": "# The planner's data and rules: no input(), no print()\n"
+    },
+    "course": "py",
+    "unit": "py.u11",
+    "check": "browser-tests"
+   },
+   {
     "id": "py.when-not-oop",
     "title": "Not everything needs a class",
     "concept": "Design · class, dictionary or function?",
@@ -6046,6 +6844,152 @@
        "text": "I split it into milestones I can run.",
        "ask": "What are your first three milestones, each something you can run and show?",
        "min_words": 12
+      }
+     ]
+    },
+    "course": "py",
+    "unit": "py.u12",
+    "check": "self-review"
+   },
+   {
+    "id": "py.final-milestones",
+    "title": "Build it in milestones",
+    "concept": "Planning · small steps you can run and show",
+    "badge": "Milestone maker",
+    "description": "Build your project one milestone at a time, so there is always a version that works.",
+    "learnTitle": "Always have a version that runs",
+    "learn": "A milestone is a small piece of your project that you can run and show, like the word appearing as underscores. Build one, run it, then start the next.\n\nThat way, if you stop at any point, you still have a program that works.",
+    "detail": "Open your project from Projects, where your files are saved between visits, and build there. When something goes wrong, write down what happened and how you fixed it: that note is part of your final review.\n\nA test for each required function, written as soon as the function exists, catches a mistake before it hides inside the next milestone.",
+    "example": "# A milestone checklist, kept as Python data\nmilestones = [\n    (\"the word shows as underscores\", True),\n    (\"one guess updates it\", True),\n    (\"six misses end the round\", False),\n]\ndone = 0\nfor name, finished in milestones:\n    mark = \"x\" if finished else \" \"\n    print(f\"[{mark}] {name}\")\n    if finished:\n        done = done + 1\nprint(done, \"of\", len(milestones), \"done\")",
+    "exampleOutput": "[x] the word shows as underscores\n[x] one guess updates it\n[ ] six misses end the round\n2 of 3 done",
+    "exampleNote": "Each milestone is a pair: what it is, and whether it is done. The checklist prints an x beside each finished one, then counts them.",
+    "question": "Which of these is a good milestone for Lockpick?",
+    "options": [
+     "The word shows as _ _ _ _ _ when the game starts",
+     "Finish the code",
+     "Make the game good"
+    ],
+    "answer": 0,
+    "why": "It is small, and you can run it and see it work. The other two never say when they are done.",
+    "guided": "Predict, then run: mark the third milestone as finished. Then add a fourth, \"play again\", that is not finished yet.",
+    "starter": "",
+    "challenge": "Open your project in Projects and build your first milestones.\n\n1. Build the smallest version that runs.\n2. Add one milestone at a time, running it after each.\n3. Write a test for each required function as soon as it exists.\n\nThen record what you did. Nothing checks your project here: your answers are kept as your own review.",
+    "hints": [
+     "Start with the milestone that everything else needs. For Lockpick, that is showing the word as underscores.",
+     "Run your program after every small change, not only at the end. A mistake is easiest to find right after you made it.",
+     "Write the test before you move on: one assert for the usual case and one for an edge, like a repeated letter."
+    ],
+    "inputs": [],
+    "exampleInputs": [],
+    "expected": null,
+    "errorHints": [],
+    "similarExample": null,
+    "otherWays": [],
+    "selfReview": {
+     "kind": "rubric",
+     "criteria": [
+      {
+       "id": "workspace",
+       "text": "I opened my project in Projects and saved my files there.",
+       "ask": "Which project, and which files does it have so far?",
+       "min_words": 8
+      },
+      {
+       "id": "first",
+       "text": "I finished my first milestone and ran it.",
+       "ask": "What does your first milestone do when you run it?",
+       "min_words": 10
+      },
+      {
+       "id": "test",
+       "text": "I wrote a test for a required function.",
+       "ask": "Which function, and what does your test check?",
+       "min_words": 10
+      },
+      {
+       "id": "stuck",
+       "text": "I noted something that went wrong and how I fixed it.",
+       "ask": "What went wrong, and how did you find and fix it?",
+       "min_words": 12
+      },
+      {
+       "id": "next",
+       "text": "I chose my next milestone.",
+       "ask": "What is your next milestone, and how will you know it works?",
+       "min_words": 10
+      }
+     ]
+    },
+    "course": "py",
+    "unit": "py.u12",
+    "check": "self-review"
+   },
+   {
+    "id": "py.final-review",
+    "title": "Test it, show it, review it",
+    "concept": "Reviewing · tests, a demo and an honest look back",
+    "badge": "Project finisher",
+    "description": "Finish your project: make the tests pass, show it to someone, and explain what you built and why.",
+    "learnTitle": "Finished means tested, shown and explained",
+    "learn": "A project is finished when its tests pass, someone else has used it, and you can explain how it works.\n\nShow it to a friend or family member and watch them use it without helping. What they get stuck on is your most useful feedback.",
+    "detail": "Write a short README: what the project does, how to run it, and one thing you would do differently next time.\n\nA tradeoff is a choice with a cost, like keeping everything in one file to finish sooner. Saying what you chose and what it cost shows you understand your own program.",
+    "example": "# Tests for Lockpick's mask(), run before every demo\ndef mask(word, guessed):\n    return \" \".join(c if c in guessed else \"_\" for c in word)\n\nassert mask(\"vault\", set()) == \"_ _ _ _ _\"\nassert mask(\"vault\", {\"a\", \"t\"}) == \"_ a _ _ t\"\nassert mask(\"all\", {\"l\"}) == \"_ l l\"\nprint(\"3 tests passed\")",
+    "exampleOutput": "3 tests passed",
+    "exampleNote": "Each assert checks one behaviour. If any is wrong, the program stops there with an AssertionError, so reaching the last line means every test passed.",
+    "question": "What does mask(\"all\", {\"l\"}) give?",
+    "options": [
+     "_ l l",
+     "_ l _",
+     "a l l"
+    ],
+    "answer": 0,
+    "why": "Each letter that has been guessed shows, and every other letter is an underscore. Both l letters were guessed, and a was not.",
+    "guided": "Predict, then run: add a test for a word with a repeated letter that has not been guessed. Then break mask() on purpose and see which test catches it.",
+    "starter": "",
+    "challenge": "Finish and review your project.\n\n1. Run your tests and make them pass.\n2. Show your project to someone and watch them use it.\n3. Fix one thing their turn showed you.\n4. Write a README, and explain one choice you made.\n\nThen record what you did. Nothing checks your project here: your answers are kept as your own review.",
+    "hints": [
+     "Before the demo, run your tests. A demo that crashes on the first turn teaches you less than one that works.",
+     "During the demo, say nothing. Write down every place they pause, frown or ask a question.",
+     "For the choice to explain, think of something you did one way when you could have done it another, like one file instead of several."
+    ],
+    "inputs": [],
+    "exampleInputs": [],
+    "expected": null,
+    "errorHints": [],
+    "similarExample": null,
+    "otherWays": [],
+    "selfReview": {
+     "kind": "rubric",
+     "criteria": [
+      {
+       "id": "tests",
+       "text": "I ran my tests and they pass.",
+       "ask": "How many tests do you have, and what do they check?",
+       "min_words": 10
+      },
+      {
+       "id": "demo",
+       "text": "Someone used my project while I watched.",
+       "ask": "Who tried it, and what happened while they used it?",
+       "min_words": 12
+      },
+      {
+       "id": "fix",
+       "text": "I fixed something the demo showed me.",
+       "ask": "What did you change after the demo, and why?",
+       "min_words": 10
+      },
+      {
+       "id": "readme",
+       "text": "I wrote a README.",
+       "ask": "What does your README tell a new user?",
+       "min_words": 10
+      },
+      {
+       "id": "choice",
+       "text": "I explained one choice I made and what it cost.",
+       "ask": "What did you choose, what else could you have done, and what did your choice cost?",
+       "min_words": 15
       }
      ]
     },
@@ -7182,6 +8126,78 @@
     }
    ]
   },
+  "py.game-loop": {
+   "lesson_id": "py.game-loop",
+   "task_id": "py.game-loop.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "first",
+     "visibility": "visible",
+     "description": "the right word first time",
+     "inputs": [
+      "key"
+     ],
+     "expected": "open\n1"
+    },
+    {
+     "id": "mixed",
+     "visibility": "visible",
+     "description": "a wrong guess, an empty one, then the right word",
+     "inputs": [
+      "door",
+      "",
+      "key"
+     ],
+     "expected": "wrong\nsay something\nopen\n2"
+    },
+    {
+     "id": "jam",
+     "visibility": "visible",
+     "description": "three wrong guesses",
+     "inputs": [
+      "a",
+      "b",
+      "c"
+     ],
+     "expected": "wrong\nwrong\nwrong\nthe lock jams"
+    },
+    {
+     "id": "quit",
+     "visibility": "visible",
+     "description": "a wrong guess, then quit",
+     "inputs": [
+      "door",
+      "quit"
+     ],
+     "expected": "wrong\nyou walked away"
+    },
+    {
+     "id": "last-chance",
+     "visibility": "hidden",
+     "description": "a miss, a blank guess, another miss, then the right word",
+     "inputs": [
+      "gate",
+      "",
+      "bolt",
+      "key"
+     ]
+    },
+    {
+     "id": "empties",
+     "visibility": "hidden",
+     "description": "two blank guesses, one miss, then the right word",
+     "inputs": [
+      "",
+      "",
+      "latch",
+      "key"
+     ]
+    }
+   ]
+  },
   "py.import": {
    "lesson_id": "py.import",
    "task_id": "py.import.challenge",
@@ -8046,6 +9062,81 @@
     }
    ]
   },
+  "py.save-between-runs": {
+   "lesson_id": "py.save-between-runs",
+   "task_id": "py.save-between-runs.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "first",
+     "visibility": "visible",
+     "description": "no save file yet",
+     "inputs": [
+      "25"
+     ],
+     "expected": "first game\nnew best!\nplays 1\nbest 25"
+    },
+    {
+     "id": "new-best",
+     "visibility": "visible",
+     "description": "a save, beaten",
+     "inputs": [
+      "12"
+     ],
+     "expected": "new best!\nplays 6\nbest 12",
+     "files": {
+      "save.json": "{\"plays\": 5, \"best\": 10}"
+     }
+    },
+    {
+     "id": "keep",
+     "visibility": "visible",
+     "description": "a save, not beaten",
+     "inputs": [
+      "30"
+     ],
+     "expected": "plays 3\nbest 40",
+     "files": {
+      "save.json": "{\"plays\": 2, \"best\": 40}"
+     }
+    },
+    {
+     "id": "damaged",
+     "visibility": "hidden",
+     "description": "a save file that is not JSON",
+     "inputs": [
+      "7"
+     ],
+     "files": {
+      "save.json": "{plays: oops"
+     }
+    },
+    {
+     "id": "tie",
+     "visibility": "hidden",
+     "description": "a score equal to the best",
+     "inputs": [
+      "40"
+     ],
+     "files": {
+      "save.json": "{\"plays\": 1, \"best\": 40}"
+     }
+    },
+    {
+     "id": "missing-key",
+     "visibility": "hidden",
+     "description": "a save that has lost one of its numbers",
+     "inputs": [
+      "9"
+     ],
+     "files": {
+      "save.json": "{\"plays\": 4}"
+     }
+    }
+   ]
+  },
   "py.string-methods": {
    "lesson_id": "py.string-methods",
    "task_id": "py.string-methods.challenge",
@@ -8355,6 +9446,307 @@
     }
    ]
   },
+  "py.multiline-strings": {
+   "lesson_id": "py.multiline-strings",
+   "task_id": "py.multiline-strings.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "two",
+     "visibility": "visible",
+     "description": "a hero carrying two things",
+     "inputs": [
+      "Nova",
+      "3",
+      "rope,map"
+     ],
+     "expected": "=== NOVA ===\nLevel 3 explorer\nItems: rope, map (2)"
+    },
+    {
+     "id": "nothing",
+     "visibility": "visible",
+     "description": "a hero carrying nothing",
+     "inputs": [
+      "Ada",
+      "7",
+      ""
+     ],
+     "expected": "=== ADA ===\nLevel 7 explorer\nItems: none"
+    },
+    {
+     "id": "one",
+     "visibility": "visible",
+     "description": "a hero with one item and a lower-case name",
+     "inputs": [
+      "kai",
+      "1",
+      "lamp"
+     ],
+     "expected": "=== KAI ===\nLevel 1 explorer\nItems: lamp (1)"
+    },
+    {
+     "id": "spaces",
+     "visibility": "hidden",
+     "description": "items typed with extra spaces and an empty slot",
+     "inputs": [
+      "Bo",
+      "12",
+      " rope , map,, bell "
+     ]
+    },
+    {
+     "id": "long-name",
+     "visibility": "hidden",
+     "description": "a name of two words",
+     "inputs": [
+      "mo lin",
+      "04",
+      "gem,coin"
+     ]
+    }
+   ]
+  },
+  "py.html-as-text": {
+   "lesson_id": "py.html-as-text",
+   "task_id": "py.html-as-text.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "two",
+     "visibility": "visible",
+     "description": "a guide with two places",
+     "inputs": [
+      "Firstlight",
+      "2",
+      "Moss Lab",
+      "Well"
+     ],
+     "expected": "<h1>Firstlight</h1>\n<ul>\n<li><a href=\"moss-lab.html\">Moss Lab</a></li>\n<li><a href=\"well.html\">Well</a></li>\n</ul>"
+    },
+    {
+     "id": "slug",
+     "visibility": "visible",
+     "description": "slug() on a name of two words",
+     "inputs": [
+      "Guide",
+      "0"
+     ],
+     "call": {
+      "function": "slug",
+      "args": [
+       "Moss Lab"
+      ],
+      "kwargs": {}
+     },
+     "returns": {
+      "value": "moss-lab",
+      "tolerance": null
+     }
+    },
+    {
+     "id": "link",
+     "visibility": "visible",
+     "description": "link() on one place",
+     "inputs": [
+      "Guide",
+      "0"
+     ],
+     "call": {
+      "function": "link",
+      "args": [
+       "Old Mill"
+      ],
+      "kwargs": {}
+     },
+     "returns": {
+      "value": "<a href=\"old-mill.html\">Old Mill</a>",
+      "tolerance": null
+     }
+    },
+    {
+     "id": "none",
+     "visibility": "hidden",
+     "description": "a guide with no places yet",
+     "inputs": [
+      "Empty Isle",
+      "0"
+     ]
+    },
+    {
+     "id": "long",
+     "visibility": "hidden",
+     "description": "a place whose name has three words",
+     "inputs": [
+      "Shoals",
+      "1",
+      "The Tide Pool"
+     ]
+    },
+    {
+     "id": "capitals",
+     "visibility": "hidden",
+     "description": "a place written in capitals",
+     "inputs": [
+      "Caves",
+      "1",
+      "BIG CAVE"
+     ]
+    }
+   ]
+  },
+  "py.escaping": {
+   "lesson_id": "py.escaping",
+   "task_id": "py.escaping.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "plain",
+     "visibility": "visible",
+     "description": "two ordinary comments",
+     "inputs": [
+      "2",
+      "hello",
+      "nice map"
+     ],
+     "expected": "<ul>\n<li>hello</li>\n<li>nice map</li>\n</ul>"
+    },
+    {
+     "id": "tags",
+     "visibility": "visible",
+     "description": "a comment that looks like a tag",
+     "inputs": [
+      "1",
+      "<b>hi</b>"
+     ],
+     "expected": "<ul>\n<li>&lt;b&gt;hi&lt;/b&gt;</li>\n</ul>"
+    },
+    {
+     "id": "amp-first",
+     "visibility": "visible",
+     "description": "escape() on an ampersand and brackets",
+     "inputs": [
+      "0"
+     ],
+     "call": {
+      "function": "escape",
+      "args": [
+       "Tom & <Jerry>"
+      ],
+      "kwargs": {}
+     },
+     "returns": {
+      "value": "Tom &amp; &lt;Jerry&gt;",
+      "tolerance": null
+     }
+    },
+    {
+     "id": "order",
+     "visibility": "hidden",
+     "description": "a comment with a less-than sign",
+     "inputs": [
+      "1",
+      "a < b"
+     ]
+    },
+    {
+     "id": "quotes",
+     "visibility": "hidden",
+     "description": "a comment with quotation marks",
+     "inputs": [
+      "1",
+      "say \"hi\" & wave"
+     ]
+    },
+    {
+     "id": "none",
+     "visibility": "hidden",
+     "description": "no comments at all",
+     "inputs": [
+      "0"
+     ]
+    }
+   ]
+  },
+  "py.command-loop": {
+   "lesson_id": "py.command-loop",
+   "task_id": "py.command-loop.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "basic",
+     "visibility": "visible",
+     "description": "two tasks, one done, then the list",
+     "inputs": [
+      "add milk",
+      "add bread",
+      "done 1",
+      "list",
+      "quit"
+     ],
+     "expected": "added 1: milk\nadded 2: bread\ndone: milk\n1. [x] milk\n2. [ ] bread\nbye"
+    },
+    {
+     "id": "mistakes",
+     "visibility": "visible",
+     "description": "three commands that cannot be followed",
+     "inputs": [
+      "done one",
+      "done 5",
+      "jump",
+      "quit"
+     ],
+     "expected": "done needs a number\nno task 5\nunknown command: jump\nbye"
+    },
+    {
+     "id": "empty",
+     "visibility": "visible",
+     "description": "the list before anything is added",
+     "inputs": [
+      "list",
+      "quit"
+     ],
+     "expected": "nothing to do\nbye"
+    },
+    {
+     "id": "long-task",
+     "visibility": "hidden",
+     "description": "a task of several words",
+     "inputs": [
+      "add buy new rope",
+      "list",
+      "quit"
+     ]
+    },
+    {
+     "id": "blank",
+     "visibility": "hidden",
+     "description": "a blank line first",
+     "inputs": [
+      "",
+      "add x",
+      "quit"
+     ]
+    },
+    {
+     "id": "zero",
+     "visibility": "hidden",
+     "description": "task number zero",
+     "inputs": [
+      "add a",
+      "done 0",
+      "quit"
+     ]
+    }
+   ]
+  },
   "py.classes": {
    "lesson_id": "py.classes",
    "task_id": "py.classes.challenge",
@@ -8584,6 +9976,147 @@
       "5",
       "small",
       "4"
+     ]
+    }
+   ]
+  },
+  "py.app-structure": {
+   "lesson_id": "py.app-structure",
+   "task_id": "py.app-structure.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "session",
+     "visibility": "visible",
+     "description": "two tasks, one finished, then the count",
+     "inputs": [
+      "add milk",
+      "add bread",
+      "done 2",
+      "stats",
+      "quit"
+     ],
+     "expected": "added 1\nadded 2\ndone: bread\n1 of 2 done\nbye"
+    },
+    {
+     "id": "add",
+     "visibility": "visible",
+     "description": "add() on an empty plan",
+     "inputs": [
+      "quit"
+     ],
+     "call": {
+      "function": "add",
+      "args": [
+       [],
+       "rope"
+      ],
+      "kwargs": {}
+     },
+     "returns": {
+      "value": 1,
+      "tolerance": null
+     }
+    },
+    {
+     "id": "finish",
+     "visibility": "visible",
+     "description": "finish() on the second of two tasks",
+     "inputs": [
+      "quit"
+     ],
+     "call": {
+      "function": "finish",
+      "args": [
+       [
+        [
+         "a",
+         false
+        ],
+        [
+         "b",
+         false
+        ]
+       ],
+       2
+      ],
+      "kwargs": {}
+     },
+     "returns": {
+      "value": "b",
+      "tolerance": null
+     }
+    },
+    {
+     "id": "quiet",
+     "visibility": "visible",
+     "description": "finish() prints nothing",
+     "inputs": [
+      "quit"
+     ],
+     "expected": "",
+     "call": {
+      "function": "finish",
+      "args": [
+       [
+        [
+         "a",
+         false
+        ]
+       ],
+       1
+      ],
+      "kwargs": {}
+     }
+    },
+    {
+     "id": "summary",
+     "visibility": "visible",
+     "description": "summary() of three tasks, two finished",
+     "inputs": [
+      "quit"
+     ],
+     "call": {
+      "function": "summary",
+      "args": [
+       [
+        [
+         "a",
+         true
+        ],
+        [
+         "b",
+         false
+        ],
+        [
+         "c",
+         true
+        ]
+       ]
+      ],
+      "kwargs": {}
+     },
+     "returns": {
+      "value": [
+       2,
+       3
+      ],
+      "tolerance": null
+     }
+    },
+    {
+     "id": "mistakes",
+     "visibility": "hidden",
+     "description": "tasks that are not there, and a word for a number",
+     "inputs": [
+      "done 1",
+      "done x",
+      "add map",
+      "done 3",
+      "stats",
+      "quit"
      ]
     }
    ]
@@ -9844,6 +11377,100 @@
     "failed": null
    }
   },
+  "py.game-loop": {
+   "reference": "tries = 0\nwhile True:\n    guess = input(\"Guess: \")\n    if guess == \"\":\n        print(\"say something\")\n        continue\n    if guess == \"quit\":\n        print(\"you walked away\")\n        break\n    tries = tries + 1\n    if guess == \"key\":\n        print(\"open\")\n        print(tries)\n        break\n    print(\"wrong\")\n    if tries == 3:\n        print(\"the lock jams\")\n        break\n",
+   "modules": {},
+   "request": {
+    "lesson_id": "py.game-loop",
+    "code": "tries = 0\nwhile True:\n    guess = input(\"Guess: \")\n    if guess == \"\":\n        print(\"say something\")\n        continue\n    if guess == \"quit\":\n        print(\"you walked away\")\n        break\n    tries = tries + 1\n    if guess == \"key\":\n        print(\"open\")\n        print(tries)\n        break\n    print(\"wrong\")\n    if tries == 3:\n        print(\"the lock jams\")\n        break\n",
+    "output": "open\n1\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "first",
+      "status": "ok",
+      "output": "open\n1\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "mixed",
+      "status": "ok",
+      "output": "wrong\nsay something\nopen\n2\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "jam",
+      "status": "ok",
+      "output": "wrong\nwrong\nwrong\nthe lock jams\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "quit",
+      "status": "ok",
+      "output": "wrong\nyou walked away\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "last-chance",
+      "status": "ok",
+      "output": "wrong\nsay something\nwrong\nopen\n3\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "empties",
+      "status": "ok",
+      "output": "say something\nsay something\nwrong\nopen\n2\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 6 test cases, including 2 hidden cases. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "first",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "mixed",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "jam",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "quit",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "last-chance",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "empties",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
   "py.import": {
    "reference": "import math\nradius = int(input())\naround = 2 * math.pi * radius\nprint(round(around, 1))\nprint(round(math.pi * radius * radius, 1))\nprint(math.ceil(around))\n",
    "modules": {},
@@ -11000,6 +12627,100 @@
     "failed": null
    }
   },
+  "py.save-between-runs": {
+   "reference": "import json\n\nscore = int(input(\"Score? \"))\ntry:\n    with open(\"save.json\") as f:\n        save = json.load(f)\n    if not (isinstance(save, dict) and isinstance(save.get(\"plays\"), int) and isinstance(save.get(\"best\"), int)):\n        raise ValueError(\"not a save\")\nexcept FileNotFoundError:\n    print(\"first game\")\n    save = {\"plays\": 0, \"best\": 0}\nexcept ValueError:\n    print(\"save damaged, starting fresh\")\n    save = {\"plays\": 0, \"best\": 0}\nsave[\"plays\"] = save[\"plays\"] + 1\nif score > save[\"best\"]:\n    save[\"best\"] = score\n    print(\"new best!\")\nwith open(\"save.json\", \"w\") as f:\n    json.dump(save, f)\nwith open(\"save.json\") as f:\n    again = json.load(f)\nprint(\"plays\", again[\"plays\"])\nprint(\"best\", again[\"best\"])\n",
+   "modules": {},
+   "request": {
+    "lesson_id": "py.save-between-runs",
+    "code": "import json\n\nscore = int(input(\"Score? \"))\ntry:\n    with open(\"save.json\") as f:\n        save = json.load(f)\n    if not (isinstance(save, dict) and isinstance(save.get(\"plays\"), int) and isinstance(save.get(\"best\"), int)):\n        raise ValueError(\"not a save\")\nexcept FileNotFoundError:\n    print(\"first game\")\n    save = {\"plays\": 0, \"best\": 0}\nexcept ValueError:\n    print(\"save damaged, starting fresh\")\n    save = {\"plays\": 0, \"best\": 0}\nsave[\"plays\"] = save[\"plays\"] + 1\nif score > save[\"best\"]:\n    save[\"best\"] = score\n    print(\"new best!\")\nwith open(\"save.json\", \"w\") as f:\n    json.dump(save, f)\nwith open(\"save.json\") as f:\n    again = json.load(f)\nprint(\"plays\", again[\"plays\"])\nprint(\"best\", again[\"best\"])\n",
+    "output": "first game\nnew best!\nplays 1\nbest 25\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "first",
+      "status": "ok",
+      "output": "first game\nnew best!\nplays 1\nbest 25\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "new-best",
+      "status": "ok",
+      "output": "new best!\nplays 6\nbest 12\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "keep",
+      "status": "ok",
+      "output": "plays 3\nbest 40\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "damaged",
+      "status": "ok",
+      "output": "save damaged, starting fresh\nnew best!\nplays 1\nbest 7\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "tie",
+      "status": "ok",
+      "output": "plays 2\nbest 40\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "missing-key",
+      "status": "ok",
+      "output": "save damaged, starting fresh\nnew best!\nplays 1\nbest 9\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 6 test cases, including 3 hidden cases. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "first",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "new-best",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "keep",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "damaged",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "tie",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "missing-key",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
   "py.string-methods": {
    "reference": "right = input()\nreply = input()\nif right.replace(\" \", \"\").lower() == reply.replace(\" \", \"\").lower():\n    print(\"correct\")\nelse:\n    print(\"wrong\")\nwords = []\nfor word in reply.split():\n    words.append(word.capitalize())\nprint(\" \".join(words))\n",
    "modules": {},
@@ -11372,6 +13093,373 @@
     "failed": null
    }
   },
+  "py.multiline-strings": {
+   "reference": "CARD = \"\"\"=== {name} ===\nLevel {level} explorer\nItems: {items}\"\"\"\n\nname = input(\"Name? \")\nlevel = int(input(\"Level? \"))\nreply = input(\"Items? \")\nitems = [item.strip() for item in reply.split(\",\") if item.strip()]\nif items:\n    listed = \", \".join(items) + \" (\" + str(len(items)) + \")\"\nelse:\n    listed = \"none\"\nprint(CARD.format(name=name.upper(), level=level, items=listed))\n",
+   "modules": {},
+   "request": {
+    "lesson_id": "py.multiline-strings",
+    "code": "CARD = \"\"\"=== {name} ===\nLevel {level} explorer\nItems: {items}\"\"\"\n\nname = input(\"Name? \")\nlevel = int(input(\"Level? \"))\nreply = input(\"Items? \")\nitems = [item.strip() for item in reply.split(\",\") if item.strip()]\nif items:\n    listed = \", \".join(items) + \" (\" + str(len(items)) + \")\"\nelse:\n    listed = \"none\"\nprint(CARD.format(name=name.upper(), level=level, items=listed))\n",
+    "output": "=== NOVA ===\nLevel 3 explorer\nItems: rope, map (2)\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "two",
+      "status": "ok",
+      "output": "=== NOVA ===\nLevel 3 explorer\nItems: rope, map (2)\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "nothing",
+      "status": "ok",
+      "output": "=== ADA ===\nLevel 7 explorer\nItems: none\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "one",
+      "status": "ok",
+      "output": "=== KAI ===\nLevel 1 explorer\nItems: lamp (1)\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "spaces",
+      "status": "ok",
+      "output": "=== BO ===\nLevel 12 explorer\nItems: rope, map, bell (3)\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "long-name",
+      "status": "ok",
+      "output": "=== MO LIN ===\nLevel 4 explorer\nItems: gem, coin (2)\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 5 test cases, including 2 hidden cases. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "two",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "nothing",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "one",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "spaces",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "long-name",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
+  "py.html-as-text": {
+   "reference": "def slug(name):\n    return name.lower().replace(\" \", \"-\")\n\ndef link(name):\n    return '<a href=\"' + slug(name) + '.html\">' + name + '</a>'\n\ntitle = input(\"Title? \")\ncount = int(input(\"How many places? \"))\nprint(\"<h1>\" + title + \"</h1>\")\nprint(\"<ul>\")\nfor n in range(count):\n    place = input(\"Place? \")\n    print(\"<li>\" + link(place) + \"</li>\")\nprint(\"</ul>\")\n",
+   "modules": {},
+   "request": {
+    "lesson_id": "py.html-as-text",
+    "code": "def slug(name):\n    return name.lower().replace(\" \", \"-\")\n\ndef link(name):\n    return '<a href=\"' + slug(name) + '.html\">' + name + '</a>'\n\ntitle = input(\"Title? \")\ncount = int(input(\"How many places? \"))\nprint(\"<h1>\" + title + \"</h1>\")\nprint(\"<ul>\")\nfor n in range(count):\n    place = input(\"Place? \")\n    print(\"<li>\" + link(place) + \"</li>\")\nprint(\"</ul>\")\n",
+    "output": "<h1>Firstlight</h1>\n<ul>\n<li><a href=\"moss-lab.html\">Moss Lab</a></li>\n<li><a href=\"well.html\">Well</a></li>\n</ul>\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "two",
+      "status": "ok",
+      "output": "<h1>Firstlight</h1>\n<ul>\n<li><a href=\"moss-lab.html\">Moss Lab</a></li>\n<li><a href=\"well.html\">Well</a></li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "slug",
+      "status": "ok",
+      "output": "",
+      "error_type": null,
+      "line": null,
+      "returned": "\"moss-lab\""
+     },
+     {
+      "id": "link",
+      "status": "ok",
+      "output": "",
+      "error_type": null,
+      "line": null,
+      "returned": "\"<a href=\\\"old-mill.html\\\">Old Mill</a>\""
+     },
+     {
+      "id": "none",
+      "status": "ok",
+      "output": "<h1>Empty Isle</h1>\n<ul>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "long",
+      "status": "ok",
+      "output": "<h1>Shoals</h1>\n<ul>\n<li><a href=\"the-tide-pool.html\">The Tide Pool</a></li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "capitals",
+      "status": "ok",
+      "output": "<h1>Caves</h1>\n<ul>\n<li><a href=\"big-cave.html\">BIG CAVE</a></li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 6 test cases, including 3 hidden cases. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "two",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "slug",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "link",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "none",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "long",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "capitals",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
+  "py.escaping": {
+   "reference": "def escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\")\n    text = text.replace(\">\", \"&gt;\")\n    text = text.replace('\"', \"&quot;\")\n    return text\n\ncount = int(input(\"How many comments? \"))\nprint(\"<ul>\")\nfor n in range(count):\n    comment = input(\"Comment? \")\n    print(\"<li>\" + escape(comment) + \"</li>\")\nprint(\"</ul>\")\n",
+   "modules": {},
+   "request": {
+    "lesson_id": "py.escaping",
+    "code": "def escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\")\n    text = text.replace(\">\", \"&gt;\")\n    text = text.replace('\"', \"&quot;\")\n    return text\n\ncount = int(input(\"How many comments? \"))\nprint(\"<ul>\")\nfor n in range(count):\n    comment = input(\"Comment? \")\n    print(\"<li>\" + escape(comment) + \"</li>\")\nprint(\"</ul>\")\n",
+    "output": "<ul>\n<li>hello</li>\n<li>nice map</li>\n</ul>\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "plain",
+      "status": "ok",
+      "output": "<ul>\n<li>hello</li>\n<li>nice map</li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "tags",
+      "status": "ok",
+      "output": "<ul>\n<li>&lt;b&gt;hi&lt;/b&gt;</li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "amp-first",
+      "status": "ok",
+      "output": "",
+      "error_type": null,
+      "line": null,
+      "returned": "\"Tom &amp; &lt;Jerry&gt;\""
+     },
+     {
+      "id": "order",
+      "status": "ok",
+      "output": "<ul>\n<li>a &lt; b</li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "quotes",
+      "status": "ok",
+      "output": "<ul>\n<li>say &quot;hi&quot; &amp; wave</li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "none",
+      "status": "ok",
+      "output": "<ul>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 6 test cases, including 3 hidden cases. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "plain",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "tags",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "amp-first",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "order",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "quotes",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "none",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
+  "py.command-loop": {
+   "reference": "tasks = []\nwhile True:\n    line = input(\"> \").strip()\n    if line == \"\":\n        print(\"type a command\")\n        continue\n    word, _, rest = line.partition(\" \")\n    if word == \"quit\":\n        print(\"bye\")\n        break\n    elif word == \"add\":\n        tasks.append([rest, False])\n        print(f\"added {len(tasks)}: {rest}\")\n    elif word == \"done\":\n        if not rest.isdigit():\n            print(\"done needs a number\")\n        elif not 1 <= int(rest) <= len(tasks):\n            print(f\"no task {rest}\")\n        else:\n            task = tasks[int(rest) - 1]\n            task[1] = True\n            print(f\"done: {task[0]}\")\n    elif word == \"list\":\n        if not tasks:\n            print(\"nothing to do\")\n        for number, (text, finished) in enumerate(tasks, 1):\n            mark = \"x\" if finished else \" \"\n            print(f\"{number}. [{mark}] {text}\")\n    else:\n        print(f\"unknown command: {word}\")\n",
+   "modules": {},
+   "request": {
+    "lesson_id": "py.command-loop",
+    "code": "tasks = []\nwhile True:\n    line = input(\"> \").strip()\n    if line == \"\":\n        print(\"type a command\")\n        continue\n    word, _, rest = line.partition(\" \")\n    if word == \"quit\":\n        print(\"bye\")\n        break\n    elif word == \"add\":\n        tasks.append([rest, False])\n        print(f\"added {len(tasks)}: {rest}\")\n    elif word == \"done\":\n        if not rest.isdigit():\n            print(\"done needs a number\")\n        elif not 1 <= int(rest) <= len(tasks):\n            print(f\"no task {rest}\")\n        else:\n            task = tasks[int(rest) - 1]\n            task[1] = True\n            print(f\"done: {task[0]}\")\n    elif word == \"list\":\n        if not tasks:\n            print(\"nothing to do\")\n        for number, (text, finished) in enumerate(tasks, 1):\n            mark = \"x\" if finished else \" \"\n            print(f\"{number}. [{mark}] {text}\")\n    else:\n        print(f\"unknown command: {word}\")\n",
+    "output": "added 1: milk\nadded 2: bread\ndone: milk\n1. [x] milk\n2. [ ] bread\nbye\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "basic",
+      "status": "ok",
+      "output": "added 1: milk\nadded 2: bread\ndone: milk\n1. [x] milk\n2. [ ] bread\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "mistakes",
+      "status": "ok",
+      "output": "done needs a number\nno task 5\nunknown command: jump\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "empty",
+      "status": "ok",
+      "output": "nothing to do\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "long-task",
+      "status": "ok",
+      "output": "added 1: buy new rope\n1. [ ] buy new rope\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "blank",
+      "status": "ok",
+      "output": "type a command\nadded 1: x\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "zero",
+      "status": "ok",
+      "output": "added 1: a\nno task 0\nbye\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 6 test cases, including 3 hidden cases. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "basic",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "mistakes",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "empty",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "long-task",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "blank",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "zero",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
   "py.classes": {
    "reference": "class Hero:\n    def __init__(self, name, health):\n        self.name = name\n        self.health = health\n        self.level = 1\n\nparty = []\nfor n in range(int(input())):\n    name = input()\n    party.append(Hero(name, int(input())))\nfor hero in party:\n    print(f\"{hero.name}: {hero.health} health, level {hero.level}\")\nbest = party[0]\nfor hero in party:\n    if hero.health > best.health:\n        best = hero\nprint(best.name)\n",
    "modules": {},
@@ -11611,6 +13699,106 @@
      },
      {
       "id": "skip-heavy",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
+  "py.app-structure": {
+   "reference": "from tasks import add, finish, summary\n\ntasks = []\nwhile True:\n    word, _, rest = input(\"> \").partition(\" \")\n    if word == \"quit\":\n        print(\"bye\")\n        break\n    elif word == \"add\":\n        print(\"added\", add(tasks, rest))\n    elif word == \"done\":\n        if not rest.isdigit():\n            print(\"done needs a number\")\n            continue\n        text = finish(tasks, int(rest))\n        if text is None:\n            print(\"no task\", rest)\n        else:\n            print(\"done:\", text)\n    elif word == \"stats\":\n        done, total = summary(tasks)\n        print(done, \"of\", total, \"done\")\n",
+   "modules": {
+    "tasks.py": "# The planner's data and rules: no input(), no print()\ndef add(tasks, text):\n    tasks.append([text, False])\n    return len(tasks)\n\ndef finish(tasks, number):\n    if 1 <= number <= len(tasks):\n        tasks[number - 1][1] = True\n        return tasks[number - 1][0]\n    return None\n\ndef summary(tasks):\n    done = 0\n    for text, finished in tasks:\n        if finished:\n            done = done + 1\n    return done, len(tasks)\n"
+   },
+   "request": {
+    "lesson_id": "py.app-structure",
+    "code": "from tasks import add, finish, summary\n\ntasks = []\nwhile True:\n    word, _, rest = input(\"> \").partition(\" \")\n    if word == \"quit\":\n        print(\"bye\")\n        break\n    elif word == \"add\":\n        print(\"added\", add(tasks, rest))\n    elif word == \"done\":\n        if not rest.isdigit():\n            print(\"done needs a number\")\n            continue\n        text = finish(tasks, int(rest))\n        if text is None:\n            print(\"no task\", rest)\n        else:\n            print(\"done:\", text)\n    elif word == \"stats\":\n        done, total = summary(tasks)\n        print(done, \"of\", total, \"done\")\n",
+    "output": "added 1\nadded 2\ndone: bread\n1 of 2 done\nbye\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "session",
+      "status": "ok",
+      "output": "added 1\nadded 2\ndone: bread\n1 of 2 done\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "add",
+      "status": "ok",
+      "output": "",
+      "error_type": null,
+      "line": null,
+      "returned": "1"
+     },
+     {
+      "id": "finish",
+      "status": "ok",
+      "output": "",
+      "error_type": null,
+      "line": null,
+      "returned": "\"b\""
+     },
+     {
+      "id": "quiet",
+      "status": "ok",
+      "output": "",
+      "error_type": null,
+      "line": null,
+      "returned": "\"a\""
+     },
+     {
+      "id": "summary",
+      "status": "ok",
+      "output": "",
+      "error_type": null,
+      "line": null,
+      "returned": "[2, 3]"
+     },
+     {
+      "id": "mistakes",
+      "status": "ok",
+      "output": "no task 1\ndone needs a number\nadded 1\nno task 3\n0 of 1 done\nbye\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 6 test cases, including 1 hidden case. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "session",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "add",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "finish",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "quiet",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "summary",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "mistakes",
       "visibility": "hidden",
       "status": "passed"
      }

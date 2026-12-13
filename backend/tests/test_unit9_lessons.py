@@ -8,6 +8,7 @@ from lesson_suite import Spec, make_tests, LESSONS, released_unit
 from test_unit2_lessons import client  # noqa: F401
 
 sim = lambda i: LESSONS[i].task('challenge').similar_example.code  # noqa: E731
+ex = lambda i: LESSONS[i].task('example').code  # noqa: E731
 
 T_REF = ('scores = []\nwith open("scores.txt") as f:\n    for line in f:\n        line = line.strip()\n        if line:\n            scores.append(int(line))\n'
          'print(len(scores))\nprint(max(scores))\nprint(sum(scores))\nwith open("summary.txt", "w") as f:\n    f.write(str(sum(scores)) + "\\n")\nwith open("summary.txt") as f:\n    print(f.read().strip())\n')
@@ -119,8 +120,35 @@ MISSING = Spec(
     ],
 )
 
-globals().update(make_tests('py.u09', {'py.text-files': TEXT, 'py.json': JSON, 'py.csv': CSV, 'py.missing-data': MISSING},
-                            ['Scribe', 'Save keeper', 'Table keeper', 'Data medic']))
+
+S_REF = 'import json\n\nscore = int(input("Score? "))\ntry:\n    with open("save.json") as f:\n        save = json.load(f)\n    if not (isinstance(save, dict) and isinstance(save.get("plays"), int) and isinstance(save.get("best"), int)):\n        raise ValueError("not a save")\nexcept FileNotFoundError:\n    print("first game")\n    save = {"plays": 0, "best": 0}\nexcept ValueError:\n    print("save damaged, starting fresh")\n    save = {"plays": 0, "best": 0}\nsave["plays"] = save["plays"] + 1\nif score > save["best"]:\n    save["best"] = score\n    print("new best!")\nwith open("save.json", "w") as f:\n    json.dump(save, f)\nwith open("save.json") as f:\n    again = json.load(f)\nprint("plays", again["plays"])\nprint("best", again["best"])\n'
+SAVE = Spec(
+    start='import json\n\nscore = int(input("Score? "))\n',
+    reference=S_REF,
+    creative=['import json\nscore = int(input())\nrecord = {"plays": 0, "best": 0}\ntry:\n    loaded = json.load(open("save.json"))\nexcept FileNotFoundError:\n    print("first game")\nexcept ValueError:\n    print("save damaged, starting fresh")\nelse:\n    if type(loaded) is dict and type(loaded.get("plays")) is int and type(loaded.get("best")) is int:\n        record = loaded\n    else:\n        print("save damaged, starting fresh")\nrecord["plays"] += 1\nif score > record["best"]:\n    record["best"] = score\n    print("new best!")\njson.dump(record, open("save.json", "w"))\nback = json.load(open("save.json"))\nprint("plays", back["plays"])\nprint("best", back["best"])\n'],
+    wrong=[
+        ('says nothing the first time', S_REF.replace('    print("first game")\n', '    pass\n'), 'needs_work', 'py.save-between-runs.case.first'),
+        ('plays not carried over', S_REF.replace('save["plays"] = save["plays"] + 1', 'save["plays"] = 1'), 'needs_work', 'py.save-between-runs.case.new-best'),
+        ('the best replaced by every score', S_REF.replace('if score > save["best"]:\n    save["best"] = score\n    print("new best!")\n', 'if score > save["best"]:\n    print("new best!")\nsave["best"] = score\n'), 'needs_work', 'py.save-between-runs.case.keep'),
+        ('a damaged save taken for a first game', S_REF.replace('    print("save damaged, starting fresh")\n', '    print("first game")\n'), 'needs_work', 'py.save-between-runs.case.damaged'),
+        ('a tie counted as a new best', S_REF.replace('if score > save["best"]:', 'if score >= save["best"]:'), 'needs_work', 'py.save-between-runs.case.tie'),
+        ('a missing number filled in with 0', S_REF.replace('    if not (isinstance(save, dict) and isinstance(save.get("plays"), int) and isinstance(save.get("best"), int)):\n        raise ValueError("not a save")\n', '    if not isinstance(save, dict):\n        raise ValueError("not a save")\n    save.setdefault("plays", 0)\n    save.setdefault("best", 0)\n'), 'needs_work', 'py.save-between-runs.case.missing-key'),
+        ('no try around open()', 'import json\n\nscore = int(input("Score? "))\nwith open("save.json") as f:\n    save = json.load(f)\nsave["plays"] = save["plays"] + 1\nif score > save["best"]:\n    save["best"] = score\n    print("new best!")\nwith open("save.json", "w") as f:\n    json.dump(save, f)\nprint("plays", save["plays"])\nprint("best", save["best"])\n', 'execution_error', ('error', 'FileNotFoundError', 4)),
+        ('a misspelt name', S_REF.replace('print("best", again["best"])', 'print("best", agian["best"])'), 'execution_error', ('error', 'NameError', 24)),
+        ('a module the browser does not have', 'import pygame\n' + S_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'player': 'save', 'best.json': 'save.json', 'visits': 'save', 'visits.txt': 'save.json', 'f.read()': 'f.read()'},
+    claims=[
+        ('example, with its file', 'with open("best.json", "w") as f:\n    f.write("30")\n' + ex('py.save-between-runs'), ['45'], 'New best!\nBest so far: 45'),
+        ('predict: no file and a score of 10', ex('py.save-between-runs'), ['10'], 'New best!\nBest so far: 10'),
+        ('discover: no file yet', 'open("save.json")', [], ('FileNotFoundError',)),
+        ('hint: text that is not JSON is a ValueError', 'import json\ntry:\n    json.loads("{plays: oops")\nexcept ValueError:\n    print("caught")', [], 'caught'),
+        ('similar example', sim('py.save-between-runs'), [], 'visit 1'),
+    ],
+)
+
+globals().update(make_tests('py.u09', {'py.text-files': TEXT, 'py.json': JSON, 'py.csv': CSV, 'py.missing-data': MISSING, 'py.save-between-runs': SAVE},
+                            ['Scribe', 'Save keeper', 'Table keeper', 'Data medic', 'Game saver']))
 
 
 def test_unit_9_says_more_lessons_are_coming_until_the_setup_lesson_exists():

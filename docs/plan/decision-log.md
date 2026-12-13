@@ -1058,6 +1058,22 @@ The owner asked for the platform to feel like Prodigy: immersive, with character
 | Play mode (81 to 82, #99 to #104) | **"Make it the game, not a banner."** The owner's verdict on #87 to #98 was that it still felt like a website with a game beside it. Play mode makes the world full screen with free movement, encounters and full-screen battles. The rules and APIs are exactly the arena's; only the screen changed. Positions are set through CSSOM from the frame loop, because the page policy forbids style attributes. Pausing for a dialog restarted the loop and lost track of the current town (found by a test); that state now lives outside the loop. axe found faded text on the battle buttons |
 | Fill the blank (80) | The first arena kind that practises writing. **Run every option**: the new test caught two cards with a second right answer on its first run |
 
+## The game rebuilt, and the final-project lessons (PR #110, 2026-12-12)
+
+The owner played Play mode and said it was still not a game: "sloppy" characters cut off at the edges, too much on screen, no story, no intro, a big map from the start. Asked for: Pokémon-style 2D, scenes, wake up in your room and set off, questions only from the first battle on, named moves you can watch. Then: nicer houses, more detail, more lessons, accurate hints.
+
+| Stage | What was learned |
+| --- | --- |
+| A real 2D world (`app/game/`) | **Walk tile by tile on a canvas at the GBA's 240 × 160**, scaled by CSS with square pixels; the page still has no inline styles because the canvas draws everything inside itself. Ground tiles, buildings and furniture are painted in code (`art.ts`), so there are no image files to keep in step. Places are built from a small builder (`maps.ts`), and every unit's town after the first comes from one plan in its own colours |
+| Walking sprites (`art/overworld/`) | Sixteen by twenty, four facings, three frames, with colour slots filled from the learner's avatar. **Small enough that nothing is ever cut off**, which was the owner's complaint about the 40 px avatars |
+| Story as scripts (`game/story.ts`) | Each scene is a short async function over the engine (say, ask, walk, battle, lesson, warp). Flags kept with the save remember what has happened. The first battle is coached: Moss gives a tip before each question, and nothing from it reaches the server |
+| Battles you can watch (`game/battle.tsx`, `moves.ts`) | Each companion and creature has named moves with effects (a fireball, bubbles, a quake). **The rules are still battle-rules.ts**, the same for everyone: names and effects never change damage |
+| Tests of a moving world | Tests read where the player stands from `data-at`, and wait for `data-busy="no"` before each step. **Three flakes came from timing**, not logic: a key pressed during a warp, an arrival scene that started a frame later, and a helper that read text from a prompt that had just gone |
+| More detail (art pass) | Shingled roofs with chimneys, curtains and flower boxes, a lab and a hall of their own, leafy trees, soft path edges, foam on the shore and furnished rooms. Prefabs are blended onto the ground, so glows and shadows can be see-through |
+| Final-project lessons | **`py.game-loop`, `py.save-between-runs`, `py.multiline-strings`, `py.escaping`, `py.final-milestones` and `py.final-review`**, following `courses/py-final-project.md`. Unit 12 is complete. `py.write-your-tests` was not added: unit 8 already teaches it with ENG-10 in three lessons |
+| Hint audit | Every case-tagged hint was read against its case's inputs and expected output. **None was wrong.** The checks that keep it so: no hint, alone or combined, passes; a wrong program is checked for every case; and every tagged error hint must be for an error the lesson can really report, which refused three of the new lesson's hints until they were removed |
+
+
 ## Open, awaiting the owner
 
 Nothing in this table is decided. Each recommendation is the implementer's or the planning chat's, **recommended, not yet confirmed**. The master run's Part 2 boxes were all empty on 2026-11-02 and still were on 2026-11-09, so none of these was answered there.

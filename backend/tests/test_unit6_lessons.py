@@ -1,4 +1,4 @@
-"""Python unit 6, "Recover and investigate": py.tracebacks, py.debug-strategy, py.try-except, py.raise and py.validate-input.
+"""Python unit 6, "Recover and investigate": py.tracebacks, py.debug-strategy, py.try-except, py.raise, py.validate-input and py.game-loop.
 
 py.tracebacks and py.debug-strategy start from a broken program in the editor; the starter itself is
 one of the wrong programs, so it is proven to fail with the error or case the lesson is about.
@@ -160,8 +160,37 @@ VALIDATE = Spec(
     ],
 )
 
-globals().update(make_tests('py.u06', {'py.tracebacks': TRACEBACKS, 'py.debug-strategy': DEBUG, 'py.try-except': TRY, 'py.raise': RAISE, 'py.validate-input': VALIDATE},
-                            ['Crash reader', 'Bug hunter', 'Safety net', 'Rule maker', 'Gatekeeper']))
+
+G_REF = ('tries = 0\nwhile True:\n    guess = input("Guess: ")\n    if guess == "":\n        print("say something")\n        continue\n    if guess == "quit":\n'
+         '        print("you walked away")\n        break\n    tries = tries + 1\n    if guess == "key":\n        print("open")\n        print(tries)\n        break\n'
+         '    print("wrong")\n    if tries == 3:\n        print("the lock jams")\n        break\n')
+GAME = Spec(
+    start='',
+    reference=G_REF,
+    creative=[
+        'used = 0\nwhile used < 3:\n    word = input()\n    if not word:\n        print("say something")\n    elif word == "quit":\n        print("you walked away")\n        break\n    else:\n        used += 1\n        if word == "key":\n            print("open")\n            print(used)\n            break\n        print("wrong")\nelse:\n    print("the lock jams")',
+    ],
+    wrong=[
+        ('the tries printed before open', G_REF.replace('        print("open")\n        print(tries)\n', '        print(tries)\n        print("open")\n'), 'needs_work', 'py.game-loop.case.first'),
+        ('an empty guess counted as a try', G_REF.replace('    if guess == "":\n        print("say something")\n        continue\n', '    if guess == "":\n        print("say something")\n        tries = tries + 1\n        continue\n'), 'needs_work', 'py.game-loop.case.mixed'),
+        ('jams after two', G_REF.replace('if tries == 3:', 'if tries == 2:'), 'needs_work', 'py.game-loop.case.jam'),
+        ('quit says the wrong thing', G_REF.replace('you walked away', 'you walk away'), 'needs_work', 'py.game-loop.case.quit'),
+        ('every reply counted toward the jam', G_REF.replace('tries = 0\n', 'tries = 0\nreplies = 0\n', 1).replace('    guess = input("Guess: ")\n', '    guess = input("Guess: ")\n    replies = replies + 1\n').replace('if tries == 3:', 'if replies >= 3:'), 'needs_work', 'py.game-loop.case.last-chance'),
+        ('contrived: a second empty guess in a row counted', G_REF.replace('tries = 0\n', 'tries = 0\nlast = None\n', 1).replace('        print("say something")\n        continue\n', '        print("say something")\n        if last == "":\n            tries = tries + 1\n        last = guess\n        continue\n').replace('    if guess == "quit":\n', '    last = guess\n    if guess == "quit":\n'), 'needs_work', 'py.game-loop.case.empties'),
+        ('no break after open', G_REF.replace('        print(tries)\n        break\n', '        print(tries)\n'), 'needs_work', ('missing_input', 'EOFError', 3)),
+        ('a misspelt name', G_REF.replace('print(tries)', 'print(tris)'), 'execution_error', ('error', 'NameError', 13)),
+        ('a module the browser does not have', 'import pygame\n' + G_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'move': 'guess', 'moves': 'guess', 'steps': 'tries', 'score': 'tries'},
+    claims=[
+        ('example', ex('py.game-loop'), ['4', 'rest', '7'], 'Score: 4\nYou rest.\nScore: 11\nYou win in 2 turns!\nGame over'),
+        ('predict: 3 and then stop', ex('py.game-loop'), ['3', 'stop'], 'Score: 3\nGame over'),
+        ('similar example', sim('py.game-loop'), [], 'stopped after 1 steps'),
+    ],
+)
+
+globals().update(make_tests('py.u06', {'py.tracebacks': TRACEBACKS, 'py.debug-strategy': DEBUG, 'py.try-except': TRY, 'py.raise': RAISE, 'py.validate-input': VALIDATE, 'py.game-loop': GAME},
+                            ['Crash reader', 'Bug hunter', 'Safety net', 'Rule maker', 'Gatekeeper', 'Game master']))
 
 
 def test_the_broken_starters_really_are_broken_and_the_lesson_says_how_many_bugs():

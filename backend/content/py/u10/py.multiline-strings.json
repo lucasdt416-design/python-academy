@@ -1,0 +1,189 @@
+{
+  "id": "py.multiline-strings",
+  "version": 1,
+  "course": "py",
+  "unit": "py.u10",
+  "title": "Fill in the template",
+  "concept": "Templates · triple-quoted strings filled with format()",
+  "description": "Make an explorer's card from a template with gaps, the way a website builds every page from one layout.",
+  "badge": {
+    "id": "py.badge.template-maker",
+    "version": 1,
+    "title": "Template maker",
+    "category": "practice"
+  },
+  "tasks": [
+    {
+      "id": "py.multiline-strings.discover",
+      "type": "discover",
+      "title": "Text with gaps",
+      "body": "Three quotes, \"\"\" at each end, make a string that runs over several lines, keeping every line break.\n\nA template is text with gaps in braces, like {name}. format() fills the gaps: TEMPLATE.format(name=\"Kai\") gives a copy with Kai in place of {name}.",
+      "detail": "The template itself does not change, so one template can be filled again and again, with different values each time. This is how a website builds a hundred pages from one layout.\n\nEvery gap needs a value in the call to format(). A gap without one is a KeyError."
+    },
+    {
+      "id": "py.multiline-strings.example",
+      "type": "example",
+      "code": "# A message from a template\nLETTER = \"\"\"Dear {name},\nYou found {count} keys today.\nSee you at {place}!\"\"\"\n\nname = input(\"Name? \")\ncount = int(input(\"Keys? \"))\nplace = input(\"Place? \")\nprint(LETTER.format(name=name, count=count, place=place))",
+      "output": "Dear Kai,\nYou found 3 keys today.\nSee you at the dock!",
+      "note": "The letter keeps its three lines because of the three quotes. format() puts each reply into its gap by name, and the template is left as it was.",
+      "inputs": [
+        "Kai",
+        "3",
+        "the dock"
+      ]
+    },
+    {
+      "id": "py.multiline-strings.predict",
+      "type": "predict",
+      "question": "If the replies were Ada, 1 and the gate, what would the last line be?",
+      "options": [
+        "See you at the gate!",
+        "See you at {place}!",
+        "See you at place!"
+      ],
+      "answer": 0,
+      "why": "format() replaces {place} with the value given for place, which is the third reply."
+    },
+    {
+      "id": "py.multiline-strings.guided",
+      "type": "guided",
+      "prompt": "Predict, then run: add a fourth line to the letter, like Bring {item}., and a fourth reply for it. What happens if you forget item= in the call?"
+    },
+    {
+      "id": "py.multiline-strings.challenge",
+      "type": "challenge",
+      "prompt": "Make an explorer's card from a template. Ask for a name, a level, and the items, typed with commas, like rope,map.\n\nKeep the card in one triple-quoted string with gaps in braces, and fill it with format(). It has three lines:\n\n1. The name in capitals between === marks, like === NOVA ===\n2. Level and the level as a whole number, then explorer, like Level 3 explorer\n3. Items: then the items joined by a comma and a space, and how many in brackets, like Items: rope, map (2). Ignore spaces around an item and empty ones. With no items, it says Items: none.",
+      "starter": "CARD = \"\"\"=== {name} ===\nLevel {level} explorer\nItems: {items}\"\"\"\n",
+      "hints": [
+        "Ask for the three replies first. Then work out each value the card needs: the name in capitals, the level as a whole number, and the items as one piece of text.",
+        "Split the items reply on commas, strip each one, and keep only those that are not empty. join() puts them back together with \", \", and len() counts them.",
+        "With other names: BADGE.format(title=\"Map maker\", who=\"Bo\") fills {title} and {who} in a template made with three quotes."
+      ],
+      "error_hints": [
+        {
+          "tags": [
+            "KeyError"
+          ],
+          "text": "format() was given a different name from a gap in the template. Every {name} in the template needs a name=... in the call, spelt the same."
+        },
+        {
+          "tags": [
+            "NameError"
+          ],
+          "text": "Give each name a value before you use it, and spell it the same way every time."
+        },
+        {
+          "tags": [
+            "py.multiline-strings.case.two"
+          ],
+          "text": "With Nova, 3 and rope,map the card is === NOVA ===, then Level 3 explorer, then Items: rope, map (2)."
+        },
+        {
+          "tags": [
+            "py.multiline-strings.case.nothing"
+          ],
+          "text": "An empty items reply means no items at all: the last line is Items: none."
+        },
+        {
+          "tags": [
+            "py.multiline-strings.case.one"
+          ],
+          "text": "A lower-case name still goes in capitals, and one item is counted as (1)."
+        },
+        {
+          "tags": [
+            "py.multiline-strings.case.spaces"
+          ],
+          "text": "Check items typed with extra spaces and an empty slot between two commas: strip them, and leave out the empty one."
+        },
+        {
+          "tags": [
+            "py.multiline-strings.case.long-name"
+          ],
+          "text": "Check a name of two words, and a level typed with a 0 in front."
+        }
+      ],
+      "similar_example": {
+        "code": "BADGE = \"\"\"[ {title} ]\nearned by {who}\"\"\"\n\nprint(BADGE.format(title=\"Lamp lighter\", who=\"Nova\"))\nprint(BADGE.format(title=\"Map maker\", who=\"Bo\"))",
+        "note": "One template, used twice with different values. Your card fills its template once, from the replies, and works out the items line first."
+      },
+      "other_ways": [
+        {
+          "code": "name = input(\"Name? \").upper()\nlevel = input(\"Level? \")\nitems = [i.strip() for i in input(\"Items? \").split(\",\")]\nitems = [i for i in items if i]\nshown = f\"{', '.join(items)} ({len(items)})\" if items else \"none\"\nprint(f\"\"\"=== {name} ===\nLevel {int(level)} explorer\nItems: {shown}\"\"\")",
+          "note": "An f-string with three quotes fills the gaps from names directly, without format()."
+        },
+        {
+          "code": "CARD = \"\"\"=== {} ===\nLevel {} explorer\nItems: {}\"\"\"\n\nname = input(\"Name? \")\nlevel = int(input(\"Level? \"))\nitems = []\nfor item in input(\"Items? \").split(\",\"):\n    if item.strip() != \"\":\n        items.append(item.strip())\nif len(items) == 0:\n    text = \"none\"\nelse:\n    text = \"{} ({})\".format(\", \".join(items), len(items))\nprint(CARD.format(name.upper(), level, text))",
+          "note": "Gaps can be left empty, {}, and filled in order. Named gaps are easier to read when a template has several."
+        }
+      ],
+      "input_labels": [
+        "Name",
+        "Level",
+        "Items"
+      ],
+      "check": {
+        "cases": [
+          {
+            "id": "two",
+            "description": "a hero carrying two things",
+            "inputs": [
+              "Nova",
+              "3",
+              "rope,map"
+            ],
+            "expected": "=== NOVA ===\nLevel 3 explorer\nItems: rope, map (2)"
+          },
+          {
+            "id": "nothing",
+            "description": "a hero carrying nothing",
+            "inputs": [
+              "Ada",
+              "7",
+              ""
+            ],
+            "expected": "=== ADA ===\nLevel 7 explorer\nItems: none"
+          },
+          {
+            "id": "one",
+            "description": "a hero with one item and a lower-case name",
+            "inputs": [
+              "kai",
+              "1",
+              "lamp"
+            ],
+            "expected": "=== KAI ===\nLevel 1 explorer\nItems: lamp (1)"
+          },
+          {
+            "id": "spaces",
+            "description": "items typed with extra spaces and an empty slot",
+            "inputs": [
+              "Bo",
+              "12",
+              " rope , map,, bell "
+            ],
+            "expected": "=== BO ===\nLevel 12 explorer\nItems: rope, map, bell (3)",
+            "visibility": "hidden"
+          },
+          {
+            "id": "long-name",
+            "description": "a name of two words",
+            "inputs": [
+              "mo lin",
+              "04",
+              "gem,coin"
+            ],
+            "expected": "=== MO LIN ===\nLevel 4 explorer\nItems: gem, coin (2)",
+            "visibility": "hidden"
+          }
+        ],
+        "time_limit_ms": 3000
+      },
+      "validator": {
+        "id": "browser-tests",
+        "version": 1
+      },
+      "version": 1
+    }
+  ]
+}

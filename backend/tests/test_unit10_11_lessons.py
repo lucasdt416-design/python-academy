@@ -199,10 +199,148 @@ COMPOSITION = Spec(
     ],
 )
 
+
+T_REF = 'CARD = """=== {name} ===\nLevel {level} explorer\nItems: {items}"""\n\nname = input("Name? ")\nlevel = int(input("Level? "))\nreply = input("Items? ")\nitems = [item.strip() for item in reply.split(",") if item.strip()]\nif items:\n    listed = ", ".join(items) + " (" + str(len(items)) + ")"\nelse:\n    listed = "none"\nprint(CARD.format(name=name.upper(), level=level, items=listed))\n'
+TEMPLATES = Spec(
+    start='CARD = """=== {name} ===\nLevel {level} explorer\nItems: {items}"""\n',
+    reference=T_REF,
+    creative=['name, level, reply = input(), int(input()), input()\nfound = [x.strip() for x in reply.split(",")]\nfound = [x for x in found if x != ""]\nPAGE = """=== {0} ===\nLevel {1} explorer\nItems: {2}"""\nprint(PAGE.format(name.upper(), level, "none" if not found else ", ".join(found) + f" ({len(found)})"))'],
+    wrong=[
+        ('the name as typed', T_REF.replace('name=name.upper()', 'name=name'), 'needs_work', 'py.multiline-strings.case.two'),
+        ('an empty reply counted as an item', T_REF.replace(' if item.strip()]', ']'), 'needs_work', 'py.multiline-strings.case.nothing'),
+        ('contrived: no count for a single item', T_REF.replace('    listed = ", ".join(items) + " (" + str(len(items)) + ")"\n', '    listed = ", ".join(items) + (" (" + str(len(items)) + ")" if len(items) > 1 else "")\n'), 'needs_work', 'py.multiline-strings.case.one'),
+        ('items not stripped', T_REF.replace('[item.strip() for item in reply.split(",") if item.strip()]', '[item for item in reply.split(",") if item]'), 'needs_work', 'py.multiline-strings.case.spaces'),
+        ('the level kept as text', T_REF.replace('level = int(input("Level? "))', 'level = input("Level? ")'), 'needs_work', 'py.multiline-strings.case.long-name'),
+        ('a gap left without a value', T_REF.replace(', items=listed)', ')'), 'execution_error', ('error', 'KeyError', 13)),
+        ('a misspelt name', T_REF.replace('items=listed', 'items=lsted'), 'execution_error', ('error', 'NameError', 13)),
+        ('a module the browser does not have', 'import pygame\n' + T_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'BADGE': 'CARD', 'title': 'name', 'who': 'items'},
+    claims=[
+        ('example', LESSONS['py.multiline-strings'].task('example').code, ['Kai', '3', 'the dock'], 'Dear Kai,\nYou found 3 keys today.\nSee you at the dock!'),
+        ('predict: Ada, 1 and the gate', LESSONS['py.multiline-strings'].task('example').code, ['Ada', '1', 'the gate'], 'Dear Ada,\nYou found 1 keys today.\nSee you at the gate!'),
+        ('discover: a gap without a value', 'print("Hi {name}".format())', [], ('KeyError',)),
+        ('similar example', sim('py.multiline-strings'), [], '[ Lamp lighter ]\nearned by Nova\n[ Map maker ]\nearned by Bo'),
+    ],
+)
+
+
+E_REF = 'def escape(text):\n    text = text.replace("&", "&amp;")\n    text = text.replace("<", "&lt;")\n    text = text.replace(">", "&gt;")\n    text = text.replace(\'"\', "&quot;")\n    return text\n\ncount = int(input("How many comments? "))\nprint("<ul>")\nfor n in range(count):\n    comment = input("Comment? ")\n    print("<li>" + escape(comment) + "</li>")\nprint("</ul>")\n'
+ESCAPING = Spec(
+    start='def escape(text):\n    return text\n',
+    reference=E_REF,
+    creative=['def escape(s):\n    for bad, good in [("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), (\'"\', "&quot;")]:\n        s = s.replace(bad, good)\n    return s\n\nn = int(input())\nrows = [escape(input()) for _ in range(n)]\nprint("<ul>")\nfor row in rows:\n    print(f"<li>{row}</li>")\nprint("</ul>")'],
+    wrong=[
+        ('no list around the comments', E_REF.replace('print("<ul>")\n', '').replace('print("</ul>")\n', ''), 'needs_work', 'py.escaping.case.plain'),
+        ('only & changed', E_REF.replace('    text = text.replace("<", "&lt;")\n    text = text.replace(">", "&gt;")\n', ''), 'needs_work', 'py.escaping.case.tags'),
+        ('& left as it is', E_REF.replace('    text = text.replace("&", "&amp;")\n', ''), 'needs_work', 'py.escaping.case.amp-first'),
+        ('contrived: a < before a space left alone', E_REF.replace('    text = text.replace("<", "&lt;")\n', '    text = text.replace("< ", "@@").replace("<", "&lt;").replace("@@", "< ")\n'), 'needs_work', 'py.escaping.case.order'),
+        ('quotation marks left as they are', E_REF.replace('    text = text.replace(\'"\', "&quot;")\n', ''), 'needs_work', 'py.escaping.case.quotes'),
+        ('no list when there are no comments', E_REF.replace('print("<ul>")\nfor n in range(count):', 'if count > 0:\n    print("<ul>")\nfor n in range(count):').replace('print("</ul>")\n', 'if count > 0:\n    print("</ul>")\n'), 'needs_work', 'py.escaping.case.none'),
+        ('escape() returns nothing', E_REF.replace('    return text\n', ''), 'execution_error', ('error', 'TypeError', 11)),
+        ('a misspelt name', E_REF.replace('escape(comment)', 'escap(comment)'), 'execution_error', ('error', 'NameError', 12)),
+        ('a module the browser does not have', 'import pygame\n' + E_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'safe_file_name': 'escape', 'name': 'comment'},
+    claims=[
+        ('example', LESSONS['py.escaping'].task('example').code, ['<i>Kai</i>'], '<h1>&lt;i&gt;Kai&lt;/i&gt;</h1>'),
+        ('predict: Tom & Jo', LESSONS['py.escaping'].task('example').code, ['Tom & Jo'], '<h1>Tom &amp; Jo</h1>'),
+        ('similar example', sim('py.escaping'), [], 'my_map-version_2'),
+    ],
+)
+
+
+H_REF = 'def slug(name):\n    return name.lower().replace(" ", "-")\n\ndef link(name):\n    return \'<a href="\' + slug(name) + \'.html">\' + name + \'</a>\'\n\ntitle = input("Title? ")\ncount = int(input("How many places? "))\nprint("<h1>" + title + "</h1>")\nprint("<ul>")\nfor n in range(count):\n    place = input("Place? ")\n    print("<li>" + link(place) + "</li>")\nprint("</ul>")\n'
+PAGES = Spec(
+    start='def slug(name):\n    return name\n\ndef link(name):\n    return name\n',
+    reference=H_REF,
+    creative=['def slug(n):\n    return n.lower().replace(" ", "-")\n\ndef link(n):\n    return "<a href=\\"%s.html\\">%s</a>" % (slug(n), n)\n\nt = input()\nn = int(input())\nout = ["<h1>%s</h1>" % t, "<ul>"]\nfor i in range(n):\n    out.append("<li>%s</li>" % link(input()))\nprint("\\n".join(out + ["</ul>"]))'],
+    wrong=[
+        ('no heading', H_REF.replace('print("<h1>" + title + "</h1>")\n', ''), 'needs_work', 'py.html-as-text.case.two'),
+        ('contrived: link() makes its own address, and slug() is unfinished', H_REF.replace('    return name.lower().replace(" ", "-")\n', '    return name\n').replace("'<a href=\"' + slug(name) + '.html\">'", "'<a href=\"' + name.lower().replace(\" \", \"-\") + '.html\">'"), 'needs_work', 'py.html-as-text.case.slug'),
+        ('contrived: the list builds its own links, and link() leaves out .html', H_REF.replace("'.html\">' + name + '</a>'", "'\">' + name + '</a>'").replace('    print("<li>" + link(place) + "</li>")', '    print("<li>" + \'<a href="\' + slug(place) + \'.html">\' + place + "</a>" + "</li>")'), 'needs_work', 'py.html-as-text.case.link'),
+        ('no list when there are no places', H_REF.replace('print("<ul>")\nfor n in range(count):', 'if count > 0:\n    print("<ul>")\nfor n in range(count):').replace('print("</ul>")\n', 'if count > 0:\n    print("</ul>")\n'), 'needs_work', 'py.html-as-text.case.none'),
+        ('only the first space changed', H_REF.replace('.replace(" ", "-")', '.replace(" ", "-", 1)'), 'needs_work', 'py.html-as-text.case.long'),
+        ('contrived: a name in capitals kept as it is', H_REF.replace('    return name.lower().replace(" ", "-")\n', '    if name.isupper():\n        return name.replace(" ", "-")\n    return name.lower().replace(" ", "-")\n'), 'needs_work', 'py.html-as-text.case.capitals'),
+        ('a misspelt name', H_REF.replace('link(place)', 'lnk(place)'), 'execution_error', ('error', 'NameError', 13)),
+        ('a module the browser does not have', 'import pygame\n' + H_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'file_name': 'slug', 'title': 'name'},
+    claims=[
+        ('example', LESSONS['py.html-as-text'].task('example').code, ['Tally'], '<h1>Tally</h1>\n<p>Welcome to Tally.</p>'),
+        ('predict: Reef', LESSONS['py.html-as-text'].task('example').code, ['Reef'], '<h1>Reef</h1>\n<p>Welcome to Reef.</p>'),
+        ('similar example', sim('py.html-as-text'), [], 'ship_log.txt\nmap_notes.txt'),
+    ],
+)
+
+
+C_REF = 'tasks = []\nwhile True:\n    line = input("> ").strip()\n    if line == "":\n        print("type a command")\n        continue\n    word, _, rest = line.partition(" ")\n    if word == "quit":\n        print("bye")\n        break\n    elif word == "add":\n        tasks.append([rest, False])\n        print(f"added {len(tasks)}: {rest}")\n    elif word == "done":\n        if not rest.isdigit():\n            print("done needs a number")\n        elif not 1 <= int(rest) <= len(tasks):\n            print(f"no task {rest}")\n        else:\n            task = tasks[int(rest) - 1]\n            task[1] = True\n            print(f"done: {task[0]}")\n    elif word == "list":\n        if not tasks:\n            print("nothing to do")\n        for number, (text, finished) in enumerate(tasks, 1):\n            mark = "x" if finished else " "\n            print(f"{number}. [{mark}] {text}")\n    else:\n        print(f"unknown command: {word}")\n'
+COMMANDS = Spec(
+    start='tasks = []\n',
+    reference=C_REF,
+    creative=['todo = []\nrunning = True\nwhile running:\n    parts = input().split(" ", 1)\n    word = parts[0].strip()\n    rest = parts[1].strip() if len(parts) > 1 else ""\n    if word == "":\n        print("type a command")\n    elif word == "quit":\n        print("bye")\n        running = False\n    elif word == "add":\n        todo.append({"text": rest, "done": False})\n        print("added {}: {}".format(len(todo), rest))\n    elif word == "done":\n        try:\n            n = int(rest)\n        except ValueError:\n            print("done needs a number")\n            continue\n        if 1 <= n <= len(todo):\n            todo[n - 1]["done"] = True\n            print("done: {}".format(todo[n - 1]["text"]))\n        else:\n            print("no task {}".format(rest))\n    elif word == "list":\n        if len(todo) == 0:\n            print("nothing to do")\n        for i, t in enumerate(todo):\n            print("{}. [{}] {}".format(i + 1, "x" if t["done"] else " ", t["text"]))\n    else:\n        print("unknown command: " + word)'.replace('todo', 'jobs')],
+    wrong=[
+        ('a capital X for done', C_REF.replace('mark = "x" if finished else " "', 'mark = "X" if finished else " "'), 'needs_work', 'py.command-loop.case.basic'),
+        ('unknown commands ignored', C_REF.replace('        print(f"unknown command: {word}")\n', '        pass\n'), 'needs_work', 'py.command-loop.case.mistakes'),
+        ('nothing said for an empty list', C_REF.replace('        if not tasks:\n            print("nothing to do")\n', ''), 'needs_work', 'py.command-loop.case.empty'),
+        ('only the first word of a task', C_REF.replace('        tasks.append([rest, False])\n        print(f"added {len(tasks)}: {rest}")', '        tasks.append([rest.split()[0], False])\n        print(f"added {len(tasks)}: {rest.split()[0]}")'), 'needs_work', 'py.command-loop.case.long-task'),
+        ('a blank line taken for a command', C_REF.replace('    if line == "":\n        print("type a command")\n        continue\n', ''), 'needs_work', 'py.command-loop.case.blank'),
+        ('task 0 allowed', C_REF.replace('elif not 1 <= int(rest) <= len(tasks):', 'elif int(rest) > len(tasks):'), 'needs_work', 'py.command-loop.case.zero'),
+        ('no break after quit', C_REF.replace('        print("bye")\n        break\n', '        print("bye")\n'), 'needs_work', ('missing_input', 'EOFError', 3)),
+        ('a misspelt name', C_REF.replace('print(f"done: {task[0]}")', 'print(f"done: {tsk[0]}")'), 'execution_error', ('error', 'NameError', 22)),
+        ('a module the browser does not have', 'import pygame\n' + C_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'line': 'line', 'go': 'add'},
+    claims=[
+        ('example', LESSONS['py.command-loop'].task('example').code, ['say hi there', 'shout go', 'jump', 'stop'], "hi there\nGO!\nI don't know jump\nDone"),
+        ('predict: shout hey, then stop', LESSONS['py.command-loop'].task('example').code, ['shout hey', 'stop'], 'HEY!\nDone'),
+        ('similar example', sim('py.command-loop'), [], 'walking north\nyou see trees\nwalking west'),
+    ],
+)
+
 globals().update({f'{k}_u10': v for k, v in make_tests('py.u10', {'py.string-methods': STRINGS, 'py.regex-basics': REGEX, 'py.regex-groups': GROUPS, 'py.validate-formats': VALIDATE},
                                                          ['Wordsmith', 'Pattern spotter', 'Code breaker', 'Form checker']).items()})
+# Unit 10's project lessons, in a group of their own: one student doing all eight at once would pass the
+# attempts limit (20 a minute) in the XP test, which is about one learner, not about the limit.
+globals().update({f'{k}_u10_pages': v for k, v in make_tests('py.u10', {'py.multiline-strings': TEMPLATES, 'py.html-as-text': PAGES, 'py.escaping': ESCAPING, 'py.command-loop': COMMANDS},
+                                                               ['Template maker', 'Page builder', 'Page guard', 'Command reader']).items() if k != 'test_the_unit_is_released_with_these_lessons'})
+
+
+def test_unit_10_lists_its_eight_lessons_in_order():
+    assert released_unit('py.u10').lessons == ['py.string-methods', 'py.regex-basics', 'py.regex-groups', 'py.validate-formats', 'py.multiline-strings', 'py.html-as-text', 'py.escaping', 'py.command-loop']
 globals().update({f'{k}_u11': v for k, v in make_tests('py.u11', {'py.classes': CLASSES, 'py.methods': METHODS, 'py.composition': COMPOSITION},
                                                          ['Hero maker', 'Spellcaster', 'Outfitter']).items()})
+
+APP_TASKS = "# The planner's data and rules: no input(), no print()\ndef add(tasks, text):\n    tasks.append([text, False])\n    return len(tasks)\n\ndef finish(tasks, number):\n    if 1 <= number <= len(tasks):\n        tasks[number - 1][1] = True\n        return tasks[number - 1][0]\n    return None\n\ndef summary(tasks):\n    done = 0\n    for text, finished in tasks:\n        if finished:\n            done = done + 1\n    return done, len(tasks)\n"
+A_REF = 'from tasks import add, finish, summary\n\ntasks = []\nwhile True:\n    word, _, rest = input("> ").partition(" ")\n    if word == "quit":\n        print("bye")\n        break\n    elif word == "add":\n        print("added", add(tasks, rest))\n    elif word == "done":\n        if not rest.isdigit():\n            print("done needs a number")\n            continue\n        text = finish(tasks, int(rest))\n        if text is None:\n            print("no task", rest)\n        else:\n            print("done:", text)\n    elif word == "stats":\n        done, total = summary(tasks)\n        print(done, "of", total, "done")\n'
+A_SINGLE = APP_TASKS + '\n' + A_REF.replace('from tasks import add, finish, summary\n', '')
+APP = Spec(
+    start='from tasks import add, finish, summary\n\ntasks = []\n',
+    reference=A_REF,
+    creative=['from tasks import add, finish, summary\n\nplan = []\nline = input()\nwhile line != "quit":\n    parts = line.split(" ", 1)\n    word, rest = parts[0], parts[1] if len(parts) > 1 else ""\n    if word == "add":\n        print("added", add(plan, rest))\n    elif word == "done":\n        try:\n            number = int(rest)\n        except ValueError:\n            print("done needs a number")\n        else:\n            text = finish(plan, number)\n            print("no task " + rest if text is None else "done: " + text)\n    elif word == "stats":\n        print("{} of {} done".format(*summary(plan)))\n    line = input()\nprint("bye")'.replace('plan', 'todo')],
+    wrong=[
+        ('stats written as a fraction', A_REF.replace('print(done, "of", total, "done")', 'print(f"{done}/{total}")'), 'needs_work', 'py.app-structure.case.session'),
+        ('contrived: add() returns nothing, and main.py counts for itself', A_SINGLE.replace('    tasks.append([text, False])\n    return len(tasks)\n', '    tasks.append([text, False])\n').replace('        print("added", add(tasks, rest))', '        add(tasks, rest)\n        print("added", len(tasks))'), 'needs_work', 'py.app-structure.case.add'),
+        ('contrived: finish() returns True, and main.py finds the text', A_SINGLE.replace('        return tasks[number - 1][0]\n', '        return True\n').replace('            print("done:", text)', '            print("done:", tasks[int(rest) - 1][0])'), 'needs_work', 'py.app-structure.case.finish'),
+        ('finish() prints the message itself', A_SINGLE.replace('        tasks[number - 1][1] = True\n', '        tasks[number - 1][1] = True\n        print("done:", tasks[number - 1][0])\n').replace('        else:\n            print("done:", text)\n', ''), 'needs_work', 'py.app-structure.case.quiet'),
+        ('summary() gives the total first', A_SINGLE.replace('    return done, len(tasks)', '    return len(tasks), done').replace('        done, total = summary(tasks)', '        total, done = summary(tasks)'), 'needs_work', 'py.app-structure.case.summary'),
+        ('a word for a number taken as a missing task', A_REF.replace('            print("done needs a number")', '            print("no task", rest)'), 'needs_work', 'py.app-structure.case.mistakes'),
+        ('nothing imported', A_REF.replace('from tasks import add, finish, summary\n', ''), 'execution_error', ('error', 'NameError', 9)),
+        ('a module the browser does not have', 'import pygame\n' + A_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'total_weight': 'summary', 'items': 'tasks', 'pack': 'tasks'},
+    claims=[
+        ('example, with scores.py', '# Working things out: nothing here asks or prints\ndef best(scores):\n    return max(scores) if scores else 0\n\ndef average(scores):\n    return sum(scores) / len(scores) if scores else 0\n' + '\n' + LESSONS['py.app-structure'].task('example').code.replace('from scores import best, average\n', ''), ['3', '10', '40', '25'], 'Best: 40\nAverage: 25.0'),
+        ('predict: no games', '# Working things out: nothing here asks or prints\ndef best(scores):\n    return max(scores) if scores else 0\n\ndef average(scores):\n    return sum(scores) / len(scores) if scores else 0\n' + '\n' + LESSONS['py.app-structure'].task('example').code.replace('from scores import best, average\n', ''), ['0'], 'Best: 0\nAverage: 0'),
+        ('similar example', sim('py.app-structure'), [], 'Pack weighs 5'),
+    ],
+    modules={'tasks.py': APP_TASKS},
+)
+globals().update({f'{k}_u11_app': v for k, v in make_tests('py.u11', {'py.app-structure': APP}, ['App builder']).items() if k != 'test_the_unit_is_released_with_these_lessons'})
+
+
+def test_unit_11_lists_its_five_lessons_in_order():
+    assert released_unit('py.u11').lessons == ['py.classes', 'py.methods', 'py.composition', 'py.app-structure', 'py.when-not-oop']
 
 
 def test_unit_11_is_complete_with_the_reflection_lesson_last():

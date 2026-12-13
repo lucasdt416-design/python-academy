@@ -1,0 +1,204 @@
+{
+  "id": "py.game-loop",
+  "version": 1,
+  "course": "py",
+  "unit": "py.u06",
+  "title": "Play until it ends",
+  "concept": "Game loops · state that changes each turn until a win, a loss or a quit",
+  "description": "A practice lock: keep reading guesses until it opens, jams, or the player walks away.",
+  "badge": {
+    "id": "py.badge.game-master",
+    "version": 1,
+    "title": "Game master",
+    "category": "practice"
+  },
+  "tasks": [
+    {
+      "id": "py.game-loop.discover",
+      "type": "discover",
+      "title": "One loop, many turns",
+      "body": "A game is a loop. Each time round is one turn: read what the player does, change the game's state (a score, the tries used), then decide: keep playing, or stop.\n\nThe state lives in names made above the loop, like tries = 0, so they keep their values from one turn to the next.",
+      "detail": "A game can end in more than one way: a win, a loss, or the player quitting. Each ending needs its own break.\n\ncontinue skips the rest of this turn and starts the next one. Use it for a turn that should not count, like an empty reply."
+    },
+    {
+      "id": "py.game-loop.example",
+      "type": "example",
+      "code": "# Score points until you reach 10, or stop\nscore = 0\nturns = 0\nwhile True:\n    move = input(\"Move? \")\n    if move == \"rest\":\n        print(\"You rest.\")\n        continue\n    if move == \"stop\":\n        break\n    turns = turns + 1\n    score = score + int(move)\n    print(\"Score:\", score)\n    if score >= 10:\n        print(\"You win in\", turns, \"turns!\")\n        break\nprint(\"Game over\")",
+      "output": "Score: 4\nYou rest.\nScore: 11\nYou win in 2 turns!\nGame over",
+      "note": "score and turns are made before the loop, so they remember every turn. rest uses continue, so it does not count as a turn. There are two ways out: stop, or reaching 10. Both reach Game over.",
+      "inputs": [
+        "4",
+        "rest",
+        "7"
+      ]
+    },
+    {
+      "id": "py.game-loop.predict",
+      "type": "predict",
+      "question": "With the moves 3 and then stop, what prints last?",
+      "options": [
+        "Game over",
+        "Score: 3",
+        "You win in 1 turns!"
+      ],
+      "answer": 0,
+      "why": "stop breaks out of the loop before any win, and Game over is the line after the loop, so it always prints last."
+    },
+    {
+      "id": "py.game-loop.guided",
+      "type": "guided",
+      "prompt": "Predict, then run: try the moves rest, rest and 10. How many turns did it count? Then change the winning score to 15 and try 9 and then 9."
+    },
+    {
+      "id": "py.game-loop.challenge",
+      "type": "challenge",
+      "prompt": "A practice lock opens with the word key. Keep reading guesses until the lock opens, the player types quit, or three wrong guesses jam it.\n\n1. For an empty guess, print say something. It does not count as a try.\n2. For quit, print you walked away and stop. It does not count as a try either.\n3. For key, print open, then the number of tries it took, counting this one, and stop.\n4. For any other guess, print wrong. After the third wrong guess, print the lock jams and stop.",
+      "starter": "# The lock opens with the word key\n",
+      "hints": [
+        "Count the tries in a name that starts at 0 above the loop, and read one guess at the start of each turn.",
+        "Check the empty guess first and continue, so it is not counted. Check quit next. Only then add one to the tries, and check whether the guess is key.",
+        "With other names: if move == \"stop\": then break, and if score >= 10: print the win, then break."
+      ],
+      "error_hints": [
+        {
+          "tags": [
+            "EOFError"
+          ],
+          "text": "Your loop asked for another guess after the game had ended. Every ending (open, quit and the jam) needs a break."
+        },
+        {
+          "tags": [
+            "NameError"
+          ],
+          "text": "Give each name a value before the loop uses it, such as the count of tries, and spell it the same way every time."
+        },
+        {
+          "tags": [
+            "py.game-loop.case.first"
+          ],
+          "text": "A first guess of key prints open, and then 1 on its own line."
+        },
+        {
+          "tags": [
+            "py.game-loop.case.mixed"
+          ],
+          "text": "With door, an empty guess and key: wrong, say something, open, then 2. The empty guess was not a try."
+        },
+        {
+          "tags": [
+            "py.game-loop.case.jam"
+          ],
+          "text": "Three wrong guesses: wrong three times, then the lock jams. Count only real guesses."
+        },
+        {
+          "tags": [
+            "py.game-loop.case.quit"
+          ],
+          "text": "quit prints you walked away and ends the game, without counting a try."
+        },
+        {
+          "tags": [
+            "py.game-loop.case.last-chance"
+          ],
+          "text": "Empty guesses do not count toward the jam either: two wrong guesses and an empty one still leave a last chance."
+        },
+        {
+          "tags": [
+            "py.game-loop.case.empties"
+          ],
+          "text": "Check two empty guesses in a row. Neither one is a try."
+        }
+      ],
+      "similar_example": {
+        "code": "moves = [\"\", \"left\", \"stop\", \"right\"]\nsteps = 0\nfor move in moves:\n    if move == \"\":\n        continue\n    if move == \"stop\":\n        print(\"stopped after\", steps, \"steps\")\n        break\n    steps = steps + 1",
+        "note": "The same idea over a fixed list of moves: continue skips an empty move, and break ends at stop. Your lock reads its guesses with input() instead, counts its tries, and has three ways to end."
+      },
+      "other_ways": [
+        {
+          "code": "tries = 0\nopened = False\nleaving = False\nwhile tries < 3 and not opened and not leaving:\n    guess = input(\"Guess: \")\n    if guess == \"\":\n        print(\"say something\")\n    elif guess == \"quit\":\n        print(\"you walked away\")\n        leaving = True\n    else:\n        tries += 1\n        if guess == \"key\":\n            opened = True\n            print(\"open\")\n            print(tries)\n        else:\n            print(\"wrong\")\nif tries == 3 and not opened:\n    print(\"the lock jams\")",
+          "note": "Instead of while True and break, the loop runs while the game is still going: fewer than three tries, not open, and the player has not quit. The jam is decided after the loop."
+        },
+        {
+          "code": "tries = 0\nguess = None\nwhile guess != \"key\" and tries < 3:\n    guess = input(\"Guess: \")\n    if guess == \"\":\n        print(\"say something\")\n        continue\n    if guess == \"quit\":\n        print(\"you walked away\")\n        break\n    tries += 1\n    print(\"open\" if guess == \"key\" else \"wrong\")\nif guess == \"key\":\n    print(tries)\nelif guess != \"quit\":\n    print(\"the lock jams\")",
+          "note": "The loop's own condition can carry the game: it keeps going until the word is right or the tries run out, and after the loop the program looks at how it ended."
+        }
+      ],
+      "input_labels": [
+        "Guess 1",
+        "Guess 2",
+        "Guess 3"
+      ],
+      "check": {
+        "cases": [
+          {
+            "id": "first",
+            "description": "the right word first time",
+            "inputs": [
+              "key"
+            ],
+            "expected": "open\n1"
+          },
+          {
+            "id": "mixed",
+            "description": "a wrong guess, an empty one, then the right word",
+            "inputs": [
+              "door",
+              "",
+              "key"
+            ],
+            "expected": "wrong\nsay something\nopen\n2"
+          },
+          {
+            "id": "jam",
+            "description": "three wrong guesses",
+            "inputs": [
+              "a",
+              "b",
+              "c"
+            ],
+            "expected": "wrong\nwrong\nwrong\nthe lock jams"
+          },
+          {
+            "id": "quit",
+            "description": "a wrong guess, then quit",
+            "inputs": [
+              "door",
+              "quit"
+            ],
+            "expected": "wrong\nyou walked away"
+          },
+          {
+            "id": "last-chance",
+            "description": "a miss, a blank guess, another miss, then the right word",
+            "inputs": [
+              "gate",
+              "",
+              "bolt",
+              "key"
+            ],
+            "expected": "wrong\nsay something\nwrong\nopen\n3",
+            "visibility": "hidden"
+          },
+          {
+            "id": "empties",
+            "description": "two blank guesses, one miss, then the right word",
+            "inputs": [
+              "",
+              "",
+              "latch",
+              "key"
+            ],
+            "expected": "say something\nsay something\nwrong\nopen\n2",
+            "visibility": "hidden"
+          }
+        ],
+        "time_limit_ms": 3000
+      },
+      "validator": {
+        "id": "browser-tests",
+        "version": 1
+      },
+      "version": 1
+    }
+  ]
+}

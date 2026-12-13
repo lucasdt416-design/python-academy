@@ -1,0 +1,212 @@
+{
+  "id": "py.html-as-text",
+  "version": 1,
+  "course": "py",
+  "unit": "py.u10",
+  "title": "A page is text",
+  "concept": "HTML · tags, links and lists, built by Python as text",
+  "description": "Build an island guide's index page, with a link to each place, from a program.",
+  "badge": {
+    "id": "py.badge.page-builder",
+    "version": 1,
+    "title": "Page builder",
+    "category": "practice"
+  },
+  "tasks": [
+    {
+      "id": "py.html-as-text.discover",
+      "type": "discover",
+      "title": "Tags around words",
+      "body": "A web page is text with tags. <h1> starts a big heading and </h1> ends it. <ul> starts a list, and each item goes inside <li> and </li>.\n\nA link is a tag too: <a href=\"well.html\">Well</a> shows the word Well, and goes to the page well.html.",
+      "detail": "Python can build a page the way it builds any text, by joining strings. That is how a site builder makes a hundred pages from one list.\n\nA page's file name should have no spaces or capitals, so it is easy to type and link to. Turning a name into one is called making a slug."
+    },
+    {
+      "id": "py.html-as-text.example",
+      "type": "example",
+      "code": "# A tiny page, built as text\nname = input(\"Island? \")\npage = \"<h1>\" + name + \"</h1>\\n<p>Welcome to \" + name + \".</p>\"\nprint(page)",
+      "output": "<h1>Tally</h1>\n<p>Welcome to Tally.</p>",
+      "note": "The page is one string, joined with +. \\n inside it starts a new line, so the heading and the paragraph each get their own.",
+      "inputs": [
+        "Tally"
+      ]
+    },
+    {
+      "id": "py.html-as-text.predict",
+      "type": "predict",
+      "question": "If the reply were Reef, what would the first line be?",
+      "options": [
+        "<h1>Reef</h1>",
+        "<h1>name</h1>",
+        "Reef"
+      ],
+      "answer": 0,
+      "why": "The reply goes between <h1> and </h1>, and \\n ends the line before the paragraph."
+    },
+    {
+      "id": "py.html-as-text.guided",
+      "type": "guided",
+      "prompt": "Predict, then run: add a third line to the page, a link back to index.html, inside <a> and </a>."
+    },
+    {
+      "id": "py.html-as-text.challenge",
+      "type": "challenge",
+      "prompt": "Build the index page of an island guide, as text.\n\n1. Write slug(name): the name in lower case, with each space changed to -, so Moss Lab becomes moss-lab.\n2. Write link(name): a link to the place's own page, like <a href=\"moss-lab.html\">Moss Lab</a>.\n3. Ask for the guide's title and how many places, then each place. Print <h1>, the title and </h1> on one line, then <ul>, then each place's link inside <li> and </li> on its own line, then </ul>.",
+      "starter": "def slug(name):\n    return name\n\ndef link(name):\n    return name\n",
+      "hints": [
+        "A page is only text. Build each line by joining pieces of text with +, and print it.",
+        "slug() needs lower() and replace(). link() joins five pieces: '<a href=\"', the slug, '.html\">', the name as it was typed, and '</a>'.",
+        "With other names: def file_name(title): then return title.lower().replace(\" \", \"_\") + \".txt\"."
+      ],
+      "error_hints": [
+        {
+          "tags": [
+            "NameError"
+          ],
+          "text": "Give each name a value before you use it, and spell it the same way every time, such as slug and link."
+        },
+        {
+          "tags": [
+            "py.html-as-text.case.two"
+          ],
+          "text": "With Firstlight and the places Moss Lab and Well: <h1>Firstlight</h1>, <ul>, the two links in <li>, then </ul>."
+        },
+        {
+          "tags": [
+            "py.html-as-text.case.slug"
+          ],
+          "text": "slug(\"Moss Lab\") should return \"moss-lab\": lower case, and a - in place of the space."
+        },
+        {
+          "tags": [
+            "py.html-as-text.case.link"
+          ],
+          "text": "link(\"Old Mill\") should return <a href=\"old-mill.html\">Old Mill</a>: the slug in the address, the name as typed between the tags."
+        },
+        {
+          "tags": [
+            "py.html-as-text.case.none"
+          ],
+          "text": "Check a guide with no places: the title, then <ul> and </ul> with nothing between."
+        },
+        {
+          "tags": [
+            "py.html-as-text.case.long"
+          ],
+          "text": "Check a name of three words: every space becomes a -."
+        },
+        {
+          "tags": [
+            "py.html-as-text.case.capitals"
+          ],
+          "text": "Check a name written in capitals: the address is all lower case, but the words shown keep their capitals."
+        }
+      ],
+      "similar_example": {
+        "code": "def file_name(title):\n    return title.lower().replace(\" \", \"_\") + \".txt\"\n\nprint(file_name(\"Ship Log\"))\nprint(file_name(\"Map Notes\"))",
+        "note": "The same idea for file names: lower case, and a safe character in place of each space. Your slug() uses - for web pages, and link() puts it inside a tag."
+      },
+      "other_ways": [
+        {
+          "code": "def slug(name):\n    return \"-\".join(name.lower().split(\" \"))\n\ndef link(name):\n    return f'<a href=\"{slug(name)}.html\">{name}</a>'\n\ntitle = input()\nplaces = [input() for n in range(int(input()))]\nprint(f\"<h1>{title}</h1>\")\nprint(\"<ul>\")\nfor place in places:\n    print(f\"<li>{link(place)}</li>\")\nprint(\"</ul>\")",
+          "note": "split() and join() change the spaces, and f-strings build the tags without +."
+        },
+        {
+          "code": "def slug(name):\n    out = \"\"\n    for ch in name:\n        out += \"-\" if ch == \" \" else ch.lower()\n    return out\n\ndef link(name):\n    return '<a href=\"{}.html\">{}</a>'.format(slug(name), name)\n\ntitle = input()\nlines = [\"<h1>\" + title + \"</h1>\", \"<ul>\"]\nfor n in range(int(input())):\n    lines.append(\"<li>\" + link(input()) + \"</li>\")\nlines.append(\"</ul>\")\nprint(\"\\n\".join(lines))",
+          "note": "slug() built one character at a time, and the lines gathered in a list and printed together."
+        }
+      ],
+      "input_labels": [
+        "Reply"
+      ],
+      "check": {
+        "cases": [
+          {
+            "id": "two",
+            "description": "a guide with two places",
+            "inputs": [
+              "Firstlight",
+              "2",
+              "Moss Lab",
+              "Well"
+            ],
+            "expected": "<h1>Firstlight</h1>\n<ul>\n<li><a href=\"moss-lab.html\">Moss Lab</a></li>\n<li><a href=\"well.html\">Well</a></li>\n</ul>"
+          },
+          {
+            "id": "slug",
+            "description": "slug() on a name of two words",
+            "inputs": [
+              "Guide",
+              "0"
+            ],
+            "call": {
+              "function": "slug",
+              "args": [
+                "Moss Lab"
+              ],
+              "kwargs": {}
+            },
+            "returns": {
+              "value": "moss-lab"
+            }
+          },
+          {
+            "id": "link",
+            "description": "link() on one place",
+            "inputs": [
+              "Guide",
+              "0"
+            ],
+            "call": {
+              "function": "link",
+              "args": [
+                "Old Mill"
+              ],
+              "kwargs": {}
+            },
+            "returns": {
+              "value": "<a href=\"old-mill.html\">Old Mill</a>"
+            }
+          },
+          {
+            "id": "none",
+            "description": "a guide with no places yet",
+            "inputs": [
+              "Empty Isle",
+              "0"
+            ],
+            "expected": "<h1>Empty Isle</h1>\n<ul>\n</ul>",
+            "visibility": "hidden"
+          },
+          {
+            "id": "long",
+            "description": "a place whose name has three words",
+            "inputs": [
+              "Shoals",
+              "1",
+              "The Tide Pool"
+            ],
+            "expected": "<h1>Shoals</h1>\n<ul>\n<li><a href=\"the-tide-pool.html\">The Tide Pool</a></li>\n</ul>",
+            "visibility": "hidden"
+          },
+          {
+            "id": "capitals",
+            "description": "a place written in capitals",
+            "inputs": [
+              "Caves",
+              "1",
+              "BIG CAVE"
+            ],
+            "expected": "<h1>Caves</h1>\n<ul>\n<li><a href=\"big-cave.html\">BIG CAVE</a></li>\n</ul>",
+            "visibility": "hidden"
+          }
+        ],
+        "time_limit_ms": 3000
+      },
+      "validator": {
+        "id": "browser-tests",
+        "version": 1
+      },
+      "version": 1
+    }
+  ]
+}

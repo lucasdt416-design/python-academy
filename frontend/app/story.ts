@@ -8,7 +8,7 @@
 // at most 220 characters, so a scene reads in under a minute. Companions talk (the owner, 2026-12-04):
 // Pip is eager and a little boastful, Wick dry and warm, Nori calm and brief, Quill fast and excitable.
 
-export type SpeakerId = 'narrator' | 'moss' | 'pip' | 'wick' | 'nori' | 'quill' | 'oriel' | 'brindle' | 'sela' | 'tamsin' | 'dov' | 'ansel' | 'ren' | 'ilse' | 'corvane' | 'lark' | 'tumble';
+export type SpeakerId = 'narrator' | 'moss' | 'pip' | 'wick' | 'nori' | 'quill' | 'oriel' | 'brindle' | 'sela' | 'tamsin' | 'dov' | 'ansel' | 'ren' | 'ilse' | 'corvane' | 'lark' | 'tumble' | 'kit';
 export type Speaker = {name: string; role: string};
 export type Line = {who: SpeakerId; text: string};
 export type Region = {
@@ -47,6 +47,7 @@ export const SPEAKERS: Record<SpeakerId, Speaker> = {
  dov: {name: 'Dov', role: 'Harbor toolmaker'},
  ansel: {name: 'Ansel', role: 'Ferryman of the moor'},
  ren: {name: 'Ren', role: 'Codebreaker'},
+ kit: {name: 'Kit', role: 'Your rival'},
  ilse: {name: 'Ilse', role: 'Forge-master'},
  corvane: {name: 'Corvane', role: 'The Archivist'},
  lark: {name: 'Lark', role: 'Page of the Quiet Archive'},
@@ -281,6 +282,25 @@ export const ARCHIVE = {
  ] as Line[],
 };
 
+/** The finale at the Quiet Archive: the Hush itself rises from the shuffled cards, and everyone the
+ * learner has met comes to help. Fought with review questions from every town at once. */
+export const FINALE = {
+ before: [
+  {who: 'narrator', text: 'The sorted cards begin to glow. Then every card still out of order lifts off the floor at once, and folds into a shape.'},
+  {who: 'corvane', text: 'That is the Hush. Not a spell I cast: everything I paused, all of it, holding its breath. It does not want to be woken.'},
+  {who: 'kit', text: 'Told you I was coming. Embi, front and centre! We’ve got your back, apprentice.'},
+  {who: 'moss', text: 'Everything you learned in every town is in your hands now. One question at a time, just like the first lamp.'},
+  {who: 'pip', text: 'Ready when you are! Let’s wake them all up.'},
+ ] as Line[],
+ after: [
+  {who: 'narrator', text: 'The last card settles into place. All across the archipelago, lamps flicker on, bells ring, and the creatures shake the grey off their backs.'},
+  {who: 'corvane', text: 'You did what I couldn’t. You woke them properly. Tested. I will help keep it that way, if the islands will have me.'},
+  {who: 'kit', text: 'Okay. Fine. You’re the best apprentice Moss ever had. Second best is still pretty good, right?'},
+  {who: 'moss', text: 'I knew it the day you lit that first lamp. The archipelago is awake, and so are you: you can program. Keep going: there are always more islands.'},
+  {who: 'pip', text: 'We did it! We did it! Where shall we go next?'},
+ ] as Line[],
+};
+
 /** One line of story for each lesson, shown above its first card. Keyed by lesson id. */
 export const LESSON_BEATS: Record<string, string> = {
  // Unit 1, Firstlight Village
@@ -320,6 +340,7 @@ export const LESSON_BEATS: Record<string, string> = {
  'py.try-except': 'Traders type anything at the counter. The ledger must not fall over.',
  'py.raise': 'Some trades break the market’s rules. Refuse them, and say why.',
  'py.validate-input': 'Tamsin asks until the answer makes sense. The bridge stays shut until then.',
+ 'py.game-loop': 'Tamsin built a practice lock for apprentices. It opens, it jams, or you walk away: the loop decides.',
  // Unit 7, Gearwharf Harbor
  'py.import': 'Dov points at the round tower. Borrow the harbor’s maths tools to measure it.',
  'py.random': 'The harbor’s dice decide who unloads first. Make chance repeatable.',
@@ -337,18 +358,26 @@ export const LESSON_BEATS: Record<string, string> = {
  'py.json': 'A paused hero’s save game. Load it, add what they found, save it again.',
  'py.csv': 'A table of results from a tournament nobody finished. Read it.',
  'py.missing-data': 'This save is damaged. Load what you can, and say what you skipped.',
+ 'py.save-between-runs': 'The Stacks forget everything at high tide. Write the record down before the water comes, and read it back after.',
  // Unit 10, Signalspire
  'py.string-methods': 'Ren’s first job: clean up the messy messages before reading them.',
  'py.regex-basics': 'Corvane’s orders carry ticket codes. Spot every one.',
  'py.regex-groups': 'Pull the time and the speaker out of each order in the log.',
  'py.validate-formats': 'The Spire’s sign-up form must turn away anything that only looks right.',
+ 'py.multiline-strings': 'The spire sends the same notice to every island, with each name filled in. Write it once, fill it a hundred times.',
+ 'py.html-as-text': 'Signalspire wants a guide to every island, one page each, linked from the first. Pages are only text.',
+ 'py.escaping': 'Someone keeps signing the spire’s guestbook with tags that rewrite the notices. Show their words, never run them.',
+ 'py.command-loop': 'The spire’s keeper takes orders by the line: add, done, list. Read each one, and say plainly when it makes no sense.',
  // Unit 11, The Kindred Forge
  'py.classes': 'Ilse’s blueprint: design a hero once, then forge a whole party.',
  'py.methods': 'Give the heroes actions of their own: blows, potions, and rules about both.',
  'py.composition': 'A hero is built from parts. Start with a pack that knows its limit.',
+ 'py.app-structure': 'The Forge splits its work: one smith keeps the ledger, another talks to the customers. Neither does the other’s job.',
  'py.when-not-oop': 'Not everything needs the forge. Know when a list will do.',
  // Unit 12, The Keystone
  'py.final-brief': 'Corvane’s challenge: plan a program that holds. Choose it well.',
+ 'py.final-milestones': 'One stone at a time: build the keystone in pieces that each hold on their own.',
+ 'py.final-review': 'Show the Keystone to the islands. Test it, let them try it, and tell them how it works.',
 };
 
 export const regionFor = (unit: string | undefined | null): Region | null => (unit && REGIONS[unit]) || null;

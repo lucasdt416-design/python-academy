@@ -280,6 +280,13 @@
         "concept": "Input · asking again until the reply is valid",
         "description": "The bridge keeper keeps asking until the reply makes sense, and says what was wrong each time.",
         "badge": "Gatekeeper"
+       },
+       {
+        "id": "py.game-loop",
+        "title": "Play until it ends",
+        "concept": "Game loops · state that changes each turn until a win, a loss or a quit",
+        "description": "A practice lock: keep reading guesses until it opens, jams, or the player walks away.",
+        "badge": "Game master"
        }
       ]
      },
@@ -405,6 +412,13 @@
         "concept": "Files · coping with missing and bad data",
         "description": "Load the game's settings even when the file is missing or damaged, and say what was skipped.",
         "badge": "Data medic"
+       },
+       {
+        "id": "py.save-between-runs",
+        "title": "Keep it for next time",
+        "concept": "Saving · load at the start, save at the end, survive a missing or damaged file",
+        "description": "The game remembers how many times you played and your best score, even when its save file goes missing.",
+        "badge": "Game saver"
        }
       ]
      },
@@ -442,13 +456,41 @@
         "concept": "re · checking a shape, and its limits",
         "description": "Check usernames and times on the sign-up form: the right shape first, then values that make sense.",
         "badge": "Form checker"
+       },
+       {
+        "id": "py.multiline-strings",
+        "title": "Fill in the template",
+        "concept": "Templates · triple-quoted strings filled with format()",
+        "description": "Make an explorer's card from a template with gaps, the way a website builds every page from one layout.",
+        "badge": "Template maker"
+       },
+       {
+        "id": "py.html-as-text",
+        "title": "A page is text",
+        "concept": "HTML · tags, links and lists, built by Python as text",
+        "description": "Build an island guide's index page, with a link to each place, from a program.",
+        "badge": "Page builder"
+       },
+       {
+        "id": "py.escaping",
+        "title": "Safe to show",
+        "concept": "Escaping · text from people and files, made safe for a web page",
+        "description": "Visitors' comments go on the page as text, never as code, even when they look like tags.",
+        "badge": "Page guard"
+       },
+       {
+        "id": "py.command-loop",
+        "title": "Read the command",
+        "concept": "Command loops · split, check, choose, and explain what went wrong",
+        "description": "The planner takes commands like add milk and done 2, and says clearly what it could not do.",
+        "badge": "Command reader"
        }
       ]
      },
      {
       "id": "py.u11",
       "title": "Model a larger program",
-      "summary": "Classes and attributes, methods that change an object, objects built from other objects, and when a dictionary or a function does the job better.",
+      "summary": "Classes and attributes, methods that change an object, objects built from other objects, an app split into modules, and when a dictionary or a function does the job better.",
       "status": "released",
       "complete": true,
       "lessons": [
@@ -474,6 +516,13 @@
         "badge": "Outfitter"
        },
        {
+        "id": "py.app-structure",
+        "title": "Split the app",
+        "concept": "App structure · rules in one module, talking to people in another",
+        "description": "The planner gets two files: one that keeps the plan and its rules, and one that talks to you.",
+        "badge": "App builder"
+       },
+       {
         "id": "py.when-not-oop",
         "title": "Not everything needs a class",
         "concept": "Design · class, dictionary or function?",
@@ -485,9 +534,9 @@
      {
       "id": "py.u12",
       "title": "Final project",
-      "summary": "Plan, build, test, and explain a project of your own. Choosing and planning it opens first; building and reviewing it come next.",
+      "summary": "Plan, build, test, and explain a project of your own: choose it, build it in milestones, then test, show and review it.",
       "status": "released",
-      "complete": false,
+      "complete": true,
       "lessons": [
        {
         "id": "py.final-brief",
@@ -495,6 +544,20 @@
         "concept": "Planning · a brief before the build",
         "description": "Pick your final project, from a word game to a full app, and plan it: who it is for, what it must do, and what waits.",
         "badge": "Project planner"
+       },
+       {
+        "id": "py.final-milestones",
+        "title": "Build it in milestones",
+        "concept": "Planning · small steps you can run and show",
+        "description": "Build your project one milestone at a time, so there is always a version that works.",
+        "badge": "Milestone maker"
+       },
+       {
+        "id": "py.final-review",
+        "title": "Test it, show it, review it",
+        "concept": "Reviewing · tests, a demo and an honest look back",
+        "description": "Finish your project: make the tests pass, show it to someone, and explain what you built and why.",
+        "badge": "Project finisher"
        }
       ]
      }

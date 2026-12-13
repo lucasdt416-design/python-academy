@@ -156,7 +156,7 @@
    }
   ],
   "completed": 7,
-  "released": 61,
+  "released": 70,
   "units": [
    {
     "id": "py.u01",
@@ -197,7 +197,7 @@
     "id": "py.u06",
     "title": "Recover and investigate",
     "done": 0,
-    "total": 5,
+    "total": 6,
     "more_coming": false
    },
    {
@@ -218,29 +218,29 @@
     "id": "py.u09",
     "title": "Save and load",
     "done": 0,
-    "total": 4,
+    "total": 5,
     "more_coming": true
    },
    {
     "id": "py.u10",
     "title": "Patterns in text",
     "done": 0,
-    "total": 4,
+    "total": 8,
     "more_coming": false
    },
    {
     "id": "py.u11",
     "title": "Model a larger program",
     "done": 0,
-    "total": 4,
+    "total": 5,
     "more_coming": false
    },
    {
     "id": "py.u12",
     "title": "Final project",
     "done": 0,
-    "total": 1,
-    "more_coming": true
+    "total": 3,
+    "more_coming": false
    },
    {
     "id": "cs.u01",

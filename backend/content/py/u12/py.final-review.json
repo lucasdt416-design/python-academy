@@ -1,0 +1,104 @@
+{
+  "id": "py.final-review",
+  "version": 1,
+  "course": "py",
+  "unit": "py.u12",
+  "title": "Test it, show it, review it",
+  "concept": "Reviewing · tests, a demo and an honest look back",
+  "description": "Finish your project: make the tests pass, show it to someone, and explain what you built and why.",
+  "badge": {
+    "id": "py.badge.project-finisher",
+    "version": 1,
+    "title": "Project finisher",
+    "category": "project"
+  },
+  "tasks": [
+    {
+      "id": "py.final-review.discover",
+      "type": "discover",
+      "title": "Finished means tested, shown and explained",
+      "body": "A project is finished when its tests pass, someone else has used it, and you can explain how it works.\n\nShow it to a friend or family member and watch them use it without helping. What they get stuck on is your most useful feedback.",
+      "detail": "Write a short README: what the project does, how to run it, and one thing you would do differently next time.\n\nA tradeoff is a choice with a cost, like keeping everything in one file to finish sooner. Saying what you chose and what it cost shows you understand your own program."
+    },
+    {
+      "id": "py.final-review.example",
+      "type": "example",
+      "code": "# Tests for Lockpick's mask(), run before every demo\ndef mask(word, guessed):\n    return \" \".join(c if c in guessed else \"_\" for c in word)\n\nassert mask(\"vault\", set()) == \"_ _ _ _ _\"\nassert mask(\"vault\", {\"a\", \"t\"}) == \"_ a _ _ t\"\nassert mask(\"all\", {\"l\"}) == \"_ l l\"\nprint(\"3 tests passed\")",
+      "output": "3 tests passed",
+      "note": "Each assert checks one behaviour. If any is wrong, the program stops there with an AssertionError, so reaching the last line means every test passed.",
+      "inputs": []
+    },
+    {
+      "id": "py.final-review.predict",
+      "type": "predict",
+      "question": "What does mask(\"all\", {\"l\"}) give?",
+      "options": [
+        "_ l l",
+        "_ l _",
+        "a l l"
+      ],
+      "answer": 0,
+      "why": "Each letter that has been guessed shows, and every other letter is an underscore. Both l letters were guessed, and a was not."
+    },
+    {
+      "id": "py.final-review.guided",
+      "type": "guided",
+      "prompt": "Predict, then run: add a test for a word with a repeated letter that has not been guessed. Then break mask() on purpose and see which test catches it."
+    },
+    {
+      "id": "py.final-review.challenge",
+      "type": "challenge",
+      "prompt": "Finish and review your project.\n\n1. Run your tests and make them pass.\n2. Show your project to someone and watch them use it.\n3. Fix one thing their turn showed you.\n4. Write a README, and explain one choice you made.\n\nThen record what you did. Nothing checks your project here: your answers are kept as your own review.",
+      "starter": "",
+      "hints": [
+        "Before the demo, run your tests. A demo that crashes on the first turn teaches you less than one that works.",
+        "During the demo, say nothing. Write down every place they pause, frown or ask a question.",
+        "For the choice to explain, think of something you did one way when you could have done it another, like one file instead of several."
+      ],
+      "error_hints": [],
+      "similar_example": null,
+      "other_ways": [],
+      "input_labels": [],
+      "validator": {
+        "id": "self-review",
+        "version": 1
+      },
+      "version": 1,
+      "self_review": {
+        "kind": "rubric",
+        "criteria": [
+          {
+            "id": "tests",
+            "text": "I ran my tests and they pass.",
+            "ask": "How many tests do you have, and what do they check?",
+            "min_words": 10
+          },
+          {
+            "id": "demo",
+            "text": "Someone used my project while I watched.",
+            "ask": "Who tried it, and what happened while they used it?",
+            "min_words": 12
+          },
+          {
+            "id": "fix",
+            "text": "I fixed something the demo showed me.",
+            "ask": "What did you change after the demo, and why?",
+            "min_words": 10
+          },
+          {
+            "id": "readme",
+            "text": "I wrote a README.",
+            "ask": "What does your README tell a new user?",
+            "min_words": 10
+          },
+          {
+            "id": "choice",
+            "text": "I explained one choice I made and what it cost.",
+            "ask": "What did you choose, what else could you have done, and what did your choice cost?",
+            "min_words": 15
+          }
+        ]
+      }
+    }
+  ]
+}
