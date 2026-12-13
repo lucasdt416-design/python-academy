@@ -156,7 +156,7 @@
    }
   ],
   "completed": 7,
-  "released": 69,
+  "released": 70,
   "units": [
    {
     "id": "py.u01",
@@ -232,7 +232,7 @@
     "id": "py.u11",
     "title": "Model a larger program",
     "done": 0,
-    "total": 4,
+    "total": 5,
     "more_coming": false
    },
    {

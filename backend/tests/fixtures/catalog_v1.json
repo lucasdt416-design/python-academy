@@ -489,7 +489,7 @@
         {
           "id": "py.u11",
           "title": "Model a larger program",
-          "summary": "Classes and attributes, methods that change an object, objects built from other objects, and when a dictionary or a function does the job better.",
+          "summary": "Classes and attributes, methods that change an object, objects built from other objects, an app split into modules, and when a dictionary or a function does the job better.",
           "status": "released",
           "complete": true,
           "lessons": [
@@ -513,6 +513,13 @@
               "concept": "Classes · objects that hold objects",
               "description": "Build the hero from smaller parts: a pack with a weight limit, holding items, each class doing one job.",
               "badge": "Outfitter"
+            },
+            {
+              "id": "py.app-structure",
+              "title": "Split the app",
+              "concept": "App structure · rules in one module, talking to people in another",
+              "description": "The planner gets two files: one that keeps the plan and its rules, and one that talks to you.",
+              "badge": "App builder"
             },
             {
               "id": "py.when-not-oop",

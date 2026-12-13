@@ -533,3 +533,17 @@ const commandLoop:SceneDef={title:'The order desk',draw:r=>{
  </>};
 }};
 Object.assign(UNIT_7_TO_11,{'py.command-loop':commandLoop});
+
+const appStructure:SceneDef={title:'Two workrooms',draw:r=>{
+ const replies=(r?.inputs??[]).slice(1,6),lines=outLines(r).slice(0,4);
+ return {say:r?`main.py asked for ${plural(replies.length,'score')}${replies.length?` (${replies.join(', ')})`:''}; scores.py worked out the answers; main.py printed: ${lines.join(', ')}.`:'Two rooms: one talks to the player, the other only works things out.',svg:<>
+  <Ground tone="sand"/>
+  <rect className="f-white s-ink" x="12" y="20" width="132" height="116" rx="8"/><text className="mono f-plum" x="78" y="38" fontSize="11" textAnchor="middle">main.py</text>
+  <rect className="f-cream s-ink" x="176" y="20" width="132" height="116" rx="8"/><text className="mono f-moss" x="242" y="38" fontSize="11" textAnchor="middle">scores.py</text>
+  {replies.map((x,i)=><g key={i} className={'slide '+d(i)}><Tag x={210+(i%3)*30} y={62+Math.floor(i/3)*28} text={fit(x,4)} tone="white"/></g>)}
+  {r&&<path className={'s-ink-s scene-dashed drop '+d(replies.length)} d="M176 110H144"/>}
+  {lines.map((l,i)=><text key={i} className={'mono f-ink type '+d(replies.length+1+i)} x="22" y={66+i*18} fontSize="10">{fit(l,18)}</text>)}
+  {!r&&<Note text={IDLE}/>}
+ </>};
+}};
+Object.assign(UNIT_7_TO_11,{'py.app-structure':appStructure});

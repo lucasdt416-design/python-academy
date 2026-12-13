@@ -2597,6 +2597,35 @@
    "answer": 0,
    "why": "partition() splits only at the first space, so the rest keeps its own spaces.",
    "probe": "rest"
+  },
+  {
+   "id": "py.app-structure.review.predict",
+   "lesson": "py.app-structure",
+   "kind": "predict",
+   "prompt": "If there were 0 games, what would the last line be?",
+   "code": "# main.py talks to the player; scores.py only works things out\nfrom scores import best, average\n\nscores = []\nfor n in range(int(input(\"How many games? \"))):\n    scores.append(int(input(\"Score? \")))\nprint(\"Best:\", best(scores))\nprint(\"Average:\", average(scores))",
+   "options": [
+    "Average: 0",
+    "Average: 0.0",
+    "An error: there is nothing to divide by"
+   ],
+   "answer": 0,
+   "why": "average() checks for an empty list first and returns 0, so nothing is divided by zero."
+  },
+  {
+   "id": "py.app-structure.review.trace",
+   "lesson": "py.app-structure",
+   "kind": "trace",
+   "prompt": "What does found hold?",
+   "code": "def finish(tasks, number):\n    if 1 <= number <= len(tasks):\n        return tasks[number - 1]\n    return None\n\nfound = finish([\"milk\", \"bread\"], 3)",
+   "options": [
+    "None",
+    "bread",
+    "milk"
+   ],
+   "answer": 0,
+   "why": "There is no task 3 in a list of two, so finish() returns None, and the part that talks to people decides what to say.",
+   "probe": "found"
   }
  ]
 }

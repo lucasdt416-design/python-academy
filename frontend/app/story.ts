@@ -372,6 +372,7 @@ export const LESSON_BEATS: Record<string, string> = {
  'py.classes': 'Ilse’s blueprint: design a hero once, then forge a whole party.',
  'py.methods': 'Give the heroes actions of their own: blows, potions, and rules about both.',
  'py.composition': 'A hero is built from parts. Start with a pack that knows its limit.',
+ 'py.app-structure': 'The Forge splits its work: one smith keeps the ledger, another talks to the customers. Neither does the other’s job.',
  'py.when-not-oop': 'Not everything needs the forge. Know when a list will do.',
  // Unit 12, The Keystone
  'py.final-brief': 'Corvane’s challenge: plan a program that holds. Choose it well.',

@@ -311,6 +311,37 @@ def test_unit_10_lists_its_eight_lessons_in_order():
 globals().update({f'{k}_u11': v for k, v in make_tests('py.u11', {'py.classes': CLASSES, 'py.methods': METHODS, 'py.composition': COMPOSITION},
                                                          ['Hero maker', 'Spellcaster', 'Outfitter']).items()})
 
+APP_TASKS = "# The planner's data and rules: no input(), no print()\ndef add(tasks, text):\n    tasks.append([text, False])\n    return len(tasks)\n\ndef finish(tasks, number):\n    if 1 <= number <= len(tasks):\n        tasks[number - 1][1] = True\n        return tasks[number - 1][0]\n    return None\n\ndef summary(tasks):\n    done = 0\n    for text, finished in tasks:\n        if finished:\n            done = done + 1\n    return done, len(tasks)\n"
+A_REF = 'from tasks import add, finish, summary\n\ntasks = []\nwhile True:\n    word, _, rest = input("> ").partition(" ")\n    if word == "quit":\n        print("bye")\n        break\n    elif word == "add":\n        print("added", add(tasks, rest))\n    elif word == "done":\n        if not rest.isdigit():\n            print("done needs a number")\n            continue\n        text = finish(tasks, int(rest))\n        if text is None:\n            print("no task", rest)\n        else:\n            print("done:", text)\n    elif word == "stats":\n        done, total = summary(tasks)\n        print(done, "of", total, "done")\n'
+A_SINGLE = APP_TASKS + '\n' + A_REF.replace('from tasks import add, finish, summary\n', '')
+APP = Spec(
+    start='from tasks import add, finish, summary\n\ntasks = []\n',
+    reference=A_REF,
+    creative=['from tasks import add, finish, summary\n\nplan = []\nline = input()\nwhile line != "quit":\n    parts = line.split(" ", 1)\n    word, rest = parts[0], parts[1] if len(parts) > 1 else ""\n    if word == "add":\n        print("added", add(plan, rest))\n    elif word == "done":\n        try:\n            number = int(rest)\n        except ValueError:\n            print("done needs a number")\n        else:\n            text = finish(plan, number)\n            print("no task " + rest if text is None else "done: " + text)\n    elif word == "stats":\n        print("{} of {} done".format(*summary(plan)))\n    line = input()\nprint("bye")'.replace('plan', 'todo')],
+    wrong=[
+        ('stats written as a fraction', A_REF.replace('print(done, "of", total, "done")', 'print(f"{done}/{total}")'), 'needs_work', 'py.app-structure.case.session'),
+        ('contrived: add() returns nothing, and main.py counts for itself', A_SINGLE.replace('    tasks.append([text, False])\n    return len(tasks)\n', '    tasks.append([text, False])\n').replace('        print("added", add(tasks, rest))', '        add(tasks, rest)\n        print("added", len(tasks))'), 'needs_work', 'py.app-structure.case.add'),
+        ('contrived: finish() returns True, and main.py finds the text', A_SINGLE.replace('        return tasks[number - 1][0]\n', '        return True\n').replace('            print("done:", text)', '            print("done:", tasks[int(rest) - 1][0])'), 'needs_work', 'py.app-structure.case.finish'),
+        ('finish() prints the message itself', A_SINGLE.replace('        tasks[number - 1][1] = True\n', '        tasks[number - 1][1] = True\n        print("done:", tasks[number - 1][0])\n').replace('        else:\n            print("done:", text)\n', ''), 'needs_work', 'py.app-structure.case.quiet'),
+        ('summary() gives the total first', A_SINGLE.replace('    return done, len(tasks)', '    return len(tasks), done').replace('        done, total = summary(tasks)', '        total, done = summary(tasks)'), 'needs_work', 'py.app-structure.case.summary'),
+        ('a word for a number taken as a missing task', A_REF.replace('            print("done needs a number")', '            print("no task", rest)'), 'needs_work', 'py.app-structure.case.mistakes'),
+        ('nothing imported', A_REF.replace('from tasks import add, finish, summary\n', ''), 'execution_error', ('error', 'NameError', 9)),
+        ('a module the browser does not have', 'import pygame\n' + A_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'total_weight': 'summary', 'items': 'tasks', 'pack': 'tasks'},
+    claims=[
+        ('example, with scores.py', '# Working things out: nothing here asks or prints\ndef best(scores):\n    return max(scores) if scores else 0\n\ndef average(scores):\n    return sum(scores) / len(scores) if scores else 0\n' + '\n' + LESSONS['py.app-structure'].task('example').code.replace('from scores import best, average\n', ''), ['3', '10', '40', '25'], 'Best: 40\nAverage: 25.0'),
+        ('predict: no games', '# Working things out: nothing here asks or prints\ndef best(scores):\n    return max(scores) if scores else 0\n\ndef average(scores):\n    return sum(scores) / len(scores) if scores else 0\n' + '\n' + LESSONS['py.app-structure'].task('example').code.replace('from scores import best, average\n', ''), ['0'], 'Best: 0\nAverage: 0'),
+        ('similar example', sim('py.app-structure'), [], 'Pack weighs 5'),
+    ],
+    modules={'tasks.py': APP_TASKS},
+)
+globals().update({f'{k}_u11_app': v for k, v in make_tests('py.u11', {'py.app-structure': APP}, ['App builder']).items() if k != 'test_the_unit_is_released_with_these_lessons'})
+
+
+def test_unit_11_lists_its_five_lessons_in_order():
+    assert released_unit('py.u11').lessons == ['py.classes', 'py.methods', 'py.composition', 'py.app-structure', 'py.when-not-oop']
+
 
 def test_unit_11_is_complete_with_the_reflection_lesson_last():
     # py.when-not-oop is self-reviewed (ENG-09); tests/test_self_review.py covers it.
