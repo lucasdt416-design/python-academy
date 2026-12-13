@@ -78,9 +78,9 @@ With these, Lockpick needs only `py.game-loop` and `py.write-your-tests` beyond 
 
 1. **ENG-09** (rubric and self-review), then the three `py.final-*` lessons. This also releases the six lessons waiting on it. *Built in handoff 61: ENG-09, `py.when-not-oop` and `py.final-brief`. `py.final-milestones` and `py.final-review` need the project workspace (step 2).*
 2. **E1 project workspace and E2 live play.** All three projects need them, and live play makes Lockpick feel like a game. *E2 built (#72, handoff 62); E1 built (handoff 64): `/projects`, saved files, Run with live play, and kept written files.*
-3. `py.game-loop`, `py.write-your-tests`: **Lockpick opens.**
-4. `py.multiline-strings`, `py.html-as-text`, `py.escaping`, then **E3 preview**: **Site Builder opens.**
-5. `py.save-between-runs`, `py.command-loop`, `py.app-structure`, `py.when-not-oop`: **Planner opens**, and unit 12 is complete.
+3. `py.game-loop`, `py.write-your-tests`: **Lockpick opens.** *Built in PR #110: `py.game-loop` (unit 6). `py.write-your-tests` was not needed: unit 8's `py.assert-tests`, `py.test-cases` and `py.boundaries` already teach writing tests that catch broken versions (ENG-10).*
+4. `py.multiline-strings`, `py.html-as-text`, `py.escaping`, then **E3 preview**: **Site Builder opens.** *The three lessons are built (PR #110, unit 10). E3 still needs the owner's approval of the CSP change.*
+5. `py.save-between-runs`, `py.command-loop`, `py.app-structure`, `py.when-not-oop`: **Planner opens**, and unit 12 is complete. *Built in PR #110 (units 9, 10 and 11), with `py.final-milestones` and `py.final-review`: unit 12 is complete.*
 
 Each step is one pull request, built after this plan, with the reference versions here as the target the lessons must reach.
 
