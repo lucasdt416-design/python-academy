@@ -1,4 +1,4 @@
 'use client';
-import Play from '../play';
+import Game from '../game/game';
 
-export default function PlayPage(){return <main id="main" className="play-page"><Play/></main>;}
+export default function PlayPage(){return <main id="main" className="game-page"><Game/></main>;}

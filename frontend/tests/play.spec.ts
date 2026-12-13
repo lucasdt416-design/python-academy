@@ -53,7 +53,7 @@ const game = (page: Page) => page.getByRole('application', {name: /^Play mode/})
 
 test('the world fills the screen, the avatar walks with the keys, and a shrine opens its region', async ({page}) => {
  const errors = await mock(page, UNIT1);
- await page.goto('/play');
+ await page.goto('/play/islands');
  // Moss says what has opened since last time: unit 1 is done, so Tallywater Shoals is charted.
  await expect(page.getByText(/Your work in Firstlight Village has opened the way to Tallywater Shoals/)).toBeVisible();
  await dismissMoss(page);
@@ -74,7 +74,7 @@ test('the world fills the screen, the avatar walks with the keys, and a shrine o
 
 test('towns further on are uncharted until the one before is started, and fast travel cannot reach them', async ({page}) => {
  await mock(page, UNIT1);
- await page.goto('/play');
+ await page.goto('/play/islands');
  await dismissMoss(page);
  await page.getByRole('button', {name: 'Map', exact: true}).click();
  await expect(page.getByRole('button', {name: /^2\. Tallywater Shoals/})).toBeEnabled();
@@ -83,7 +83,7 @@ test('towns further on are uncharted until the one before is started, and fast t
 
 test('the first visit starts with Moss welcoming the learner and saying how to play', async ({page}) => {
  await mock(page, [], null);
- await page.goto('/play');
+ await page.goto('/play/islands');
  await expect(page.getByText(/Welcome to the archipelago! I'm Moss/)).toBeVisible();
  await page.getByRole('button', {name: "Let's go!"}).click();
  // Said once: a reload does not repeat it.
@@ -94,7 +94,7 @@ test('the first visit starts with Moss welcoming the learner and saying how to p
 
 test('a battle fills the screen, an attack asks its question inside the fight, and a right answer lands', async ({page}) => {
  await mock(page, [...UNIT1, 'py.lists', 'py.indexing', 'py.dicts']);
- await page.goto('/play');
+ await page.goto('/play/islands');
  await dismissMoss(page);
  await travelTo(page, /^4\. Hoardhollow Keep/);
  await page.keyboard.press('e');
@@ -115,7 +115,7 @@ test('a battle fills the screen, an attack asks its question inside the fight, a
 
 test('restoring a town plays its ending, then Corvane taunts the learner and Pip answers back, once', async ({page}) => {
  await mock(page, UNIT1);
- await page.goto('/play');
+ await page.goto('/play/islands');
  const talk = page.locator('.play-talk');
  await expect(talk).toBeVisible();
  const said: string[] = [];
@@ -132,7 +132,7 @@ test('restoring a town plays its ending, then Corvane taunts the learner and Pip
 
 test('walking into a charted town for the first time plays its arrival scene', async ({page}) => {
  await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0']);
- await page.goto('/play');
+ await page.goto('/play/islands');
  await page.getByRole('button', {name: 'Map', exact: true}).click();
  await page.getByRole('button', {name: /^2\. Tallywater Shoals/}).click();
  await expect(page.locator('.play-talk')).toBeVisible();
@@ -141,7 +141,7 @@ test('walking into a charted town for the first time plays its arrival scene', a
 
 test('people with a sidequest for you wear a "!", and Pip talks when you stand by them and press E', async ({page}) => {
  await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0']);
- await page.goto('/play');
+ await page.goto('/play/islands');
  await expect(page.locator('.play-person .person-quest').first()).toBeAttached();
  await page.waitForTimeout(800);
  await expect(page.getByRole('button', {name: /Talk to Pip|Enter Firstlight Village/})).toBeVisible();
@@ -154,7 +154,7 @@ test('a battle celebrates the bond: a right answer that takes Pip to Friendly an
  await mock(page, [...UNIT1, 'py.lists', 'py.indexing', 'py.dicts'], ['town:0', 'town:1', 'town:2', 'town:3', 'town:4', 'restored:0']);
  await page.route('**/api/review', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({...recorded.session, bonds: {pip: 18}})}));
  await page.route('**/api/review/answer', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({correct: true, why: 'Yes.', back_in_days: 3, answer: 0, bond: {companion: 'pip', points: 20}, bonds: {pip: 20}})}));
- await page.goto('/play');
+ await page.goto('/play/islands');
  await travelTo(page, /^4\. Hoardhollow Keep/);
  await page.keyboard.press('e');
  await page.getByRole('button', {name: 'Battle the Shelfmole'}).click();
@@ -169,7 +169,7 @@ test('a battle celebrates the bond: a right answer that takes Pip to Friendly an
 
 test('coming back to play puts the learner where they left off', async ({page}) => {
  await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0', 'visited:1']);
- await page.goto('/play');
+ await page.goto('/play/islands');
  await page.getByRole('button', {name: 'Map', exact: true}).click();
  await page.getByRole('button', {name: /^2\. Tallywater Shoals/}).click();
  await expect(page.locator('.hud-me strong')).toHaveText('Tallywater Shoals');
@@ -191,7 +191,7 @@ test.describe('axe', () => {
   test(`the world, a shrine and a battle question, ${size.name}: no WCAG A or AA findings`, async ({page}) => {
    await page.setViewportSize(size);
    await mock(page, [...UNIT1, 'py.lists', 'py.indexing', 'py.dicts'], ['town:0', 'town:1', 'town:2', 'town:3', 'town:4', 'restored:0', 'visited:3']);
-   await page.goto('/play');
+   await page.goto('/play/islands');
    await page.locator('.play-me').waitFor();
    await page.addScriptTag({path: AXE});
    expect(await audit(page)).toEqual([]);
@@ -211,7 +211,7 @@ test.describe('axe', () => {
 test('the team screen opens inside the game: companions with their looks and bond, and the creatures freed', async ({page}) => {
  await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0', 'visited:0']);
  await page.addInitScript(() => localStorage.setItem('arena.starter', 'wick'));
- await page.goto('/play');
+ await page.goto('/play/islands');
  await page.getByRole('button', {name: 'Team', exact: true}).click();
  const team = page.getByRole('dialog', {name: 'Your team'});
  await expect(team.getByText('Pip', {exact: true})).toBeVisible();
@@ -229,7 +229,7 @@ test('a shrine opens its lesson inside the game, keys type into the lesson rathe
   const json = unit ? (units.units as Record<string, unknown>)[unit] ?? [] : plan ? (units.plans as Record<string, unknown>)[plan] ?? null : [];
   return r.fulfill({contentType: 'application/json', body: JSON.stringify(json)});
  });
- await page.goto('/play');
+ await page.goto('/play/islands');
  await travelTo(page, /^2\. Tallywater Shoals/);
  await page.keyboard.press('e');
  await page.getByRole('button', {name: /^Start the lesson:/}).click();
@@ -251,7 +251,7 @@ test('sound is off until the learner turns it on, and the choice is kept', async
   window.AudioContext = class extends Real { constructor(o?: AudioContextOptions) { super(o); w.made++; } } as typeof AudioContext;
  });
  await mock(page, UNIT1);
- await page.goto('/play');
+ await page.goto('/play/islands');
  await dismissMoss(page);
  const toggle = page.getByRole('button', {name: /^Sound/});
  await expect(toggle).toHaveText('Sound off');
@@ -271,13 +271,13 @@ test('sound is off until the learner turns it on, and the choice is kept', async
 test("a restored town's Hushwarden is fought inside the game, and the learner comes back to the same spot", async ({page}) => {
  await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0']);
  await page.route('**/api/bosses/py.u01.boss', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({...bosses.plan, state: 'ready'})}));
- await page.goto('/play');
+ await page.goto('/play/islands');
  await travelTo(page, /^1\. Firstlight Village/);
  await page.keyboard.press('e');
  await page.getByRole('button', {name: 'Face the Hushwarden'}).click();
  const fight = page.getByRole('dialog', {name: 'Boss fight'});
  await expect(fight.getByRole('heading', {name: bosses.plan.name})).toBeVisible();
- await expect(page).toHaveURL(/\/play$/);
+ await expect(page).toHaveURL(/\/play\/islands$/);
  await fight.getByRole('button', {name: 'Back to the world'}).click();
  await expect(fight).toHaveCount(0);
  await expect(page.locator('.hud-me strong')).toHaveText('Firstlight Village');
@@ -288,7 +288,7 @@ test('Kit, the rival, challenges the learner in a town they have studied; beatin
  // One question: one right answer wins the battle.
  const one = {...recorded.session, cards: recorded.session.cards.slice(0, 1)};
  await page.route('**/api/review?*', r => r.fulfill({contentType: 'application/json', body: JSON.stringify(one)}));
- await page.goto('/play');
+ await page.goto('/play/islands');
  await travelTo(page, /^1\. Firstlight Village/);
  const kit = page.locator('.play-person.rival');
  await expect(kit).toHaveCount(1);
@@ -324,7 +324,7 @@ test('with every town restored, the Quiet Archive holds the finale: the Hush, fo
  const one = {...recorded.session, cards: recorded.session.cards.slice(0, 1)};
  let asked = '';
  await page.route(/\/api\/review(\?.*)?$/, r => { asked = new URL(r.request().url()).search; return r.fulfill({contentType: 'application/json', body: JSON.stringify(one)}); });
- await page.goto('/play');
+ await page.goto('/play/islands');
  await dismissMoss(page, false);
  await travelTo(page, /^The Quiet Archive/);
  await page.keyboard.press('e');
