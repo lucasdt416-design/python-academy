@@ -420,3 +420,87 @@ const finalBrief:SceneDef={title:'The brief board',draw:r=>{
  </>};
 }};
 Object.assign(UNIT_7_TO_11,{'py.when-not-oop':whenNotOop,'py.final-brief':finalBrief});
+
+// ---------- The lessons added for the final projects: py.game-loop (unit 6), py.save-between-runs (unit 9),
+// py.multiline-strings and py.escaping (unit 10), py.final-milestones and py.final-review (unit 12) ----------
+const gameLoop:SceneDef={title:'The score track',draw:r=>{
+ const moves=(r?.inputs??[]).slice(0,6),lines=outLines(r);
+ const scores=lines.filter(l=>/^Score:/.test(l)).map(l=>l.replace(/^Score:\s*/,'')),win=lines.find(l=>/win/i.test(l)),over=lines.includes('Game over');
+ let s=0;const steps=moves.map(m=>m==='rest'?{m,kind:'rest' as const}:m==='stop'?{m,kind:'stop' as const}:{m,kind:'move' as const,score:scores[s++]});
+ return {say:r?`Moves: ${moves.join(', ')||'none'}. ${scores.length?`Score went ${scores.join(', then ')}. `:''}${win?win+' ':''}${over?'Game over.':''}`.trim():'A track of turns: each move scores, rest skips a turn, and the game ends on a win or a stop.',svg:<>
+  <Ground/>
+  <path className="s-ink-s scene-dashed" d="M20 120H300"/>
+  {steps.map((st,i)=><g key={i} className={'drop '+d(i*2)}>
+   <rect className={(st.kind==='rest'?'f-white':st.kind==='stop'?'f-slate':'f-amber-l')+' s-ink'} x={18+i*48} y="98" width="40" height="40" rx="8"/>
+   <text className="mono f-ink" x={38+i*48} y="122" fontSize="12" textAnchor="middle">{fit(st.m,5)}</text>
+   {st.kind==='move'&&st.score&&<text className={'mono f-moss type '+d(i*2+1)} x={38+i*48} y="88" fontSize="11" textAnchor="middle">{fit(st.score,5)}</text>}
+  </g>)}
+  {win&&<g className={'pop '+d(moves.length*2)}><path className="s-ink" d="M286 96V40"/><path className="f-clay s-ink" d="M286 40l26 10-26 10z"/></g>}
+  {over&&<Tag x={160} y={30} text="Game over" tone="clay" className={'drop '+d(moves.length*2+1)}/>}
+  {!r&&<Note text={IDLE}/>}
+ </>};
+}};
+
+const saveRuns:SceneDef={title:'The save chest',draw:r=>{
+ const lines=outLines(r),best=lines.map(l=>/Best so far:\s*(.+)$/.exec(l)?.[1]).find(Boolean),fresh=lines.some(l=>/New best/i.test(l)),score=r?.inputs?.[0];
+ return {say:r?`Score ${score??'?'}.${fresh?' A new best!':''} Saved to the file: best ${best??'?'}.`:'A chest that keeps the best score between runs.',svg:<>
+  <Ground tone="sand"/>
+  <g className="pop"><rect className="f-clay s-ink" x="168" y="80" width="120" height="62" rx="8"/><path className="f-clay s-ink" d="M168 80q60-40 120 0z"/><rect className="f-amber s-ink-s" x="220" y="92" width="16" height="14" rx="3"/></g>
+  {score!==undefined&&<Tag x={70} y={60} text={`score ${fit(score,6)}`} tone="cream" className={'slide '+d(1)}/>}
+  {best&&<g className={'drop '+d(3)}><rect className="f-white s-ink" x="184" y="30" width="88" height="34" rx="5"/><text className="mono f-ink" x="228" y="45" fontSize="9" textAnchor="middle">best.json</text><text className="mono f-moss" x="228" y="58" fontSize="12" textAnchor="middle">{fit(best,8)}</text></g>}
+  {fresh&&<g className={'pop '+d(5)}><circle className="f-amber s-ink" cx="70" cy="118" r="18"/><text className="mono f-ink" x="70" y="122" fontSize="11" textAnchor="middle">best!</text></g>}
+  {!r&&<Note text={IDLE}/>}
+ </>};
+}};
+
+const multiline:SceneDef={title:'The template press',draw:r=>{
+ const lines=outLines(r).slice(0,5),replies=(r?.inputs??[]).slice(0,3);
+ return {say:r?`${replies.length?`Filled with ${replies.join(', ')}: `:''}${lines.join(' / ')}`:'A template with gaps in braces, waiting to be filled.',svg:<>
+  <Ground tone="sand"/>
+  <rect className="f-white s-ink scene-dashed" x="12" y="16" width="120" height="120" rx="6"/>
+  {['{name}','{count}','{place}'].map((g,i)=><text key={g} className="mono f-plum" x="24" y={44+i*30} fontSize="11">{g}</text>)}
+  {replies.map((x,i)=><g key={i} className={'slide '+d(i*2)}><path className="s-ink-s" d={`M96 ${40+i*30}h46`}/><Tag x={150} y={40+i*30} text={fit(x,10)} tone="cream"/></g>)}
+  <g className={'drop '+d(6)}><rect className="f-cream s-ink" x="188" y="16" width="120" height="120" rx="6"/>
+   {lines.map((l,i)=><text key={i} className={'mono f-ink type '+d(7+i)} x="196" y={40+i*22} fontSize="9">{fit(l,19)}</text>)}</g>
+  {!r&&<Note text={IDLE}/>}
+ </>};
+}};
+
+const escaping:SceneDef={title:'The safe page',draw:r=>{
+ const reply=r?.inputs?.[0]??'',line=outLines(r)[0]??'',shown=line.replace(/^<h1>|<\/h1>$/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+ return {say:r?`Typed: ${reply}. Sent to the page: ${line}. The browser shows it as text: ${shown}.`:'A browser window that shows visitors’ words as words, never as code.',svg:<>
+  <Ground tone="slate"/>
+  {reply&&<Tag x={160} y={26} text={fit(reply,30)} tone="cream" className="slide"/>}
+  {line&&<text className={'mono f-clay type '+d(2)} x="160" y="58" fontSize="9" textAnchor="middle">{fit(line,44)}</text>}
+  <g className={'drop '+d(4)}><rect className="f-white s-ink" x="40" y="72" width="240" height="72" rx="6"/><rect className="f-cream s-ink-s" x="40" y="72" width="240" height="14" rx="6"/>
+   {[52,62,72].map(x=><circle key={x} className="f-clay" cx={x} cy="79" r="2.5"/>)}
+   {shown&&<text className="mono f-ink" x="160" y="118" fontSize="13" textAnchor="middle">{fit(shown,26)}</text>}</g>
+  {!r&&<Note text={IDLE}/>}
+ </>};
+}};
+
+const milestones:SceneDef={title:'The milestone board',draw:r=>{
+ const rows=outLines(r).map(l=>/^\[(x| )\]\s*(.*)$/.exec(l)).filter(Boolean).map(m=>({done:m![1]==='x',name:m![2]})).slice(0,5),tally=outLines(r).find(l=>/ of .* done$/.test(l));
+ return {say:r?`${rows.map(x=>`${x.name}: ${x.done?'done':'not yet'}`).join('; ')}.${tally?` ${tally}.`:''}`:'A checklist of milestones, each something you can run and show.',svg:<>
+  <Ground tone="sand"/>
+  <rect className="f-cream s-ink" x="12" y="12" width="296" height="130" rx="8"/>
+  {rows.map((x,i)=><g key={i} className={'slide '+d(i*2)}><rect className={(x.done?'f-moss':'f-white')+' s-ink-s'} x="26" y={24+i*22} width="14" height="14" rx="3"/>{x.done&&<path className="s-cream-w" d={`M29 ${31+i*22}l3 4 6-8`}/>}
+   <text className={'mono '+(x.done?'f-ink':'f-clay')} x="48" y={35+i*22} fontSize="10">{fit(x.name,36)}</text></g>)}
+  {tally&&<Tag x={160} y={160} text={fit(tally,24)} tone="moss" className={'drop '+d(rows.length*2)}/>}
+  {!r&&<Note text={IDLE}/>}
+ </>};
+}};
+
+const review:SceneDef={title:'The test bench',draw:r=>{
+ const asserts=(r?.code??'').split('\n').filter(l=>/^\s*assert\b/.test(l)).slice(0,5),passed=!!r&&!r.error,last=outLines(r).at(-1);
+ return {say:r?(passed?`${plural(asserts.length,'test')} ran, and all passed${last?`: ${last}`:''}.`:`A test stopped the run: ${r.error}${r.errorLine?` on line ${r.errorLine}`:''}.`):'A bench of tests, each one an assert, run before every demo.',svg:<>
+  <Ground/>
+  <rect className="f-white s-ink" x="12" y="14" width="296" height="122" rx="8"/>
+  {asserts.map((a,i)=><g key={i} className={'slide '+d(i*2)}>
+   <circle className={(passed?'f-moss':'f-white')+' s-ink-s'} cx="28" cy={32+i*22} r="7"/>{passed&&<path className="s-cream-w" d={`M24 ${32+i*22}l3 3 5-6`}/>}
+   <text className="mono f-ink" x="42" y={36+i*22} fontSize="9">{fit(a.trim(),44)}</text></g>)}
+  {r&&<Tag x={160} y={158} text={passed?fit(last??'all passed',22):'a test failed'} tone={passed?'moss':'clay'} className={'drop '+d(asserts.length*2)}/>}
+  {!r&&<Note text={IDLE}/>}
+ </>};
+}};
+Object.assign(UNIT_7_TO_11,{'py.game-loop':gameLoop,'py.save-between-runs':saveRuns,'py.multiline-strings':multiline,'py.escaping':escaping,'py.final-milestones':milestones,'py.final-review':review});
