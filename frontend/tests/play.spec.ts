@@ -241,3 +241,28 @@ test('a shrine opens its lesson inside the game, keys type into the lesson rathe
  await expect(lesson).toHaveCount(0);
  await expect(page.locator('.hud-me strong')).toHaveText('Tallywater Shoals');
 });
+
+test('sound is off until the learner turns it on, and the choice is kept', async ({page}) => {
+ // Count the audio contexts the page makes: none may exist while sound is off.
+ await page.addInitScript(() => {
+  const Real = window.AudioContext, w = window as unknown as {made: number};
+  w.made = 0;
+  window.AudioContext = class extends Real { constructor(o?: AudioContextOptions) { super(o); w.made++; } } as typeof AudioContext;
+ });
+ await mock(page, UNIT1);
+ await page.goto('/play');
+ await dismissMoss(page);
+ const toggle = page.getByRole('button', {name: /^Sound/});
+ await expect(toggle).toHaveText('Sound off');
+ await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+ await travelTo(page, /^1\. Firstlight Village/);
+ expect(await page.evaluate(() => (window as unknown as {made: number}).made)).toBe(0);
+ await toggle.click();
+ await expect(toggle).toHaveText('Sound on');
+ await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+ expect(await page.evaluate(() => (window as unknown as {made: number}).made)).toBe(1);
+ await page.reload();
+ await expect(page.getByRole('button', {name: /^Sound/})).toHaveText('Sound on');
+ await page.getByRole('button', {name: /^Sound/}).click();
+ await expect(page.getByRole('button', {name: /^Sound/})).toHaveText('Sound off');
+});

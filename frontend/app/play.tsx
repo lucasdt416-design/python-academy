@@ -23,6 +23,7 @@ import BattleScreen from './play-battle';
 import Adventure from './adventure';
 import {BOND_LEVELS, COMPANIONS, COMPANION_ORDER, STARTERS, bondProgress, formName, nextForm, spriteOf, teamFor, type CompanionId} from './battle-rules';
 import {giftsIn} from './sidequests';
+import {playMusic, setSoundOn, sfx, soundOn, stopMusic} from './sound';
 
 const W = WALK.width, H = WALK.height;
 const ALL_SPOTS: [number, number][] = [...SPOTS, ARCHIVE_SPOT].map(([x, y]) => [x / 5, y / 5]);
@@ -144,7 +145,7 @@ export default function Play() {
    lines.push({who: 'corvane', text: taunt.replace('{town}', PLACES[i])}, {who: 'pip', text: reply});
   });
   saveSeen([...new Set([...seen, ...ids])]);
-  if (lines.length) setMentor(lines);
+  if (lines.length) { setMentor(lines); if (!first) sfx('fanfare'); }
  }, [catalog, units, done.length, loading, student]); // eslint-disable-line react-hooks/exhaustive-deps
 
  // Mutable game state lives in refs, so the frame loop does not re-render React 60 times a second.
@@ -156,6 +157,8 @@ export default function Play() {
  const [scale, setScale] = useState(6), [mounted, setMounted] = useState(false);
  const [region, setRegion] = useState(0), [near, setNear] = useState<Thing | null>(null), [open, setOpen] = useState<Thing | null>(null);
  const [battle, setBattle] = useState<{unit: string; wild: boolean} | null>(null), [flash, setFlash] = useState(false), [toast, setToast] = useState('');
+ const [sound, setSound] = useState(false);
+ useEffect(() => { setSound(soundOn()); if (soundOn()) playMusic(0); return () => stopMusic(); }, []);
  const [travel, setTravel] = useState(false), [faceLeft, setFaceLeft] = useState(false), [teamOpen, setTeamOpen] = useState(false);
  const paused = !!(open || battle || travel || teamOpen || lesson || mentor.length);
 
@@ -176,6 +179,7 @@ export default function Play() {
  useEffect(() => { if (mounted && !paused) root.current?.focus(); }, [mounted, paused]);
 
  const startBattle = useCallback((unit: string, wild: boolean) => {
+  sfx('encounter');
   keys.current.clear(); target.current = null;
   setFlash(true); window.setTimeout(() => { setFlash(false); setBattle({unit, wild}); }, 450);
  }, []);
@@ -303,7 +307,8 @@ export default function Play() {
    <div className="hud-me"><AvatarPicture avatar={look} label={false} still className="hud-face"/><div><strong>{place(region)}</strong><small>{awards ? `${awards.xp} XP · ${done.length} lessons` : student ? '' : 'Exploring as a guest: sign in to battle and save'}</small></div></div>
    <nav className="hud-buttons" aria-label="Game menu">
     <button type="button" onClick={() => setTravel(true)}>Map</button>
-    <button type="button" onClick={() => setTeamOpen(true)}>Team</button><a href="/courses">Lessons</a><a href="/profile">Look</a><a href="/">Exit</a>
+    <button type="button" onClick={() => setTeamOpen(true)}>Team</button><a href="/courses">Lessons</a><a href="/profile">Look</a>
+    <button type="button" aria-pressed={sound} onClick={() => { setSoundOn(!sound); setSound(!sound); if (!sound) playMusic(0); }}>Sound {sound ? 'on' : 'off'}</button><a href="/">Exit</a>
    </nav>
   </header>
   {toast && <p className="play-toast" role="status">{toast}</p>}
@@ -343,7 +348,7 @@ export default function Play() {
    <div className="talk-box">
     <p id="mentor-name" className="talk-name">{mentor[0].who === 'narrator' ? 'The story' : SPEAKERS[mentor[0].who]?.name ?? 'Moss'} <small>{mentor[0].who === 'moss' ? 'your mentor' : mentor[0].who === 'corvane' ? 'the Archivist' : SPEAKERS[mentor[0].who]?.role ?? ''}</small></p>
     <p className={'talk-text' + (mentor[0].who === 'narrator' ? ' narration' : '')}>{mentor[0].text}</p>
-    <button type="button" className="btn primary" autoFocus onClick={() => setMentor(m => m.slice(1))}>{mentor.length > 1 ? 'Next' : 'Let\'s go!'}</button>
+    <button type="button" className="btn primary" autoFocus onClick={() => { sfx('blip'); setMentor(m => m.slice(1)); }}>{mentor.length > 1 ? 'Next' : 'Let\'s go!'}</button>
     {mentor.length > 2 && <button type="button" className="btn small talk-skip" onClick={() => setMentor([])}>Skip</button>}
    </div>
   </div>}

@@ -63,6 +63,6 @@ Every character is sculpted (`frontend/art/sculpt/`, rules in `frontend/art/STYL
 
 ## 7. Next, in order
 
-1. A lesson inside Play mode (the shrine opens the lesson as a full-screen overlay, and you return to the same spot).
-2. Optional sound, off by default.
+1. ~~A lesson inside Play mode~~ (done: the shrine opens the lesson as a full-screen overlay).
+2. ~~Optional sound, off by default~~ (done: `app/sound.ts` makes chiptune effects and two music loops with Web Audio, no files; the HUD's Sound button turns it on and the choice is kept in this browser).
 3. A playtest with a real learner: does the loop feel fun, or like chores with pictures? Record what they say in the decision log.

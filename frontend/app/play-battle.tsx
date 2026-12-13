@@ -5,6 +5,7 @@
 // the fight fills the screen, the moves are a menu along the bottom, and a question appears as a card
 // inside the battle when the learner attacks.
 import {useEffect, useRef, useState} from 'react';
+import {playMusic, sfx} from './sound';
 import AvatarPicture, {type Avatar} from './avatar';
 import {CreaturePicture, Hearts, KIND, OrderCard, TurnFx, stageFor, turnStory, withBlank, type Card, type Result, type Session} from './arena';
 import {
@@ -38,6 +39,8 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
    setStory(s.cards.length ? (wild ? `A wild ${name} leaps out of the grass!` : `The ${name} steps up to fight.`) : `The ${name} slips away: you have no questions for this region yet. Finish one of its lessons first.`);
   }).catch(e => setError((e as Error).message));
  }, [unit, wild, name, student]);
+ // Battle music while the fight is open (only if the learner turned sound on); the world's tune comes back after.
+ useEffect(() => { playMusic(1); return () => playMusic(0); }, []);
  // Keep focus inside the battle: the panel takes it whenever its contents change.
  useEffect(() => { panel.current?.querySelector<HTMLElement>('button:not([disabled]), a')?.focus(); }, [phase, session]);
 
@@ -59,15 +62,19 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
    const body = await r.json();
    if (!r.ok) throw Error(typeof body.detail === 'string' ? body.detail : 'That answer could not be checked. Please try again.');
    setResult(body);
+   let cheered = false;
    if (body.bonds) {
     const after = body.bonds as Partial<Record<CompanionId, number>>, ids = Object.keys(after) as CompanionId[];
     const up = ids.find(id => bondLevel(after[id]!) > bondLevel(bonds[id] ?? 0));
     const evo = ids.find(id => stageOf(id, bondLevel(after[id]!)) > stageOf(id, bondLevel(bonds[id] ?? 0)));
     setCheer(evo ? {text: `${formName(evo, bondLevel(bonds[evo] ?? 0))} is evolving into ${formName(evo, bondLevel(after[evo]!))}! A new look from the next battle; health and moves stay the same.`, evolve: {id: evo, from: bondLevel(bonds[evo] ?? 0), to: bondLevel(after[evo]!)}}
      : up ? {text: `${COMPANIONS[up].name} is now ${BOND_LEVELS[bondLevel(after[up]!)].name}! ${BOND_LEVELS[bondLevel(after[up]!)].perk?.name ?? ''}`.trim()} : null);
+    cheered = !!(evo || up);
     setBonds(b => ({...b, ...after}));
    } else setCheer(null);
-   play(move, body.correct);
+   const after = play(move, body.correct);
+   sfx(after?.result === 'won' ? 'win' : after?.result === 'fainted' ? 'lose' : body.correct ? 'hit' : 'miss');
+   if (cheered) window.setTimeout(() => sfx('fanfare'), 500);
    setPhase('answered');
   } catch (e) { setStory((e as Error).message); } finally { setBusy(false); }
  }
@@ -84,8 +91,9 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
  }
  function act(m: Move, swapTo?: number) {
   if (!battle) return;
-  if (m === 'strike' || m === 'signature') { setMove(m); setPhase('question'); return; }
+  if (m === 'strike' || m === 'signature') { sfx('select'); setMove(m); setPhase('question'); return; }
   const after = play(m, null, swapTo);
+  sfx(m === 'ward' ? 'heal' : 'select');
   setPhase(after?.result ? 'over' : 'menu');
  }
 
