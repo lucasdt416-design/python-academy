@@ -20,8 +20,11 @@ function readStarter(): CompanionId | null {
  try { const v = localStorage.getItem('arena.starter') as CompanionId | null; return v && STARTERS.includes(v) ? v : null; } catch { return null; }
 }
 
-export default function BattleScreen({unit, wild, look, student, onExit}: {unit: string; wild: boolean; look: Avatar; student: boolean; onExit: () => void}) {
- const name = CREATURE_NAMES[unit] ?? 'creature';
+/** A trainer battle: the foe is a person's companion, not a Hushed creature. */
+export type Rival = {name: string; companion: CompanionId; level: number; look: Avatar};
+
+export default function BattleScreen({unit, wild, look, student, rival, onExit}: {unit: string; wild: boolean; look: Avatar; student: boolean; rival?: Rival; onExit: (won: boolean) => void}) {
+ const name = rival ? formName(rival.companion, rival.level) : CREATURE_NAMES[unit] ?? 'creature';
  const [session, setSession] = useState<Session | null>(null), [error, setError] = useState('');
  const [battle, setBattle] = useState<Battle | null>(null), [queue, setQueue] = useState<Card[]>([]), [retried, setRetried] = useState<Set<string>>(new Set());
  const [phase, setPhase] = useState<Phase>('intro'), [move, setMove] = useState<Move>('strike'), [result, setResult] = useState<Result | null>(null), [choice, setChoice] = useState<number | null>(null);
@@ -36,9 +39,9 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
    setSession(s); setQueue(s.cards); setBonds(s.bonds ?? {});
    const team = teamFor(s.tamed.length, giftsIn(readJournal()), readStarter());
    setBattle(startBattle(s.cards.length, unit, team, s.bonds ?? {}));
-   setStory(s.cards.length ? (wild ? `A wild ${name} leaps out of the grass!` : `The ${name} steps up to fight.`) : `The ${name} slips away: you have no questions for this region yet. Finish one of its lessons first.`);
+   setStory(s.cards.length ? (rival ? `${rival.name} sends out ${name}!` : wild ? `A wild ${name} leaps out of the grass!` : `The ${name} steps up to fight.`) : `The ${name} slips away: you have no questions for this region yet. Finish one of its lessons first.`);
   }).catch(e => setError((e as Error).message));
- }, [unit, wild, name, student]);
+ }, [unit, wild, name, student, rival]);
  // Battle music while the fight is open (only if the learner turned sound on); the world's tune comes back after.
  useEffect(() => { playMusic(1); return () => playMusic(0); }, []);
  // Keep focus inside the battle: the panel takes it whenever its contents change.
@@ -50,7 +53,7 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
  function play(m: Move, right: boolean | null, swapTo?: number) {
   if (!battle) return;
   const {battle: after, report} = takeTurn(battle, m, right, swapTo);
-  setBattle(after); setFx({turn: after.turn, r: report}); setStory(turnStory(report, name, after.result === 'won', unit));
+  setBattle(after); setFx({turn: after.turn, r: report}); setStory(turnStory(report, name, after.result === 'won', rival ? '' : unit));
   return after;
  }
  async function answer(payload: {choice?: number; lines?: string[]}) {
@@ -97,22 +100,24 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
   setPhase(after?.result ? 'over' : 'menu');
  }
 
- if (error) return <div className="pb-root" role="dialog" aria-modal="true" aria-label="Battle"><div className="pb-panel" ref={panel}><p>{error}</p><button type="button" className="btn primary" onClick={onExit}>Back to the world</button></div></div>;
+ if (error) return <div className="pb-root" role="dialog" aria-modal="true" aria-label="Battle"><div className="pb-panel" ref={panel}><p>{error}</p><button type="button" className="btn primary" onClick={() => onExit(battle?.result === 'won')}>Back to the world</button></div></div>;
  if (!session || !battle) return <div className="pb-root" role="status"><p className="pb-loading">The grass rustles…</p></div>;
 
  const me = activeOf(battle), mine = battle.team[battle.active], intent = intentOf(battle), fit = matchup(battle);
  const won = battle.result === 'won', hurt = battle.foeMax - battle.foe;
  const lunge = fx && fx.r.dealt > 0 ? ' lunge' : '', ouch = fx && fx.r.taken > 0 ? ' ouch' : '';
- return <div className="pb-root" role="dialog" aria-modal="true" aria-labelledby="pb-title" onKeyDown={e => { if (e.key === 'Escape' && phase !== 'question') onExit(); }}>
+ return <div className="pb-root" role="dialog" aria-modal="true" aria-labelledby="pb-title" onKeyDown={e => { if (e.key === 'Escape' && phase !== 'question') onExit(false); }}>
   <img className="pb-backdrop" src={stageFor(unit)} alt=""/>
-  <h2 id="pb-title" className="visually-hidden">Battle: the {name}</h2>
+  <h2 id="pb-title" className="visually-hidden">Battle: {rival ? `${rival.name}'s ${name}` : `the ${name}`}</h2>
 
   <div className="pb-stage">
    <div className="pb-plate foe">
     <strong>{name}</strong> <small>{battle.foe} / {battle.foeMax}</small>
     <progress className="meter hp foe" value={battle.foe} max={battle.foeMax || 1} aria-label={`${name}: ${battle.foe} of ${battle.foeMax} health`}/>
    </div>
-   <div className="pb-foe"><TurnFx fx={fx} side="foe"/><CreaturePicture unit={unit} hurt={hurt} hush={Math.ceil(4 * battle.foe / (battle.foeMax || 1))} tamed={won} label={`The ${name}${won ? ', free of the Hush' : ''}`}/></div>
+   <div className={'pb-foe' + (rival ? ' rival' : '')}><TurnFx fx={fx} side="foe"/>{rival
+    ? <><AvatarPicture avatar={rival.look} label={false} flip className="pb-rival"/><img key={`foe${fx?.turn ?? 0}`} className={'pb-foe-buddy sprite' + (fx && fx.r.dealt > 0 ? ' ouch' : '')} src={spriteOf(rival.companion, rival.level)} alt={`${rival.name}'s ${name}`}/></>
+    : <CreaturePicture unit={unit} hurt={hurt} hush={Math.ceil(4 * battle.foe / (battle.foeMax || 1))} tamed={won} label={`The ${name}${won ? ', free of the Hush' : ''}`}/>}</div>
    <div className="pb-mine">
     <TurnFx fx={fx} side="me"/>
     <AvatarPicture avatar={look} label={false} className="pb-trainer"/>
@@ -129,16 +134,16 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
    <p className="pb-story" role="status">{story}</p>
 
    {phase === 'intro' && <div className="pb-menu"><button type="button" className="pb-move attack" onClick={() => setPhase(card ? 'menu' : 'over')}>{card ? 'Fight!' : 'Back'}</button>
-    <button type="button" className="pb-move run" onClick={onExit}>Run</button></div>}
+    <button type="button" className="pb-move run" onClick={() => onExit(battle?.result === 'won')}>Run</button></div>}
 
    {phase === 'menu' && !over && <>
-    <p className="pb-intent"><span>Its next move:</span> <strong>{intentName(unit, intent)}</strong> · {INTENT_TEXT[intent].detail}{fit ? ` ${me.name} is ${fit} here.` : ''}</p>
+    <p className="pb-intent"><span>Its next move:</span> <strong>{rival ? INTENT_TEXT[intent].name : intentName(unit, intent)}</strong> · {INTENT_TEXT[intent].detail}{fit ? ` ${me.name} is ${fit} here.` : ''}</p>
     <div className="pb-menu" role="group" aria-label="Choose your move">
      <button type="button" className="pb-move attack" onClick={() => act('strike')}><strong>Attack</strong><small>Answer a question to hit</small></button>
      <button type="button" className="pb-move special" disabled={!canUse(battle, 'signature')} onClick={() => act('signature')}><strong>{me.signature.name}</strong><small>{canUse(battle, 'signature') ? me.signature.detail : 'Two right answers in a row ready it'}</small></button>
      <button type="button" className="pb-move ward" onClick={() => act('ward')}><strong>Ward</strong><small>Block most of the next blow</small></button>
      <button type="button" className="pb-move swap" disabled={battle.team.length < 2} onClick={() => setPhase('team')}><strong>Team</strong><small>Swap companions</small></button>
-     <button type="button" className="pb-move run" onClick={onExit}><strong>Run</strong><small>Back to the world</small></button>
+     <button type="button" className="pb-move run" onClick={() => onExit(battle?.result === 'won')}><strong>Run</strong><small>Back to the world</small></button>
     </div></>}
 
    {phase === 'team' && <div className="pb-menu" role="group" aria-label="Your team">
@@ -160,9 +165,9 @@ export default function BattleScreen({unit, wild, look, student, onExit}: {unit:
    </article>}
 
    {(phase === 'over' || (over && phase === 'menu')) && <div className="pb-over">
-    <h3>{won ? `You freed the ${name}!` : battle.result === 'fainted' ? 'Your team needs a rest.' : card ? '' : `The ${name} got away.`}</h3>
-    <p>{won ? 'Its colour is back. Answer its region\'s questions right five times across battles and it joins your collection.' : 'Nothing is lost: the questions you missed come back tomorrow.'}</p>
-    <button type="button" className="btn primary" onClick={onExit}>Back to the world</button>
+    <h3>{rival ? (won ? `You beat ${rival.name}!` : battle.result === 'fainted' ? 'Your team needs a rest.' : `${rival.name} calls it a draw.`) : won ? `You freed the ${name}!` : battle.result === 'fainted' ? 'Your team needs a rest.' : card ? '' : `The ${name} got away.`}</h3>
+    <p>{rival ? (won ? 'A friendly win: your answers still count toward taming this region\'s creature.' : 'Nothing is lost: the questions you missed come back tomorrow.') : won ? 'Its colour is back. Answer its region\'s questions right five times across battles and it joins your collection.' : 'Nothing is lost: the questions you missed come back tomorrow.'}</p>
+    <button type="button" className="btn primary" onClick={() => onExit(battle?.result === 'won')}>Back to the world</button>
    </div>}
   </div>
  </div>;

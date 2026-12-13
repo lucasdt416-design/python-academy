@@ -8,7 +8,7 @@
 // at most 220 characters, so a scene reads in under a minute. Companions talk (the owner, 2026-12-04):
 // Pip is eager and a little boastful, Wick dry and warm, Nori calm and brief, Quill fast and excitable.
 
-export type SpeakerId = 'narrator' | 'moss' | 'pip' | 'wick' | 'nori' | 'quill' | 'oriel' | 'brindle' | 'sela' | 'tamsin' | 'dov' | 'ansel' | 'ren' | 'ilse' | 'corvane' | 'lark' | 'tumble';
+export type SpeakerId = 'narrator' | 'moss' | 'pip' | 'wick' | 'nori' | 'quill' | 'oriel' | 'brindle' | 'sela' | 'tamsin' | 'dov' | 'ansel' | 'ren' | 'ilse' | 'corvane' | 'lark' | 'tumble' | 'kit';
 export type Speaker = {name: string; role: string};
 export type Line = {who: SpeakerId; text: string};
 export type Region = {
@@ -47,6 +47,7 @@ export const SPEAKERS: Record<SpeakerId, Speaker> = {
  dov: {name: 'Dov', role: 'Harbor toolmaker'},
  ansel: {name: 'Ansel', role: 'Ferryman of the moor'},
  ren: {name: 'Ren', role: 'Codebreaker'},
+ kit: {name: 'Kit', role: 'Your rival'},
  ilse: {name: 'Ilse', role: 'Forge-master'},
  corvane: {name: 'Corvane', role: 'The Archivist'},
  lark: {name: 'Lark', role: 'Page of the Quiet Archive'},

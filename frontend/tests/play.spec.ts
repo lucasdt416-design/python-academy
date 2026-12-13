@@ -282,3 +282,37 @@ test("a restored town's Hushwarden is fought inside the game, and the learner co
  await expect(fight).toHaveCount(0);
  await expect(page.locator('.hud-me strong')).toHaveText('Firstlight Village');
 });
+
+test('Kit, the rival, challenges the learner in a town they have studied; beating her is said once and she moves on', async ({page}) => {
+ await mock(page, UNIT1, ['town:0', 'town:1', 'restored:0']);
+ // One question: one right answer wins the battle.
+ const one = {...recorded.session, cards: recorded.session.cards.slice(0, 1)};
+ await page.route('**/api/review?*', r => r.fulfill({contentType: 'application/json', body: JSON.stringify(one)}));
+ await page.goto('/play');
+ await travelTo(page, /^1\. Firstlight Village/);
+ const kit = page.locator('.play-person.rival');
+ await expect(kit).toHaveCount(1);
+ await expect(kit).toContainText('Kit');
+ // Tap where she stands: the avatar walks over, and the prompt offers to talk.
+ const box = (await kit.boundingBox())!;
+ await page.mouse.click(box.x + box.width / 2, box.y + box.height - 4);
+ await expect(page.getByRole('button', {name: /Talk to Kit/})).toBeVisible();
+ await page.keyboard.press('e');
+ const talk = page.locator('.play-talk');
+ await expect(talk).toContainText('I’m Kit');
+ await talk.getByRole('button', {name: "Let's go!"}).click();
+ const fight = page.getByRole('dialog', {name: "Battle: Kit's Embi"});
+ await expect(fight).toContainText('Kit sends out Embi!');
+ await expect(fight.locator('.pb-rival')).toBeAttached();
+ await fight.getByRole('button', {name: 'Fight!'}).click();
+ await fight.getByRole('button', {name: /^Attack/}).click();
+ const card = one.cards[0] as unknown as {id: string; options: string[]};
+ await fight.getByRole('button', {name: card.options[RESULTS[card.id].answer!], exact: true}).click();
+ await fight.getByRole('button', {name: 'Continue'}).click();
+ await expect(fight.getByRole('heading', {name: 'You beat Kit!'})).toBeVisible();
+ await fight.getByRole('button', {name: 'Back to the world'}).click();
+ await expect(talk).toContainText('Beginner’s luck');
+ await talk.getByRole('button').first().click();
+ await expect(kit).toHaveCount(0);
+ expect(await page.evaluate(() => localStorage.getItem('play.charted'))).toContain('rival:0');
+});

@@ -20,6 +20,7 @@ import {regionFor, ARCHIVE, SPEAKERS, type SpeakerId} from './story';
 import RegionPeople from './npc-talk';
 import {NPCS, peopleIn, questStatus, questsFor, readJournal, recordMastery, type Journal, type NpcId} from './sidequests';
 import BattleScreen from './play-battle';
+import {RIVAL, RIVAL_SPOTS, beatenLines, challengeLines, lostLines, rivalLevel, rivalSeenId} from './rival';
 import Adventure from './adventure';
 import BossFight from './boss-fight';
 import {BOND_LEVELS, COMPANIONS, COMPANION_ORDER, STARTERS, bondProgress, formName, nextForm, spriteOf, teamFor, type CompanionId} from './battle-rules';
@@ -98,7 +99,7 @@ const SEEN_KEY = 'play.charted';
 function readSeen(): string[] { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]'); } catch { return []; } }
 function saveSeen(ids: string[]) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids)); } catch { /* private mode: Moss may repeat himself */ } }
 
-type Thing = {kind: 'shrine'; region: number} | {kind: 'person'; region: number; npc: NpcId} | {kind: 'buddy'; region: number};
+type Thing = {kind: 'shrine'; region: number} | {kind: 'person'; region: number; npc: NpcId} | {kind: 'buddy'; region: number} | {kind: 'rival'; region: number};
 
 export default function Play() {
  const {user, awards, loading} = useAccount();
@@ -157,13 +158,23 @@ export default function Play() {
  const root = useRef<HTMLDivElement>(null), map = useRef<HTMLDivElement>(null), me = useRef<HTMLDivElement>(null), buddy = useRef<HTMLImageElement>(null);
  const [scale, setScale] = useState(6), [mounted, setMounted] = useState(false);
  const [region, setRegion] = useState(0), [near, setNear] = useState<Thing | null>(null), [open, setOpen] = useState<Thing | null>(null);
- const [battle, setBattle] = useState<{unit: string; wild: boolean} | null>(null), [flash, setFlash] = useState(false), [toast, setToast] = useState('');
+ const [battle, setBattle] = useState<{unit: string; wild: boolean; rival?: number} | null>(null), [flash, setFlash] = useState(false), [toast, setToast] = useState('');
  const [sound, setSound] = useState(false);
  useEffect(() => { setSound(soundOn()); if (soundOn()) playMusic(0); return () => stopMusic(); }, []);
  const [travel, setTravel] = useState(false), [faceLeft, setFaceLeft] = useState(false), [teamOpen, setTeamOpen] = useState(false);
  const paused = !!(open || battle || travel || teamOpen || lesson || boss || mentor.length);
 
  const studied = useCallback((i: number) => !!units[i] && units[i].lessons.some(l => done.includes(l.id)), [units, done]);
+  // Kit, the rival, waits in each town where the learner has finished a lesson, until they beat her there.
+ const [rivalBeat, setRivalBeat] = useState(0);
+ const rivals = useMemo(() => !student ? [] : ALL_SPOTS.slice(0, SPOTS.length).flatMap(([sx, sy], i) => {
+  if (!units[i] || !charted(i, units, done) || !units[i].lessons.some(l => done.includes(l.id)) || readSeen().includes(rivalSeenId(i))) return [];
+  const spot = RIVAL_SPOTS.find(([ox, oy]) => walkable(sx + ox, sy + oy + 1)) ?? RIVAL_SPOTS[0];
+  return [{i, x: sx + spot[0], y: sy + spot[1]}];
+ }), [student, units, done, rivalBeat]); // eslint-disable-line react-hooks/exhaustive-deps
+ // Something to do once the current talk ends (Kit challenges, then the battle starts).
+ const afterTalk = useRef<(() => void) | null>(null);
+ useEffect(() => { if (!mentor.length && afterTalk.current) { const go = afterTalk.current; afterTalk.current = null; go(); } }, [mentor.length]);
   const people = useMemo(() => ALL_SPOTS.map((_, i) => i < SPOTS.length && units[i] && charted(i, units, done) ? peopleIn(units[i].id, stateOf(units[i], done, i, units)).map(p => p.npc) : []), [units, done]);
 
  // Start where the learner left off: the first region not finished.
@@ -238,6 +249,7 @@ export default function Play() {
    const [sx, sy] = ALL_SPOTS[i];
    if (Math.hypot(pos.current.x - sx, pos.current.y - sy) < NEAR) thing = {kind: 'shrine', region: i};
    people[i]?.forEach((npc, n) => { const [ox, oy] = PERSON_OFFSETS[n % PERSON_OFFSETS.length]; if (Math.hypot(pos.current.x - sx - ox, pos.current.y - sy - oy) < NEAR - 1.5) thing = {kind: 'person', region: i, npc}; });
+   rivals.forEach(r => { if (r.i === i && Math.hypot(pos.current.x - r.x, pos.current.y - r.y) < NEAR - 1.5) thing = {kind: 'rival', region: i}; });
    if (!thing && Math.hypot(pos.current.x - pip.current.x, pos.current.y - pip.current.y) < 6 && !moving) thing = {kind: 'buddy', region: i};
    const key = thing ? JSON.stringify(thing) : '';
    if (key !== lastNear) { lastNear = key; setNear(thing); }
@@ -258,7 +270,7 @@ export default function Play() {
   };
   let raf = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(raf);
- }, [mounted, paused, scale, people, student, studied, units, startBattle]);
+ }, [mounted, paused, scale, people, rivals, student, studied, units, startBattle]);
 
  // Place the map, shrines and people once per scale (CSSOM, not style attributes).
  const placeAt = (x: number, y: number) => (el: HTMLElement | null) => { if (el) el.style.transform = `translate(${x * scale}px, ${y * scale}px)`; };
@@ -271,6 +283,11 @@ export default function Play() {
  }
  /** Talk to Pip, or open a shrine or a person. */
  function act(t: Thing) {
+  if (t.kind === 'rival') {
+   keys.current.clear(); target.current = null;
+   afterTalk.current = () => { sfx('encounter'); setFlash(true); window.setTimeout(() => { setFlash(false); setBattle({unit: units[t.region].id, wild: false, rival: t.region}); }, 450); };
+   setMentor(challengeLines(t.region)); return;
+  }
   if (t.kind !== 'buddy') { setOpen(t); return; }
   const u = units[t.region], st = stateOf(u, done, t.region, units), creature = u ? CREATURE_NAMES[u.id] : undefined, town = t.region === ALL_SPOTS.length - 1 ? ARCHIVE.name : PLACES[t.region];
   const line = st === 'done' ? `${town} is wide awake, and that was you! Where shall we go next? Press Map to fast travel.`
@@ -299,6 +316,8 @@ export default function Play() {
     {people.flatMap((list, i) => list.map((npc, n) => { const [ox, oy] = PERSON_OFFSETS[n % PERSON_OFFSETS.length], [sx, sy] = ALL_SPOTS[i]; return <div key={npc + i} className={'play-person' + (npc === 'corvane' ? ' villain' : '')} ref={placeAt(sx + ox, sy + oy)} aria-hidden="true">
      {questsFor(units[i]?.id ?? '', npc).some(q => questStatus(q, stateOf(units[i], done, i, units), journal) === 'available') && <span className="person-quest">!</span>}
      <AvatarPicture avatar={LOOKS[npc] ?? DEFAULT_LOOK} label={false}/>{NPCS[npc] && <span className="person-tag">{NPCS[npc].name}</span>}</div>; }))}
+    {rivals.map(r => <div key={'rival' + r.i} className="play-person rival" ref={placeAt(r.x, r.y)} aria-hidden="true">
+     <span className="person-quest">!</span><AvatarPicture avatar={RIVAL.look} label={false} flip/><img className="rival-pet sprite" src={spriteOf(RIVAL.companion, rivalLevel(r.i))} alt=""/><span className="person-tag">{RIVAL.name}</span></div>)}
     <img className="play-pip sprite" ref={buddy} src="/battle/pip.svg" alt="" aria-hidden="true"/>
     <div className="play-me" ref={me} aria-hidden="true"><AvatarPicture avatar={look} label={false} flip={faceLeft}/></div>
    </div>
@@ -314,11 +333,11 @@ export default function Play() {
   </header>
   {toast && <p className="play-toast" role="status">{toast}</p>}
   {near && !paused && <button type="button" className="play-prompt" onClick={() => act(near)}>
-   <kbd>E</kbd> {near.kind === 'shrine' ? `Enter ${place(near.region)}` : near.kind === 'buddy' ? 'Talk to Pip' : `Talk to ${NPCS[near.npc]?.name ?? 'them'}`}</button>}
+   <kbd>E</kbd> {near.kind === 'shrine' ? `Enter ${place(near.region)}` : near.kind === 'buddy' ? 'Talk to Pip' : near.kind === 'rival' ? `Talk to ${RIVAL.name}` : `Talk to ${NPCS[near.npc]?.name ?? 'them'}`}</button>}
   <p className="play-help" aria-hidden="true">Walk: arrow keys, WASD, or tap · Talk or enter: E</p>
   {flash && <div className="play-flash" aria-hidden="true"/>}
 
-  {open && open.kind !== 'buddy' && <div className="play-dialog-back" role="dialog" aria-modal="true" aria-labelledby="play-dialog-title" onKeyDown={e => { if (e.key === 'Escape') setOpen(null); }}>
+  {open && open.kind !== 'buddy' && open.kind !== 'rival' && <div className="play-dialog-back" role="dialog" aria-modal="true" aria-labelledby="play-dialog-title" onKeyDown={e => { if (e.key === 'Escape') setOpen(null); }}>
    <div className="play-dialog">
     {open.kind === 'shrine' && !charted(open.region, units, done) ? <><h2 id="play-dialog-title">An uncharted town</h2>
       <p>Moss hasn't charted this town yet. Finish a lesson in {PLACES[open.region - 1]} and he'll add it to your map.</p>
@@ -345,6 +364,7 @@ export default function Play() {
 
   {mentor.length > 0 && <div className={'play-talk who-' + mentor[0].who} role="dialog" aria-modal="true" aria-labelledby="mentor-name">
    {COMPANION_SPEAKERS.includes(mentor[0].who) ? <img className="talk-face sprite" src={`/battle/${mentor[0].who}.svg`} alt=""/>
+    : mentor[0].who === 'kit' ? <AvatarPicture avatar={RIVAL.look} label={false} still className="talk-face"/>
     : LOOKS[mentor[0].who as NpcId] ? <AvatarPicture avatar={LOOKS[mentor[0].who as NpcId]!} label={false} still className="talk-face"/> : null}
    <div className="talk-box">
     <p id="mentor-name" className="talk-name">{mentor[0].who === 'narrator' ? 'The story' : SPEAKERS[mentor[0].who]?.name ?? 'Moss'} <small>{mentor[0].who === 'moss' ? 'your mentor' : mentor[0].who === 'corvane' ? 'the Archivist' : SPEAKERS[mentor[0].who]?.role ?? ''}</small></p>
@@ -362,7 +382,13 @@ export default function Play() {
    <div className="play-lesson-body wrap"><Adventure key={lesson} preview={!student} lessonId={lesson} onSaved={refresh}/></div>
   </div>}
   {teamOpen && <TeamScreen student={student} journal={journal} onClose={() => setTeamOpen(false)}/>}
-  {battle && <BattleScreen unit={battle.unit} wild={battle.wild} look={look} student={student} onExit={() => { setBattle(null); walked.current = -30; }}/>}
+  {battle && <BattleScreen unit={battle.unit} wild={battle.wild} look={look} student={student}
+   rival={battle.rival === undefined ? undefined : {name: RIVAL.name, companion: RIVAL.companion, level: rivalLevel(battle.rival), look: RIVAL.look}}
+   onExit={won => {
+    const r = battle.rival; setBattle(null); walked.current = -30;
+    if (r === undefined) return;
+    if (won) { saveSeen([...new Set([...readSeen(), rivalSeenId(r)])]); setRivalBeat(n => n + 1); setMentor(beatenLines(r)); } else setMentor(lostLines());
+   }}/>}
  </div>;
 }
 
