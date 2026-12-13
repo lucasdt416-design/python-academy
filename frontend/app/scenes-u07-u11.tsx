@@ -518,3 +518,18 @@ const htmlText:SceneDef={title:'The guide pages',draw:r=>{
  </>};
 }};
 Object.assign(UNIT_7_TO_11,{'py.html-as-text':htmlText});
+
+const commandLoop:SceneDef={title:'The order desk',draw:r=>{
+ const cmds=(r?.inputs??[]).slice(0,5),lines=outLines(r).slice(0,5);
+ return {say:r?`${cmds.map((c,i)=>`${c}: ${lines[i]??'…'}`).join('; ')}.`:'A desk that reads each command: the first word says what to do, the rest says what to do it to.',svg:<>
+  <Ground tone="sand"/>
+  {cmds.map((c,i)=>{const [w,...rest]=c.split(' ');return <g key={i} className={'slide '+d(i*2)}>
+   <rect className="f-white s-ink-s" x="12" y={12+i*28} width="130" height="22" rx="5"/>
+   <text className="mono f-plum" x="20" y={27+i*28} fontSize="10">{fit(w,8)}</text><text className="mono f-ink" x={24+Math.min(w.length,8)*6.2} y={27+i*28} fontSize="10">{fit(rest.join(' '),12)}</text>
+   <path className="s-ink-s" d={`M146 ${23+i*28}h20`}/>
+   {lines[i]!==undefined&&<text className={'mono f-moss type '+d(i*2+1)} x="172" y={27+i*28} fontSize="10">{fit(lines[i],20)}</text>}
+  </g>;})}
+  {!r&&<Note text={IDLE}/>}
+ </>};
+}};
+Object.assign(UNIT_7_TO_11,{'py.command-loop':commandLoop});

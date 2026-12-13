@@ -273,16 +273,41 @@ PAGES = Spec(
     ],
 )
 
+
+C_REF = 'tasks = []\nwhile True:\n    line = input("> ").strip()\n    if line == "":\n        print("type a command")\n        continue\n    word, _, rest = line.partition(" ")\n    if word == "quit":\n        print("bye")\n        break\n    elif word == "add":\n        tasks.append([rest, False])\n        print(f"added {len(tasks)}: {rest}")\n    elif word == "done":\n        if not rest.isdigit():\n            print("done needs a number")\n        elif not 1 <= int(rest) <= len(tasks):\n            print(f"no task {rest}")\n        else:\n            task = tasks[int(rest) - 1]\n            task[1] = True\n            print(f"done: {task[0]}")\n    elif word == "list":\n        if not tasks:\n            print("nothing to do")\n        for number, (text, finished) in enumerate(tasks, 1):\n            mark = "x" if finished else " "\n            print(f"{number}. [{mark}] {text}")\n    else:\n        print(f"unknown command: {word}")\n'
+COMMANDS = Spec(
+    start='tasks = []\n',
+    reference=C_REF,
+    creative=['todo = []\nrunning = True\nwhile running:\n    parts = input().split(" ", 1)\n    word = parts[0].strip()\n    rest = parts[1].strip() if len(parts) > 1 else ""\n    if word == "":\n        print("type a command")\n    elif word == "quit":\n        print("bye")\n        running = False\n    elif word == "add":\n        todo.append({"text": rest, "done": False})\n        print("added {}: {}".format(len(todo), rest))\n    elif word == "done":\n        try:\n            n = int(rest)\n        except ValueError:\n            print("done needs a number")\n            continue\n        if 1 <= n <= len(todo):\n            todo[n - 1]["done"] = True\n            print("done: {}".format(todo[n - 1]["text"]))\n        else:\n            print("no task {}".format(rest))\n    elif word == "list":\n        if len(todo) == 0:\n            print("nothing to do")\n        for i, t in enumerate(todo):\n            print("{}. [{}] {}".format(i + 1, "x" if t["done"] else " ", t["text"]))\n    else:\n        print("unknown command: " + word)'.replace('todo', 'jobs')],
+    wrong=[
+        ('a capital X for done', C_REF.replace('mark = "x" if finished else " "', 'mark = "X" if finished else " "'), 'needs_work', 'py.command-loop.case.basic'),
+        ('unknown commands ignored', C_REF.replace('        print(f"unknown command: {word}")\n', '        pass\n'), 'needs_work', 'py.command-loop.case.mistakes'),
+        ('nothing said for an empty list', C_REF.replace('        if not tasks:\n            print("nothing to do")\n', ''), 'needs_work', 'py.command-loop.case.empty'),
+        ('only the first word of a task', C_REF.replace('        tasks.append([rest, False])\n        print(f"added {len(tasks)}: {rest}")', '        tasks.append([rest.split()[0], False])\n        print(f"added {len(tasks)}: {rest.split()[0]}")'), 'needs_work', 'py.command-loop.case.long-task'),
+        ('a blank line taken for a command', C_REF.replace('    if line == "":\n        print("type a command")\n        continue\n', ''), 'needs_work', 'py.command-loop.case.blank'),
+        ('task 0 allowed', C_REF.replace('elif not 1 <= int(rest) <= len(tasks):', 'elif int(rest) > len(tasks):'), 'needs_work', 'py.command-loop.case.zero'),
+        ('no break after quit', C_REF.replace('        print("bye")\n        break\n', '        print("bye")\n'), 'needs_work', ('missing_input', 'EOFError', 3)),
+        ('a misspelt name', C_REF.replace('print(f"done: {task[0]}")', 'print(f"done: {tsk[0]}")'), 'execution_error', ('error', 'NameError', 22)),
+        ('a module the browser does not have', 'import pygame\n' + C_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'line': 'line', 'go': 'add'},
+    claims=[
+        ('example', LESSONS['py.command-loop'].task('example').code, ['say hi there', 'shout go', 'jump', 'stop'], "hi there\nGO!\nI don't know jump\nDone"),
+        ('predict: shout hey, then stop', LESSONS['py.command-loop'].task('example').code, ['shout hey', 'stop'], 'HEY!\nDone'),
+        ('similar example', sim('py.command-loop'), [], 'walking north\nyou see trees\nwalking west'),
+    ],
+)
+
 globals().update({f'{k}_u10': v for k, v in make_tests('py.u10', {'py.string-methods': STRINGS, 'py.regex-basics': REGEX, 'py.regex-groups': GROUPS, 'py.validate-formats': VALIDATE},
                                                          ['Wordsmith', 'Pattern spotter', 'Code breaker', 'Form checker']).items()})
-# Unit 10's Site Builder lessons, in a group of their own: one student doing all seven at once would pass the
+# Unit 10's project lessons, in a group of their own: one student doing all eight at once would pass the
 # attempts limit (20 a minute) in the XP test, which is about one learner, not about the limit.
-globals().update({f'{k}_u10_pages': v for k, v in make_tests('py.u10', {'py.multiline-strings': TEMPLATES, 'py.html-as-text': PAGES, 'py.escaping': ESCAPING},
-                                                               ['Template maker', 'Page builder', 'Page guard']).items() if k != 'test_the_unit_is_released_with_these_lessons'})
+globals().update({f'{k}_u10_pages': v for k, v in make_tests('py.u10', {'py.multiline-strings': TEMPLATES, 'py.html-as-text': PAGES, 'py.escaping': ESCAPING, 'py.command-loop': COMMANDS},
+                                                               ['Template maker', 'Page builder', 'Page guard', 'Command reader']).items() if k != 'test_the_unit_is_released_with_these_lessons'})
 
 
-def test_unit_10_lists_its_seven_lessons_in_order():
-    assert released_unit('py.u10').lessons == ['py.string-methods', 'py.regex-basics', 'py.regex-groups', 'py.validate-formats', 'py.multiline-strings', 'py.html-as-text', 'py.escaping']
+def test_unit_10_lists_its_eight_lessons_in_order():
+    assert released_unit('py.u10').lessons == ['py.string-methods', 'py.regex-basics', 'py.regex-groups', 'py.validate-formats', 'py.multiline-strings', 'py.html-as-text', 'py.escaping', 'py.command-loop']
 globals().update({f'{k}_u11': v for k, v in make_tests('py.u11', {'py.classes': CLASSES, 'py.methods': METHODS, 'py.composition': COMPOSITION},
                                                          ['Hero maker', 'Spellcaster', 'Outfitter']).items()})
 

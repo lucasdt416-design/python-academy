@@ -476,6 +476,13 @@
               "concept": "Escaping · text from people and files, made safe for a web page",
               "description": "Visitors' comments go on the page as text, never as code, even when they look like tags.",
               "badge": "Page guard"
+            },
+            {
+              "id": "py.command-loop",
+              "title": "Read the command",
+              "concept": "Command loops · split, check, choose, and explain what went wrong",
+              "description": "The planner takes commands like add milk and done 2, and says clearly what it could not do.",
+              "badge": "Command reader"
             }
           ]
         },

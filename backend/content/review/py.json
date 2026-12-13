@@ -2568,6 +2568,35 @@
    "answer": 0,
    "why": "lower() makes every letter small, and replace() swaps the space for a -, then .html is added.",
    "probe": "address"
+  },
+  {
+   "id": "py.command-loop.review.predict",
+   "lesson": "py.command-loop",
+   "kind": "predict",
+   "prompt": "If the commands were shout hey and then stop, what would print first?",
+   "code": "# Read commands until stop\nwhile True:\n    word, _, rest = input(\"> \").partition(\" \")\n    if word == \"stop\":\n        break\n    elif word == \"say\":\n        print(rest)\n    elif word == \"shout\":\n        print(rest.upper() + \"!\")\n    else:\n        print(\"I don't know\", word)\nprint(\"Done\")",
+   "options": [
+    "HEY!",
+    "hey",
+    "I don't know shout"
+   ],
+   "answer": 0,
+   "why": "shout is a known word: the rest, hey, is printed in capitals with an exclamation mark."
+  },
+  {
+   "id": "py.command-loop.review.trace",
+   "lesson": "py.command-loop",
+   "kind": "trace",
+   "prompt": "What does rest hold?",
+   "code": "line = \"add buy new rope\"\nword, _, rest = line.partition(\" \")",
+   "options": [
+    "buy new rope",
+    "buy",
+    "add"
+   ],
+   "answer": 0,
+   "why": "partition() splits only at the first space, so the rest keeps its own spaces.",
+   "probe": "rest"
   }
  ]
 }

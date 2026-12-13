@@ -477,6 +477,13 @@
         "concept": "Escaping · text from people and files, made safe for a web page",
         "description": "Visitors' comments go on the page as text, never as code, even when they look like tags.",
         "badge": "Page guard"
+       },
+       {
+        "id": "py.command-loop",
+        "title": "Read the command",
+        "concept": "Command loops · split, check, choose, and explain what went wrong",
+        "description": "The planner takes commands like add milk and done 2, and says clearly what it could not do.",
+        "badge": "Command reader"
        }
       ]
      },
@@ -6177,6 +6184,115 @@
     "course": "py",
     "unit": "py.u10",
     "check": "browser-tests"
+   },
+   {
+    "id": "py.command-loop",
+    "title": "Read the command",
+    "concept": "Command loops · split, check, choose, and explain what went wrong",
+    "badge": "Command reader",
+    "description": "The planner takes commands like add milk and done 2, and says clearly what it could not do.",
+    "learnTitle": "A word, then the rest",
+    "learn": "Many programs take commands: a word that says what to do, and the rest of the line that says what to do it to. add milk, done 2, list.\n\nline.partition(\" \") splits a line at its first space into three parts: the word, the space, and the rest. The rest keeps any spaces of its own.",
+    "detail": "A command loop reads a line, splits it, chooses what to do by the first word, and goes round again until it is told to stop.\n\nPeople make mistakes: a word where a number should be, a number that is too big, a command that does not exist. A good program says what was wrong and keeps going, instead of crashing.",
+    "example": "# Read commands until stop\nwhile True:\n    word, _, rest = input(\"> \").partition(\" \")\n    if word == \"stop\":\n        break\n    elif word == \"say\":\n        print(rest)\n    elif word == \"shout\":\n        print(rest.upper() + \"!\")\n    else:\n        print(\"I don't know\", word)\nprint(\"Done\")",
+    "exampleOutput": "hi there\nGO!\nI don't know jump\nDone",
+    "exampleNote": "partition() gives the first word and the rest. if and elif choose what to do by the word, else catches anything unknown, and stop leaves the loop.",
+    "question": "If the commands were shout hey and then stop, what would print first?",
+    "options": [
+     "HEY!",
+     "hey",
+     "I don't know shout"
+    ],
+    "answer": 0,
+    "why": "shout is a known word: the rest, hey, is printed in capitals with an exclamation mark.",
+    "guided": "Predict, then run: add a whisper command that prints the rest in lower case. Then try a command with no rest, like say on its own.",
+    "starter": "tasks = []\n",
+    "challenge": "Make the planner's command loop. Keep reading commands until quit.\n\n1. add then a task adds it, and prints added, its number and the task, like added 1: milk.\n2. done then a number marks that task done and prints done: and the task. If what follows is not a whole number, print done needs a number. If there is no task with that number, print no task and the number.\n3. list prints each task as 1. [x] milk when done, or 1. [ ] milk when not. With no tasks, it prints nothing to do.\n4. quit prints bye and stops. A blank line prints type a command, and any other first word prints unknown command: and the word.",
+    "hints": [
+     "Read one line per turn inside while True:. partition(\" \") splits it into the first word and the rest, even when the rest has spaces in it.",
+     "Choose by the first word with if and elif. Keep each task with whether it is done, for example as [text, False], and check a number with isdigit() before int().",
+     "With other names: word, _, rest = line.partition(\" \"), then if word == \"go\": print(\"walking\", rest)."
+    ],
+    "inputs": [
+     "Command 1",
+     "Command 2",
+     "Command 3",
+     "Command 4"
+    ],
+    "exampleInputs": [
+     "say hi there",
+     "shout go",
+     "jump",
+     "stop"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "EOFError"
+      ],
+      "text": "Your loop asked for another command after quit. Leave the loop with break when the word is quit."
+     },
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "Give each name a value before you use it, and spell it the same way every time."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.basic"
+      ],
+      "text": "Adding milk and bread, then done 1 and list: added 1: milk, added 2: bread, done: milk, 1. [x] milk, 2. [ ] bread, then bye."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.mistakes"
+      ],
+      "text": "done one, done 5 and jump each get their own message: done needs a number, no task 5, then unknown command: jump."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.empty"
+      ],
+      "text": "list before anything is added prints nothing to do."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.long-task"
+      ],
+      "text": "Check a task of several words: everything after add is the task."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.blank"
+      ],
+      "text": "Check a blank line: it is not a command, so say type a command and keep going."
+     },
+     {
+      "tags": [
+       "py.command-loop.case.zero"
+      ],
+      "text": "Check task number 0: the tasks start at 1, so there is no task 0."
+     }
+    ],
+    "similarExample": {
+     "code": "for line in [\"go north\", \"look\", \"go west\"]:\n    word, _, rest = line.partition(\" \")\n    if word == \"go\":\n        print(\"walking\", rest)\n    else:\n        print(\"you see trees\")",
+     "note": "The same split into a word and the rest, over a fixed list of lines. Your planner reads its commands with input(), keeps its tasks, and explains every command it cannot follow."
+    },
+    "otherWays": [
+     {
+      "code": "tasks, done = [], []\n\ndef add(rest):\n    tasks.append(rest)\n    done.append(False)\n    print(\"added \" + str(len(tasks)) + \": \" + rest)\n\ndef finish(rest):\n    if not rest.isdigit():\n        print(\"done needs a number\")\n    elif int(rest) < 1 or int(rest) > len(tasks):\n        print(\"no task \" + rest)\n    else:\n        done[int(rest) - 1] = True\n        print(\"done: \" + tasks[int(rest) - 1])\n\ndef show(rest):\n    if not tasks:\n        print(\"nothing to do\")\n    for i in range(len(tasks)):\n        print(str(i + 1) + \". [\" + (\"x\" if done[i] else \" \") + \"] \" + tasks[i])\n\nCOMMANDS = {\"add\": add, \"done\": finish, \"list\": show}\nwhile True:\n    line = input().strip()\n    if not line:\n        print(\"type a command\")\n        continue\n    word, _, rest = line.partition(\" \")\n    if word == \"quit\":\n        print(\"bye\")\n        break\n    if word in COMMANDS:\n        COMMANDS[word](rest)\n    else:\n        print(\"unknown command: \" + word)",
+      "note": "Each command is a function, looked up by its word in a dictionary. Adding a command means adding a function and one entry."
+     },
+     {
+      "code": "todo = []\nrunning = True\nwhile running:\n    parts = input().split(\" \", 1)\n    word = parts[0].strip()\n    rest = parts[1].strip() if len(parts) > 1 else \"\"\n    if word == \"\":\n        print(\"type a command\")\n    elif word == \"quit\":\n        print(\"bye\")\n        running = False\n    elif word == \"add\":\n        todo.append({\"text\": rest, \"done\": False})\n        print(\"added {}: {}\".format(len(todo), rest))\n    elif word == \"done\":\n        try:\n            n = int(rest)\n        except ValueError:\n            print(\"done needs a number\")\n            continue\n        if 1 <= n <= len(todo):\n            todo[n - 1][\"done\"] = True\n            print(\"done: {}\".format(todo[n - 1][\"text\"]))\n        else:\n            print(\"no task {}\".format(rest))\n    elif word == \"list\":\n        if len(todo) == 0:\n            print(\"nothing to do\")\n        for i, t in enumerate(todo):\n            print(\"{}. [{}] {}\".format(i + 1, \"x\" if t[\"done\"] else \" \", t[\"text\"]))\n    else:\n        print(\"unknown command: \" + word)",
+      "note": "split(\" \", 1) instead of partition(), each task a dictionary, and try with int() instead of isdigit()."
+     }
+    ],
+    "course": "py",
+    "unit": "py.u10",
+    "check": "browser-tests"
    }
   ],
   "py.u11": [
@@ -9437,6 +9553,80 @@
      "description": "no comments at all",
      "inputs": [
       "0"
+     ]
+    }
+   ]
+  },
+  "py.command-loop": {
+   "lesson_id": "py.command-loop",
+   "task_id": "py.command-loop.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "basic",
+     "visibility": "visible",
+     "description": "two tasks, one done, then the list",
+     "inputs": [
+      "add milk",
+      "add bread",
+      "done 1",
+      "list",
+      "quit"
+     ],
+     "expected": "added 1: milk\nadded 2: bread\ndone: milk\n1. [x] milk\n2. [ ] bread\nbye"
+    },
+    {
+     "id": "mistakes",
+     "visibility": "visible",
+     "description": "three commands that cannot be followed",
+     "inputs": [
+      "done one",
+      "done 5",
+      "jump",
+      "quit"
+     ],
+     "expected": "done needs a number\nno task 5\nunknown command: jump\nbye"
+    },
+    {
+     "id": "empty",
+     "visibility": "visible",
+     "description": "the list before anything is added",
+     "inputs": [
+      "list",
+      "quit"
+     ],
+     "expected": "nothing to do\nbye"
+    },
+    {
+     "id": "long-task",
+     "visibility": "hidden",
+     "description": "a task of several words",
+     "inputs": [
+      "add buy new rope",
+      "list",
+      "quit"
+     ]
+    },
+    {
+     "id": "blank",
+     "visibility": "hidden",
+     "description": "a blank line first",
+     "inputs": [
+      "",
+      "add x",
+      "quit"
+     ]
+    },
+    {
+     "id": "zero",
+     "visibility": "hidden",
+     "description": "task number zero",
+     "inputs": [
+      "add a",
+      "done 0",
+      "quit"
      ]
     }
    ]
@@ -12912,6 +13102,100 @@
      },
      {
       "id": "none",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
+  "py.command-loop": {
+   "reference": "tasks = []\nwhile True:\n    line = input(\"> \").strip()\n    if line == \"\":\n        print(\"type a command\")\n        continue\n    word, _, rest = line.partition(\" \")\n    if word == \"quit\":\n        print(\"bye\")\n        break\n    elif word == \"add\":\n        tasks.append([rest, False])\n        print(f\"added {len(tasks)}: {rest}\")\n    elif word == \"done\":\n        if not rest.isdigit():\n            print(\"done needs a number\")\n        elif not 1 <= int(rest) <= len(tasks):\n            print(f\"no task {rest}\")\n        else:\n            task = tasks[int(rest) - 1]\n            task[1] = True\n            print(f\"done: {task[0]}\")\n    elif word == \"list\":\n        if not tasks:\n            print(\"nothing to do\")\n        for number, (text, finished) in enumerate(tasks, 1):\n            mark = \"x\" if finished else \" \"\n            print(f\"{number}. [{mark}] {text}\")\n    else:\n        print(f\"unknown command: {word}\")\n",
+   "modules": {},
+   "request": {
+    "lesson_id": "py.command-loop",
+    "code": "tasks = []\nwhile True:\n    line = input(\"> \").strip()\n    if line == \"\":\n        print(\"type a command\")\n        continue\n    word, _, rest = line.partition(\" \")\n    if word == \"quit\":\n        print(\"bye\")\n        break\n    elif word == \"add\":\n        tasks.append([rest, False])\n        print(f\"added {len(tasks)}: {rest}\")\n    elif word == \"done\":\n        if not rest.isdigit():\n            print(\"done needs a number\")\n        elif not 1 <= int(rest) <= len(tasks):\n            print(f\"no task {rest}\")\n        else:\n            task = tasks[int(rest) - 1]\n            task[1] = True\n            print(f\"done: {task[0]}\")\n    elif word == \"list\":\n        if not tasks:\n            print(\"nothing to do\")\n        for number, (text, finished) in enumerate(tasks, 1):\n            mark = \"x\" if finished else \" \"\n            print(f\"{number}. [{mark}] {text}\")\n    else:\n        print(f\"unknown command: {word}\")\n",
+    "output": "added 1: milk\nadded 2: bread\ndone: milk\n1. [x] milk\n2. [ ] bread\nbye\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "basic",
+      "status": "ok",
+      "output": "added 1: milk\nadded 2: bread\ndone: milk\n1. [x] milk\n2. [ ] bread\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "mistakes",
+      "status": "ok",
+      "output": "done needs a number\nno task 5\nunknown command: jump\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "empty",
+      "status": "ok",
+      "output": "nothing to do\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "long-task",
+      "status": "ok",
+      "output": "added 1: buy new rope\n1. [ ] buy new rope\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "blank",
+      "status": "ok",
+      "output": "type a command\nadded 1: x\nbye\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "zero",
+      "status": "ok",
+      "output": "added 1: a\nno task 0\nbye\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 6 test cases, including 3 hidden cases. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "basic",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "mistakes",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "empty",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "long-task",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "blank",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "zero",
       "visibility": "hidden",
       "status": "passed"
      }

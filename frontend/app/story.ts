@@ -367,6 +367,7 @@ export const LESSON_BEATS: Record<string, string> = {
  'py.multiline-strings': 'The spire sends the same notice to every island, with each name filled in. Write it once, fill it a hundred times.',
  'py.html-as-text': 'Signalspire wants a guide to every island, one page each, linked from the first. Pages are only text.',
  'py.escaping': 'Someone keeps signing the spire’s guestbook with tags that rewrite the notices. Show their words, never run them.',
+ 'py.command-loop': 'The spire’s keeper takes orders by the line: add, done, list. Read each one, and say plainly when it makes no sense.',
  // Unit 11, The Kindred Forge
  'py.classes': 'Ilse’s blueprint: design a hero once, then forge a whole party.',
  'py.methods': 'Give the heroes actions of their own: blows, potions, and rules about both.',
