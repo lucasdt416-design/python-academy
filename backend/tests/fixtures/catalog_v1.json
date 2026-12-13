@@ -462,6 +462,13 @@
               "concept": "Templates · triple-quoted strings filled with format()",
               "description": "Make an explorer's card from a template with gaps, the way a website builds every page from one layout.",
               "badge": "Template maker"
+            },
+            {
+              "id": "py.escaping",
+              "title": "Safe to show",
+              "concept": "Escaping · text from people and files, made safe for a web page",
+              "description": "Visitors' comments go on the page as text, never as code, even when they look like tags.",
+              "badge": "Page guard"
             }
           ]
         },

@@ -156,7 +156,7 @@
    }
   ],
   "completed": 7,
-  "released": 66,
+  "released": 67,
   "units": [
    {
     "id": "py.u01",
@@ -225,7 +225,7 @@
     "id": "py.u10",
     "title": "Patterns in text",
     "done": 0,
-    "total": 5,
+    "total": 6,
     "more_coming": false
    },
    {

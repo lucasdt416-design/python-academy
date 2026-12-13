@@ -463,6 +463,13 @@
         "concept": "Templates · triple-quoted strings filled with format()",
         "description": "Make an explorer's card from a template with gaps, the way a website builds every page from one layout.",
         "badge": "Template maker"
+       },
+       {
+        "id": "py.escaping",
+        "title": "Safe to show",
+        "concept": "Escaping · text from people and files, made safe for a web page",
+        "description": "Visitors' comments go on the page as text, never as code, even when they look like tags.",
+        "badge": "Page guard"
        }
       ]
      },
@@ -5963,6 +5970,109 @@
     "course": "py",
     "unit": "py.u10",
     "check": "browser-tests"
+   },
+   {
+    "id": "py.escaping",
+    "title": "Safe to show",
+    "concept": "Escaping · text from people and files, made safe for a web page",
+    "badge": "Page guard",
+    "description": "Visitors' comments go on the page as text, never as code, even when they look like tags.",
+    "learnTitle": "Text that looks like code",
+    "learn": "A web page is text with tags, like <b> for bold. If a comment that says <b>hi</b> goes straight into a page, the browser reads it as a tag, not as words.\n\nEscaping swaps the characters that mean something in a page for safe codes: < becomes &lt; and > becomes &gt;. The browser then shows them as the characters themselves.",
+    "detail": "& starts every one of those codes, so an & typed by a person must become &amp; too, and it must change first. If you change it last, it also changes the & at the start of every &lt; you just made.\n\nThis matters for any text you did not write yourself: what people type, and what comes from files.",
+    "example": "# Text that looks like a tag is shown as text once it is escaped\ndef escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\")\n    text = text.replace(\">\", \"&gt;\")\n    return text\n\nname = input(\"Name? \")\nprint(\"<h1>\" + escape(name) + \"</h1>\")",
+    "exampleOutput": "<h1>&lt;i&gt;Kai&lt;/i&gt;</h1>",
+    "exampleNote": "The reply looked like italics, but after escaping the page shows the brackets as brackets. & is changed first, so the codes made after it stay as they are.",
+    "question": "If the reply were Tom & Jo, what would print?",
+    "options": [
+     "<h1>Tom &amp; Jo</h1>",
+     "<h1>Tom & Jo</h1>",
+     "<h1>Tom &amp;amp; Jo</h1>"
+    ],
+    "answer": 0,
+    "why": "The & is changed to &amp; once, and there is no < or > to change.",
+    "guided": "Predict, then run: try the reply a < b. Then move the & line to the end of escape(), run again, and see what goes wrong.",
+    "starter": "def escape(text):\n    return text\n",
+    "challenge": "Visitors leave comments on the guide's page. Make them safe to show.\n\n1. Write a function escape(text) that returns the text with & changed to &amp;, < to &lt;, > to &gt; and \" to &quot;. Change & first.\n2. Ask how many comments there are, then for each comment.\n3. Print <ul>, then each comment escaped, inside <li> and </li> on its own line, then </ul>.",
+    "hints": [
+     "Use replace() once for each of the four characters, one after another, and return what is left.",
+     "Change & first. Each of the other changes adds an &, and doing & last would change those too, so &lt; would become &amp;lt;.",
+     "With other names: def safe_file_name(text): then text = text.replace(\"/\", \"-\") and return text, and print(\"<h1>\" + safe_file_name(name) + \"</h1>\")."
+    ],
+    "inputs": [
+     "Reply"
+    ],
+    "exampleInputs": [
+     "<i>Kai</i>"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "Give each name a value before you use it, and spell it the same way every time, such as escape."
+     },
+     {
+      "tags": [
+       "TypeError"
+      ],
+      "text": "Text can only be joined to text. Make sure escape() returns the text, and use + between strings."
+     },
+     {
+      "tags": [
+       "py.escaping.case.plain"
+      ],
+      "text": "Ordinary comments come out unchanged: <ul>, <li>hello</li>, <li>nice map</li>, then </ul>, each on its own line."
+     },
+     {
+      "tags": [
+       "py.escaping.case.tags"
+      ],
+      "text": "<b>hi</b> must not become bold: it shows as &lt;b&gt;hi&lt;/b&gt; inside the <li>."
+     },
+     {
+      "tags": [
+       "py.escaping.case.amp-first"
+      ],
+      "text": "escape(\"Tom & <Jerry>\") should return \"Tom &amp; &lt;Jerry&gt;\". If you see &amp;lt;, change & first."
+     },
+     {
+      "tags": [
+       "py.escaping.case.order"
+      ],
+      "text": "Check a comment with a less-than sign on its own: it becomes &lt;, and nothing more."
+     },
+     {
+      "tags": [
+       "py.escaping.case.quotes"
+      ],
+      "text": "Check quotation marks too: each one becomes &quot;."
+     },
+     {
+      "tags": [
+       "py.escaping.case.none"
+      ],
+      "text": "Check no comments at all: the list is still opened and closed."
+     }
+    ],
+    "similarExample": {
+     "code": "def safe_file_name(text):\n    text = text.replace(\"/\", \"-\")\n    text = text.replace(\" \", \"_\")\n    return text\n\nprint(safe_file_name(\"my map/version 2\"))",
+     "note": "The same idea for file names: replace the characters that would cause trouble before the text is used. Your escape() changes four characters, in the right order, for a web page."
+    },
+    "otherWays": [
+     {
+      "code": "SAFE = {\"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\"}\n\ndef escape(text):\n    out = \"\"\n    for ch in text:\n        out = out + SAFE.get(ch, ch)\n    return out\n\nprint(\"<ul>\")\nfor n in range(int(input())):\n    print(f\"<li>{escape(input())}</li>\")\nprint(\"</ul>\")",
+      "note": "A dictionary says what each risky character becomes, and the loop builds the safe text one character at a time. Order does not matter here, because each character is looked at once."
+     },
+     {
+      "code": "def escape(text):\n    return text.translate(str.maketrans({\"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\"}))\n\ncomments = [input() for n in range(int(input()))]\nlines = [\"<ul>\"] + [\"<li>\" + escape(c) + \"</li>\" for c in comments] + [\"</ul>\"]\nprint(\"\\n\".join(lines))",
+      "note": "str.maketrans() and translate() change every character in one step, from the same kind of dictionary."
+     }
+    ],
+    "course": "py",
+    "unit": "py.u10",
+    "check": "browser-tests"
    }
   ],
   "py.u11": [
@@ -9058,6 +9168,81 @@
       "mo lin",
       "04",
       "gem,coin"
+     ]
+    }
+   ]
+  },
+  "py.escaping": {
+   "lesson_id": "py.escaping",
+   "task_id": "py.escaping.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "plain",
+     "visibility": "visible",
+     "description": "two ordinary comments",
+     "inputs": [
+      "2",
+      "hello",
+      "nice map"
+     ],
+     "expected": "<ul>\n<li>hello</li>\n<li>nice map</li>\n</ul>"
+    },
+    {
+     "id": "tags",
+     "visibility": "visible",
+     "description": "a comment that looks like a tag",
+     "inputs": [
+      "1",
+      "<b>hi</b>"
+     ],
+     "expected": "<ul>\n<li>&lt;b&gt;hi&lt;/b&gt;</li>\n</ul>"
+    },
+    {
+     "id": "amp-first",
+     "visibility": "visible",
+     "description": "escape() on an ampersand and brackets",
+     "inputs": [
+      "0"
+     ],
+     "call": {
+      "function": "escape",
+      "args": [
+       "Tom & <Jerry>"
+      ],
+      "kwargs": {}
+     },
+     "returns": {
+      "value": "Tom &amp; &lt;Jerry&gt;",
+      "tolerance": null
+     }
+    },
+    {
+     "id": "order",
+     "visibility": "hidden",
+     "description": "a comment with a less-than sign",
+     "inputs": [
+      "1",
+      "a < b"
+     ]
+    },
+    {
+     "id": "quotes",
+     "visibility": "hidden",
+     "description": "a comment with quotation marks",
+     "inputs": [
+      "1",
+      "say \"hi\" & wave"
+     ]
+    },
+    {
+     "id": "none",
+     "visibility": "hidden",
+     "description": "no comments at all",
+     "inputs": [
+      "0"
      ]
     }
    ]
@@ -12342,6 +12527,101 @@
      },
      {
       "id": "long-name",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
+  "py.escaping": {
+   "reference": "def escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\")\n    text = text.replace(\">\", \"&gt;\")\n    text = text.replace('\"', \"&quot;\")\n    return text\n\ncount = int(input(\"How many comments? \"))\nprint(\"<ul>\")\nfor n in range(count):\n    comment = input(\"Comment? \")\n    print(\"<li>\" + escape(comment) + \"</li>\")\nprint(\"</ul>\")\n",
+   "modules": {},
+   "request": {
+    "lesson_id": "py.escaping",
+    "code": "def escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\")\n    text = text.replace(\">\", \"&gt;\")\n    text = text.replace('\"', \"&quot;\")\n    return text\n\ncount = int(input(\"How many comments? \"))\nprint(\"<ul>\")\nfor n in range(count):\n    comment = input(\"Comment? \")\n    print(\"<li>\" + escape(comment) + \"</li>\")\nprint(\"</ul>\")\n",
+    "output": "<ul>\n<li>hello</li>\n<li>nice map</li>\n</ul>\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "plain",
+      "status": "ok",
+      "output": "<ul>\n<li>hello</li>\n<li>nice map</li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "tags",
+      "status": "ok",
+      "output": "<ul>\n<li>&lt;b&gt;hi&lt;/b&gt;</li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "amp-first",
+      "status": "ok",
+      "output": "",
+      "error_type": null,
+      "line": null,
+      "returned": "\"Tom &amp; &lt;Jerry&gt;\""
+     },
+     {
+      "id": "order",
+      "status": "ok",
+      "output": "<ul>\n<li>a &lt; b</li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "quotes",
+      "status": "ok",
+      "output": "<ul>\n<li>say &quot;hi&quot; &amp; wave</li>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "none",
+      "status": "ok",
+      "output": "<ul>\n</ul>\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 6 test cases, including 3 hidden cases. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "plain",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "tags",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "amp-first",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "order",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "quotes",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "none",
       "visibility": "hidden",
       "status": "passed"
      }

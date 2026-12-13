@@ -224,8 +224,33 @@ TEMPLATES = Spec(
     ],
 )
 
-globals().update({f'{k}_u10': v for k, v in make_tests('py.u10', {'py.string-methods': STRINGS, 'py.regex-basics': REGEX, 'py.regex-groups': GROUPS, 'py.validate-formats': VALIDATE, 'py.multiline-strings': TEMPLATES},
-                                                         ['Wordsmith', 'Pattern spotter', 'Code breaker', 'Form checker', 'Template maker']).items()})
+
+E_REF = 'def escape(text):\n    text = text.replace("&", "&amp;")\n    text = text.replace("<", "&lt;")\n    text = text.replace(">", "&gt;")\n    text = text.replace(\'"\', "&quot;")\n    return text\n\ncount = int(input("How many comments? "))\nprint("<ul>")\nfor n in range(count):\n    comment = input("Comment? ")\n    print("<li>" + escape(comment) + "</li>")\nprint("</ul>")\n'
+ESCAPING = Spec(
+    start='def escape(text):\n    return text\n',
+    reference=E_REF,
+    creative=['def escape(s):\n    for bad, good in [("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), (\'"\', "&quot;")]:\n        s = s.replace(bad, good)\n    return s\n\nn = int(input())\nrows = [escape(input()) for _ in range(n)]\nprint("<ul>")\nfor row in rows:\n    print(f"<li>{row}</li>")\nprint("</ul>")'],
+    wrong=[
+        ('no list around the comments', E_REF.replace('print("<ul>")\n', '').replace('print("</ul>")\n', ''), 'needs_work', 'py.escaping.case.plain'),
+        ('only & changed', E_REF.replace('    text = text.replace("<", "&lt;")\n    text = text.replace(">", "&gt;")\n', ''), 'needs_work', 'py.escaping.case.tags'),
+        ('& left as it is', E_REF.replace('    text = text.replace("&", "&amp;")\n', ''), 'needs_work', 'py.escaping.case.amp-first'),
+        ('contrived: a < before a space left alone', E_REF.replace('    text = text.replace("<", "&lt;")\n', '    text = text.replace("< ", "@@").replace("<", "&lt;").replace("@@", "< ")\n'), 'needs_work', 'py.escaping.case.order'),
+        ('quotation marks left as they are', E_REF.replace('    text = text.replace(\'"\', "&quot;")\n', ''), 'needs_work', 'py.escaping.case.quotes'),
+        ('no list when there are no comments', E_REF.replace('print("<ul>")\nfor n in range(count):', 'if count > 0:\n    print("<ul>")\nfor n in range(count):').replace('print("</ul>")\n', 'if count > 0:\n    print("</ul>")\n'), 'needs_work', 'py.escaping.case.none'),
+        ('escape() returns nothing', E_REF.replace('    return text\n', ''), 'execution_error', ('error', 'TypeError', 11)),
+        ('a misspelt name', E_REF.replace('escape(comment)', 'escap(comment)'), 'execution_error', ('error', 'NameError', 12)),
+        ('a module the browser does not have', 'import pygame\n' + E_REF, 'unsupported', ('unsupported', 'ModuleNotFoundError', 1)),
+    ],
+    renamed={'safe_file_name': 'escape', 'name': 'comment'},
+    claims=[
+        ('example', LESSONS['py.escaping'].task('example').code, ['<i>Kai</i>'], '<h1>&lt;i&gt;Kai&lt;/i&gt;</h1>'),
+        ('predict: Tom & Jo', LESSONS['py.escaping'].task('example').code, ['Tom & Jo'], '<h1>Tom &amp; Jo</h1>'),
+        ('similar example', sim('py.escaping'), [], 'my_map-version_2'),
+    ],
+)
+
+globals().update({f'{k}_u10': v for k, v in make_tests('py.u10', {'py.string-methods': STRINGS, 'py.regex-basics': REGEX, 'py.regex-groups': GROUPS, 'py.validate-formats': VALIDATE, 'py.multiline-strings': TEMPLATES, 'py.escaping': ESCAPING},
+                                                         ['Wordsmith', 'Pattern spotter', 'Code breaker', 'Form checker', 'Template maker', 'Page guard']).items()})
 globals().update({f'{k}_u11': v for k, v in make_tests('py.u11', {'py.classes': CLASSES, 'py.methods': METHODS, 'py.composition': COMPOSITION},
                                                          ['Hero maker', 'Spellcaster', 'Outfitter']).items()})
 

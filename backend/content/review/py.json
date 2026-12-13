@@ -2510,6 +2510,35 @@
    "answer": 0,
    "why": "format() fills each gap by its name, whatever order the values are given in.",
    "probe": "line"
+  },
+  {
+   "id": "py.escaping.review.predict",
+   "lesson": "py.escaping",
+   "kind": "predict",
+   "prompt": "If the reply were Tom & Jo, what would print?",
+   "code": "# Text that looks like a tag is shown as text once it is escaped\ndef escape(text):\n    text = text.replace(\"&\", \"&amp;\")\n    text = text.replace(\"<\", \"&lt;\")\n    text = text.replace(\">\", \"&gt;\")\n    return text\n\nname = input(\"Name? \")\nprint(\"<h1>\" + escape(name) + \"</h1>\")",
+   "options": [
+    "<h1>Tom &amp; Jo</h1>",
+    "<h1>Tom & Jo</h1>",
+    "<h1>Tom &amp;amp; Jo</h1>"
+   ],
+   "answer": 0,
+   "why": "The & is changed to &amp; once, and there is no < or > to change."
+  },
+  {
+   "id": "py.escaping.review.trace",
+   "lesson": "py.escaping",
+   "kind": "trace",
+   "prompt": "The & is changed last here. What does safe hold?",
+   "code": "safe = \"<\"\nsafe = safe.replace(\"<\", \"&lt;\")\nsafe = safe.replace(\"&\", \"&amp;\")",
+   "options": [
+    "&amp;lt;",
+    "&lt;",
+    "<"
+   ],
+   "answer": 0,
+   "why": "< becomes &lt;, and then the & at its start is changed again. That is why & must be changed first.",
+   "probe": "safe"
   }
  ]
 }
