@@ -46,6 +46,10 @@ Python Academy is a learning platform for beginners. It started as a way to help
   </tr>
 </table>
 
+## The game
+
+Python Academy is becoming a learning RPG, in the spirit of Prodigy but **free, with no pay-to-win**. Each lesson is a fight against its region's creature, with your code as the finishing spell. Quick questions in the arena tame creatures and grow your companions' bond, until they evolve. You walk a pixel world as your own avatar, and restoring a region earns a reward for that avatar. Battles never decide progress: XP and badges come from learning alone. The design, and what is cosmetic versus a rule: [`docs/plan/game-design.md`](docs/plan/game-design.md).
+
 ## What is coming
 
 The catalog already lists the courses below. Only Python Foundations has released content.

@@ -1,0 +1,77 @@
+id: pet-py.u10
+name: Flicker
+label: Flicker, a small ember bat with wide wings, big ears and glowing eyes
+out: battle/pets/py.u10.svg
+faces: right
+outline: none
+colour: a #350d28
+colour: b #7a3a2a
+colour: c #0c0309
+colour: d #3c0b2b
+colour: e #aa5637
+colour: f #db6c4d
+colour: g #441417
+colour: h #c0402a
+colour: i #11030c
+colour: j #861825
+colour: k #120a10
+colour: l #460b22
+colour: m #1d1830
+colour: n #0c0306
+colour: o #4a1a10
+colour: p #fffaf0
+colour: q #ffd060
+grid:
+................................
+................................
+................................
+................................
+................................
+...........a........a...........
+..........aba......abc..........
+..d.......abbc....aebc.......d..
+.dfdd.....abba....abgc.....ddhi.
+.dffhdd....abba..aebc....ddffhi.
+.dhhhhhd...abbgaabbgc...dfffhji.
+.dhhhhhhdd.abgeeebbgc.ddfffhjji.
+..dhhhhhhhddgeeebbbgddfffhhjji..
+..dhhjjhhhhjekkebbkglffhhjjjji..
+..dhjjdhhhjeekkbbkmkglhjjdjjji..
+..djiidhhjjbekkbbkmknlhjjiidji..
+...i...djjabbkkbbgkgnljjji..i...
+.......djiabbbbbgggnndjji.......
+........i..agggggggnc.dji.......
+...........agggoooonc..i........
+............angnpnnc............
+.............cccccc.............
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+frame2:
+03|__________________________q_____
+04|________________________q_______
+05|___________.________.______q____
+06|__d_______.a.______.a._______d__
+07|_dfd________a.____.a________dhi_
+08|___h_________c_____eb_______f___
+09|___h______ab_a.__.a_gc______hj__
+10|______________a..aeb____________
+11|_____________bgaa_______________
+12|___________abg__e___c___________
+13|___________dgee___b_d__f________
+14|______j____j___e_bkglffh_j______
+15|___hjj_____e________g____djj____
+16|__djiidh__l_e____kmk______idji__
+17|___i_____j___kk_b_kg_l__ji__i___
+18|_______djiabbbbb____ndj_________
+19|________i______gggg___dji_______
+20|___________agg_oooonc__i________
+21|____________angnpnnc____________
+22|_____________cccccc_____________

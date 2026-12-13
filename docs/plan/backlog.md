@@ -113,6 +113,29 @@ Merged work whose live check has not been recorded yet. Record the result here (
 - **(v) Stage 46, rate-limit counters in the database, PR #54:** handoff 46 section 8.
 - **(w) Stage 52, visual redesign, PR #60:** handoff 52 section 10: the home page playground loads no Python; a student sees the next lesson with its picture; a unit 2 challenge ticket marks a wrong answer "not yet"; no CSP reports. Also a real phone and Safari, which were not tried.
 
+### Game (Prodigy direction, 2026-12-12)
+
+The owner's direction: like Prodigy, free, no pay-to-win, same progression pace. Design: [`game-design.md`](game-design.md). Status words as above.
+
+| ID | Item | Status |
+| --- | --- | --- |
+| GAME-00 | Nine open game PRs (#78 to #86) brought onto main together | in_review (#87, handoff in the PR) |
+| GAME-01 | Every companion and creature redrawn; evolutions for Pip, Wick, Nori, Quill | in_review (#88, handoff 72) |
+| GAME-02 | Pixel avatar, pixel world map, avatar walks the map and stands in battle | in_review (#89, handoff 73) |
+| GAME-03 | Lessons as battles; region battles from the map | in_review (#90, handoff 74) |
+| GAME-04 | Battle effects; wild encounters | in_review (#91, handoff 75) |
+| GAME-05 | Region rewards for the avatar | in_review (#92, handoff 76) |
+| GAME-06 | Evolutions for the other seven companions | in_review (#93, handoff 77) |
+| GAME-07 | Game design document | in_review (#94) |
+| GAME-08 | Boss pets sculpted and shown on the boss page | in_review (#95, handoff 78) |
+| GAME-09 | Story scenes on the map, lesson strikes, header avatar, phone map fix | in_review (#96, handoff 79) |
+| GAME-10 | Fill-the-blank arena cards | in_review (#97, handoff 80) |
+| GAME-13 | Play mode: full-screen world, towns, encounters, full-screen battles, Moss the mentor | in_review (#99, handoff 81) |
+| GAME-14 | The story in the world: arrivals, endings, Corvane and Pip | in_review (#100, handoff 82) |
+| GAME-15 | Quest markers, talk to Pip, town bosses; bond moments in battle; position kept; axe audit; team screen | in_review (#101 to #104) |
+| GAME-11 | Playtest with a real learner; record what felt like a chore | proposed |
+| GAME-12 | Owner questions in `game-design.md` section 6 (land on the map after sign-in? more rewards? daily quest board?) | proposed |
+
 ## 2. Suggested order
 
 1. ~~Record the stage 4 live check.~~ Done 2026-10-25.
@@ -294,6 +317,13 @@ Recorded in the plan as section 12 of `docs/plan/course-catalog.md`.
 | QA-01 | Before broader use | Audit core lesson accessibility and grading reports: real screen reader, Safari and Firefox, reproducible defects and retest evidence Part a built: keyboard-only tests, an axe audit, a manual screen reader sheet (PR #50, handoff 42). The manual checks need people and are not run. | None | in_review |
 | QA-02 | Before broader use | Part of QA-01: report on incorrect grading rejections (uses feedback data) | FB-06 | proposed |
 | QA-03 | — | Proposed by the master run: Cross-browser CI (Firefox, WebKit), non-blocking first; increases CI time Built as a non-blocking weekly report (PR #50, handoff 42); test-only fixes after its first run (PR #55, handoff 47). | None | in_review |
+
+### Game world (Bytebound)
+
+| ID | Priority | Item | Depends on | Status |
+| --- | --- | --- | --- | --- |
+| GAME-01 | Now | Companion bond: a friendship meter per arena companion. For every review card answered right, 2 points to the companion in front and 1 to each teammate, counted on the server; five levels at 3, 10, 20 and 35 right answers in front, each adding one small battle perk (handoff 69) | #75 (arena companions) | in_review |
+| GAME-02 | Later | Pet care activities to max certain unique pets. Asked by Lucas, 2026-12-04: relaxing minigames along the way, and some pets need their own stat maxed before their bond can reach the top. Example: a food-loving pet needs a cooking stat, and cooking has small coding challenges or knowledge requirements. Ties into GAME-01: the activity stat would gate that pet's last bond level, and like bond it should grow from learning, not playtime. Open questions: which pets, which stats, and whether activities count as practice evidence | GAME-01 | proposed |
 
 ## 6. Decisions
 

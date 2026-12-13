@@ -1,0 +1,38 @@
+# Bytebound pixel palette. One character per colour; sprites may only use these.
+# Ramps run dark -> light. Shadows lean cool (blue/violet), highlights lean warm (yellow).
+# char  hex       name
+o  #1b1626  outline (added automatically around every sprite; also used for pupils and inner lines)
+w  #fbf7ef  white
+i  #2c2850  ink
+G  #1e4a3c  grove 1
+g  #2e8a5c  grove 2
+l  #63c46a  grove 3
+y  #c3ec7a  grove 4
+T  #16585e  jade 1
+t  #26a38e  jade 2
+j  #7fe0bf  jade 3
+B  #213d7a  tide 1
+b  #3474c4  tide 2
+c  #6cc0ee  tide 3
+C  #c6f1f7  tide 4
+R  #6e1f2e  ember 1
+r  #c84230  ember 2
+O  #f07c2e  ember 3
+Y  #ffcf4d  ember 4
+W  #fff4c8  ember 5
+V  #33265e  storm 1
+v  #6447b0  storm 2
+p  #9e84e6  storm 3
+P  #ddd0ff  storm 4
+K  #45261f  earth 1
+k  #85462f  earth 2
+n  #c9774a  earth 3
+N  #eeb27e  earth 4
+S  #353a4f  stone 1
+s  #636b85  stone 2
+x  #a2a9c0  stone 3
+X  #dde2ee  stone 4
+m  #c94f7c  coral 1
+M  #f39bb6  coral 2
+a  #a8701c  gold 1
+A  #e9b83c  gold 2

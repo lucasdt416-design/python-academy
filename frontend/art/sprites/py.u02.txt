@@ -1,0 +1,118 @@
+id: py.u02
+name: Forkfin
+label: Forkfin, a round shoal fish whose tail splits three ways, like an if, an elif and an else
+out: battle/creatures/py.u02.svg
+faces: left
+outline: none
+colour: a #090d39
+colour: b #a60035
+colour: c #2a68b8
+colour: d #02030d
+colour: e #ffe787
+colour: f #ffd84a
+colour: g #c9ecfb
+colour: h #47add8
+colour: i #fc6c00
+colour: j #730025
+colour: k #173a7e
+colour: l #b00d00
+colour: m #0b173e
+colour: n #0b1a6c
+colour: o #1661b8
+colour: p #6dd5ea
+colour: q #0c3075
+colour: r #3a9ae0
+colour: s #1d1830
+colour: t #ffffff
+colour: u #0b123d
+colour: v #1f3f8f
+colour: w #4daad2
+colour: x #aad8ff
+colour: y #d8f2ff
+colour: z #123a6a
+colour: A #7cb2ff
+colour: B #d2445f
+colour: C #060f3e
+colour: D #3561ff
+colour: E #0239ff
+grid:
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+.......................a...................bb...
+......................acd.................befb..
+..g..................ahca................beefij.
+....................ahhckd...............affilj.
+...................ahhhckd..............ahmilj..
+..................ahhhckkd.............ahckjj...
+.................ahhcckkka............ahckkd....
+....g..........nahcckkkkkkd.........aahckmd.....
+............nnnocckkkkkkkknn.......ahhckmd......
+..........nnppppqqqqqqqqqqrrnn....ahhckmd.......
+.........nppppppppppppprrrrrrrn..ahhckkd........
+........nppppppppppkkprkkrrkkronahhckkmd........
+.......nppsssspppppkkprkkrrkkroomhckkmd......bb.
+......nppsttuusppppkkrrkkrrkkrroomckmaaaaaaabefb
+......nppsttuusppppkkrrkkrrkkrooomchhhhhhhckeefi
+.....npppssssvsppppkkrrkkrrkkooooomccccccckkffil
+.....npppswswtsrrrrkkrrkkrrkkooooomckkkkkkkdbilj
+.....nrrrrssssrrrrrrroooooooooooqqmccmddddd..jj.
+.....nrrrrrrroxxxxxxxxxxoooooooqqqmccca.........
+......nrrryxxxxxxxxxxxxxxxxxooqqqmkcccca........
+......nzoxxxxxxxxxxxxxxxxxxxAqqqqakkccckd.......
+......zBzxxxxxxxxxxxxxxxxxxAAAqqC.akkkkka.......
+.......zDxxxxxxxxxxxxxxxAAAAAAqC...akkkcca......
+.........DxxxxxxxxxxxhccAAAAAqC.....dakccca.....
+..........EDxAAxxAchhcckAAAAEC........akcccbb...
+............EEDxAAAccckAqEEE...........akkkefb..
+...............EEEEacckEC...............dbeefij.
+...................ackkd.................bffilj.
+....................akd...................bilj..
+.....................d.....................jj...
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+................................................
+frame2:
+07|_______________________.___________________..___
+08|__g___________________.a._________________.bb.__
+09|__.__________________.a_d________________.b__b._
+10|____________________.a__a._______________beefi__
+11|___________________.a___________________.affilj_
+12|__________________.a__hc_______________.ahmilj__
+13|____g____________.a_hhc__d____________.ahc_jj___
+14|____.__________..ahhcc___a._________..ahckkd____
+15|____________...nahcc______d._______.aahckmd_____
+16|__________..nnnocckkkkkkkknn..____.a_hckmd______
+17|_________.nn____qqqqqqqqqq__nn.__.a_hc_md_______
+18|________.n_________pp_prr__rr_n..a_hc_k_________
+19|_______.n_pppp_________________na_hc_kmd_____.._
+20|______.n_pssssp______p________o_mh__km______abb.
+21|______________________________r___h_______hck__b
+22|_____.n___ttuu_______________r___mh_______c_eefi
+23|__________s_sv_pppp________________________mffil
+24|______pppsw_wts____kkrrkkrrkk___oo__kkkkm__dbilj
+25|__________ssssrrrrrrrooo_______o_____addd____jj_
+26|_____nr___rrro__________oooo__o__qm___a.________
+27|_______rrry_________________oo___m_c___a._______
+28|______nzo__________________x_q__qak_ccc_d_______
+29|______zBz_______________xxx____qC_ak___ka.______
+30|_______zDx___________xxx_____AqC___akk___a._____
+31|_________Dxx_xx__xxxxh_c____AqC_____dakc__a..___
+32|__________EDxAA_x_chh_ckAAAAEC________akcccbb.__
+33|____________EEDxAAAc___AqEEE___________akkk__b._
+34|_______________EEEE__c_EC_______________d_eefi__
+35|___________________ac_kd_________________bffilj_
+36|____________________akd___________________bilj__
+37|_____________________d_____________________jj___

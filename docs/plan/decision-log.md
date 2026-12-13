@@ -1016,6 +1016,48 @@ Each handoff holds its own decisions, bugs and tests; this is the summary.
 | --- | --- |
 | Creature roster (67) | **Fourteen original creatures replace the recoloured shape kit**, each drawn around the idea its unit teaches (a ring for loops, drawers for dictionaries, two stacked eyes for tests). **All names changed**, superseding the 13+ review's "all names stay": Inkling, Bugbear and Patternfox read as other franchises' creatures, and Seekowl and Bitmoth echoed our own Quill and Wick. Elements stayed as #75 set them, because the story's regions were built on them. **Power scales how hard a creature hits, never its health**, so promise 1 holds; the exhaustive play-out test is the real safety check, and a stricter-looking rule ("one heavy in any four turns") turned out to fail even #75's own rhythms. Untamed creatures are hushed (greyed) and colour returns as hits land, from the story |
 
+## People and sidequests (handoff 69)
+
+| Stage | What was learned |
+| --- | --- |
+| People and sidequests (69) | **Sidequests practise, they do not award XP:** a keepsake is given once, the first time all three steps are right in one go, and kept in the browser only, so nothing on the server changes. Each step names its way of learning, and Marlo the Wayfarer shows JavaScript, SQL and Git next to Python the learner already knows. Every Python answer was run in CPython before shipping. A test that picked a choice by partial text clicked "high, then middle" instead of "high"; choices are now picked by exact name |
+
+## Companion bond (handoff 69, bond)
+
+| Stage | What was learned |
+| --- | --- |
+| Companion bond (69) | **Bond grows from right answers, not playtime:** for each review card answered right on the first try, 2 points to the companion in front and 1 to each teammate behind, counted by the server, which is the only place the answer is checked. Second tries are checked on the page, so they add nothing, and a miss takes nothing away. **Perks only help and never change the number of hits** (promise 5 in `battle-rules.ts`), proved by playing every creature, lead, bond level and session length. Levels are fixed when a battle starts, so a battle never changes rules halfway. The first thresholds (5/15/30/50 right answers) felt too slow to the owner; they became 3/10/20/35, and the bench earns half. The new table is migration 0015, after #74's 0014 |
+
+## The story (handoff 66)
+
+| Stage | What was learned |
+| --- | --- |
+| Story and villain (66) | **The story lives around lessons, not in them:** `frontend/app/story.ts`, so no challenge version or API fixture changes. The villain's mistake (one person, no tests) is what the course teaches against, so the story never argues with a lesson. A scene that opens by itself must not take focus. The unit 1 snapshot test now reads the lesson without the story strip, which has its own tests |
+## Unit bosses (handoff 68)
+
+Each handoff holds its own decisions, bugs and tests.
+
+| Stage | What was learned |
+| --- | --- |
+| Unit bosses (68) | **The program is the attack, and a boss has one hit per test case.** Every phase has a hidden case, so printing the visible answers cannot win. The seal is given once, for the whole unit, and the server judges every phase again before giving it. A hint ladder whose last rung was a full line of code passed the check in six phases; those rungs now describe the approach instead. A test that imported the app before the test environment was set used another session secret, so a signed-in learner looked signed out. **The companion is judged on first tries only**, 90% of the boss's cases, with a rematch a day later (or sooner, after 3 of the unit's review cards in the arena) rather than a lockout; first tries are account events, so no migration collides with #74's 0014 |
+
+## The Prodigy direction (handoffs 72 to 80, 2026-12-12)
+
+The owner asked for the platform to feel like Prodigy: immersive, with characters that have "zing", free with no pay-to-win, and progression at the same pace. The nine open game PRs were brought together first (#87, with one real bug found: the server refused answers for most companions once starters and gifts existed). Design: `docs/plan/game-design.md`.
+
+| Stage | What was learned |
+| --- | --- |
+| Character glow-up (72) | **Generate the art from shapes instead of placing pixels by hand.** A small sculptor lights each shape from the top left, shades with hue-shifted ramps, darkens where parts overlap and draws coloured outlines; faces come from a kit of eye and mouth styles, so each character can be cute or cool. **Evolutions are only a drawing and a name**, taken at two bond levels, so no battle promise moves; a test plays two bonds in the same perk band and gets identical turns |
+| Avatar and world (73) | **Layers with colour slots** make one drawing serve every colour a learner picks. New avatar parts were made **optional**, so every avatar saved before still loads. The pixel world map is one picture behind the same buttons, so keyboard use and tests for the regions did not change. Trees would not grow at first: the space kept clear around the path covered most of the narrow islands |
+| Lesson battles (74) | **Do not shorten the code; make it the finishing blow.** A Prodigy answer takes seconds and a program takes minutes, and timers are against the teaching rules, so each card is a quick hit and the learner's program is the charged spell. The strip is a picture of progress the page already had: no XP, nothing saved. Region battles reuse the review session with a unit filter |
+| Battle feel (75) | Effects are drawn from the turn's report and never decide anything; restarting a shake by remounting the stage would have redrawn every sprite, so it alternates two identical animations |
+| Region rewards (76) | **Progression without pay-to-win:** looks are earned by restoring a region and checked on the server, everything else stays open, and there is no currency at all |
+| Every companion evolves (77) | A scale transform in the sculptor grows an evolved look from the first one, keeping faces at pixel size; minutes per line instead of hours |
+| Boss pets (78) | Two PRs built in parallel (#78 bosses, #83 pixel pets) never connected: the boss page still drew a placeholder blob. Found while redrawing the pets |
+| Polish (79) | **A phone playtest found the world map invisible**: an older phone rule left the map with no height once the map became a picture. Screenshots at 390 px are now part of checking a page |
+| Play mode (81 to 82, #99 to #104) | **"Make it the game, not a banner."** The owner's verdict on #87 to #98 was that it still felt like a website with a game beside it. Play mode makes the world full screen with free movement, encounters and full-screen battles. The rules and APIs are exactly the arena's; only the screen changed. Positions are set through CSSOM from the frame loop, because the page policy forbids style attributes. Pausing for a dialog restarted the loop and lost track of the current town (found by a test); that state now lives outside the loop. axe found faded text on the battle buttons |
+| Fill the blank (80) | The first arena kind that practises writing. **Run every option**: the new test caught two cards with a second right answer on its first run |
+
 ## Open, awaiting the owner
 
 Nothing in this table is decided. Each recommendation is the implementer's or the planning chat's, **recommended, not yet confirmed**. The master run's Part 2 boxes were all empty on 2026-11-02 and still were on 2026-11-09, so none of these was answered there.
@@ -1062,6 +1104,10 @@ Nothing in this table is decided. Each recommendation is the implementer's or th
 | Commit emails: use GitHub's no-reply address for future commits | Handoff 53 | Yes |
 | Keep the Render resource IDs in `DEPLOYMENT.md` | Handoff 53 | Keep; they are not credentials |
 | Add a gitleaks scan to CI (a new pinned action or binary, so it needs a yes) | Handoff 53 | Yes, pinned by commit, scanning new commits only |
+| Sidequests: keep the journal in the browser, or save it on the server so it follows the learner? | Handoff 69 | Browser for now; server storage with the companion friendship work |
+| Sidequests: should mastering one give XP? | Handoff 69 | No: keepsakes only, so XP keeps measuring lessons |
+| Story: Corvane asks to learn at the end, rather than being defeated | Handoff 66 | Keep |
+| Story for Computer Science | Handoff 66 | Decide when CS has three units |
 
 ---
 
@@ -1071,6 +1117,9 @@ Plain-language meanings, in alphabetical order, with the chapter where each firs
 
 | Term | Meaning | Chapter |
 | --- | --- | --- |
+| Evolution | A companion's new look and name at a bond level; cosmetic, no battle number changes | Prodigy direction |
+| Sculptor (pixel) | The script that draws sprites from lit shapes (`frontend/art/sculpt/`) | Prodigy direction |
+| Stacked pull requests | Pull requests where each is based on the one before, merged in order | Prodigy direction |
 | Abstract syntax tree (AST) | The structure Python builds when it reads code: statements, expressions, names. Reading it tells you what code *says* without running it | 0 |
 | Accessibility (axe-core, WCAG) | Making the app usable for everyone, including with a keyboard or screen reader. WCAG is the standard; axe-core is a tool that checks pages against it automatically | 4 |
 | Advisory lock | A lock in PostgreSQL that programs agree to respect, so only one deploy migrates at a time | 3 |

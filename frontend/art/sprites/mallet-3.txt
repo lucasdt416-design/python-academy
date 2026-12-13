@@ -1,0 +1,155 @@
+id: mallet-3
+name: Anvilshark
+label: Anvilshark, Mallet with a plated hammer head studded with gold and towering fins
+out: battle/evo/mallet-3.svg
+faces: right
+outline: none
+colour: a #c9ecfb
+colour: b #090d39
+colour: c #4ba5d2
+colour: d #02030d
+colour: e #2f63b0
+colour: f #a3dff8
+colour: g #1a3878
+colour: h #121c72
+colour: i #80c9e5
+colour: j #4f8fd8
+colour: k #2159b9
+colour: l #1d1830
+colour: m #9aa3b8
+colour: n #142f7a
+colour: o #ffffff
+colour: p #0d215c
+colour: q #f2c23c
+colour: r #6673a0
+colour: s #1f5fb0
+colour: t #0c163a
+colour: u #62cade
+colour: v #0b1146
+colour: w #40406f
+colour: x #bdc9d2
+colour: y #ff9fc4
+colour: z #454c74
+colour: A #1d3a6a
+colour: B #350d23
+colour: C #3a1117
+colour: D #fffaf0
+colour: E #d2445f
+colour: F #c7935a
+colour: G #a8703c
+colour: H #2d2d4f
+colour: I #743123
+colour: J #0c0308
+colour: K #e6f4ff
+colour: L #9ac7ff
+colour: M #4d88ff
+colour: N #1036ff
+grid:
+................................................................
+................................................................
+................................................................
+................................................................
+................................................................
+................................................................
+................................................................
+................................................................
+..........a.....................................................
+.......................b........................................
+......................bcd.......................................
+......................bcb.......................................
+......................bced..................................a...
+....f.................bceb......................................
+...faf................bcegd.....................................
+....f.................beegb.....................................
+......................beeggd....................................
+......................beeegb....................................
+......................beeeggd...................................
+......................beeeggb...................................
+......................beeeeggb..................................
+......................bcceeeggd.................................
+........b............bcccceeggb........hhhhhhhhhhhhhh...........
+.......beb...........bcccceegggd..hhhhhiiiiiiiiiiiijjhhhhh......
+........beb..........beecceegggbhhiiiiiiiiiiiiiiiiijjjiijjhhh...
+........beed.........beeecegggggiiikkkkkkkkkkkkkkkkkkkkkkjjjjhh.
+........beeb.........beecceggllllikmmmmmmmmmmmmmmmmmmmmmmnjllllh
+.........beeb........beeccegilopplmmmmqmmmmmqmmmmmqmmmmmqmnloopl
+.........beeeb.......becccegloolpmmmmmmmmmmmmmmmmmmmmmmmmmmpooll
+.........beeegd......becccgillllmmmrrrrrrrrrrrrrrrrrrrrrrrmmslls
+..........beegb......beccegjlsllolnnnnnnnnnnnnnnnnnnnnnnnnnlslol
+..........beeeeb.....bccceetkluullkkkkkkkkkkkkkkkkkkkkkkkkkluuul
+..........beeeeeb....bceegggtkllkkkkkkkkkkkkkkkkkkkkkkkkkknnllln
+...........beeeegd..hceggggggtgkkkkkkkkkkkkkkkkkkkkkkknnnnnnnnvv
+...........beeeeghhhkeggttttttttnknnkknnnnnnnnnnnnnnnnnnnnnnvv..
+...........beeeegiiiinnnnnnnnnnnjjjjknnnnnnnnnnnnnnnnnnnvvvv....
+b...........beggiiiiiiiiiiiiijjjjjjiiiiiiiiijjjjjjkkkhvv.....www
+ebb.........bgiiiiiiiiiiiiiiijjjjjjiiiiiiiijjjjjjjkkknv.....wxxm
+eeeb........hiiiiiiiiiiiiiiijjjjjjiiiiiiijjjjjjjjkkkknv....wxxxm
+eceebb......hiiiiiiiiiiiiiijjjjjjjjiiiiijjjjjjjjkkkkknv....wxxmm
+eeeeeeb....hiiiiiiiiiiiiiijjjjjjjjjjjyyjjjjjjjjjkkkkkyy...wxxmmm
+eeeeeeebb.hiiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjkkkkknnv...wmmmmr
+geeeeeeeebhiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjkkkkkkknnv...wmmmrr
+beeeeeeeeebjiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjjkkkkkkknnnv...wrrrrz
+beeeeeeeeegjjiiiijjjjjjjjjjjjjjjjkkjjjjjjjkAAAAAkknnnnv...BCrzzz
+beeeeeeeegjjjjjjjjjjjjjjjjjjjjjjkkkkkjjkkkkADDEAknnnnv...BFGCCHH
+.beeeeeeegtjjjjjjjjjjjjjjjjjjjjkkkkkkkkkkkkkAAAknnnnnv..BFFIIJ..
+bcccceeegggjjjjjjjjjjjjjjjKKKLLLLLLkkkkkkkkkkkknnnnnv...BFGIJ...
+bcccceeggggjjjjjjjjjjjKKKKKLLLLLLLLLMkkkkkkkknnnnnnv...BFGIIJ...
+bccceegggggkjjjjjjjjKKKKKLLLLLLLLLLLLMMnnnnnnnnnnvv..hhFGIIJ....
+ccceeggggtttkjjjjjjKKKLLLLLLLLLLLLLLLMMMMnnnnnnvv..hhijCIIJ.....
+cceegggttttdhkkkkkLLLLLLLLLLLLLLLLLMMMMMMMvvvvv...hiiijjkh......
+eeeggttttdd..hkkkkLLLLLLLLLLLLLLLLMMMMMMMN........hiijjjknv.....
+eegttttdd.....hkkkkLLcccMLLLLLLMMMMMMMMMN.........hjjjjkknv.....
+egtttdd........hkkkkccccceeMLMMMMMMMMMMN..........hjjkkknv......
+gttdd...........vhkkeccceeeeMMMMMMMMMNN............hkknnv.......
+tdd...............vbgeeeeeeggMMMMMMNN...............vvvv........
+d...................bggeeggggtnNNNN.............................
+.....................dbggggggtv.................................
+.......................dbtttttd.................................
+.........................ddddd..................................
+................................................................
+................................................................
+................................................................
+frame2:
+13|____.___________________________________________________________
+14|___._.__________________________________________________________
+15|____.___________________________________________________________
+22|_______________________________________..............___________
+23|__________________________________......hhhhhhhhhhhh......______
+24|_________________________e______...hhhhh__________j_hhhhhh...___
+25|___________________________e____hhh_______________________hhh.._
+26|________________________e____gggi__________________________jjhh.
+27|____________________________e_lllk_________________________jlllh
+28|_______________________e____gl_p___________________________l__p_
+29|__________________________eg_oop____________________________oo_l
+30|_________________________c_i_l__s_________________________ls__ls
+31|______________________e___gjlsllo_jjjjjj_____j______________slo_
+32|_______________________cceetkluull________________________kluuul
+33|____________________.bcee___tklll_____________________kkk___llln
+34|_________________b..hce_ggggg_kkk__k__kkkkkkkkkkkkkkkkk_____nnvv
+35|________________eehhkeggttttttttknnn_k____kkkkkk________nnnnvv__
+36|._____________eegg___nnnnnnnnnnn___jknnnnnnkknnnnnnnnnnnnvvv____
+37|b..__________eeg___________________________knnnnnn___h_vv_______
+38|_bb.________beg_____________i_____j______ii______j______________
+39|_e_b..______.h_____________i______i_____ii______j_______________
+40|_c__bb.____.h_____________i________iiiii_____________nv_________
+41|______b.._.h____________ii___________yy________j____kyy_________
+42|e______bb._____________ii____________________jj_____k___________
+43|g________bhi________iii_____________________jj_____k____________
+44|__________b_i____iiii____________jj_______jjkkkk__k_____________
+45|_________eg__iiii_______________jj_jj__jjj_kkkkk_k___nv____F____
+46|be________j____________________j____jjjj___A___Ak_______.B_G____
+47|_eeee___e_t_______________jjjjjkkkk________ADDEA____nv______IJ__
+48|_eeee_________________jjjjjKK______kk_______AAA____nv____F______
+49|_eee_______j________jj___KK_________Mkkkkkkkk____nnv_..BFG______
+50|b________g_kj______j__KKK______________kkk_____nnnv...BFG_IJ____
+51|__c_e__g___tkjjjjjjKKK_____________LL___nnnnnnnnvv.hhhIIIIJ_____
+52|cc_e_g___ttdhk____________________L______Mvvvvvv_____i___h._____
+53|__egg__ttdd_hkk___L__LLLL______LLL______MN_________ii__j________
+54|_eg__ttdd____hkk___LL___MLLL_LLL_______MN____________jj_knv_____
+55|eg_ttdd_______vhkk__c___c__ML________MMN__________hjj_kknv______
+56|gttdd___________hnkkeccc____M______MMNN____________hkkknnv______
+57|tdd______________vvbeee__ee__MMMMMMNN_______________vvvvv_______
+58|d___________________bgeeee____nNNNN_____________________________
+59|_____________________dbgggggg_v_________________________________
+60|_______________________dbtttttd_________________________________
+61|_________________________ddddd__________________________________

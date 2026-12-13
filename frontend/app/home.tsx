@@ -1,5 +1,6 @@
 'use client';
-import {useState} from 'react';
+import AvatarPicture, {type Avatar} from './avatar';
+import {useEffect,useState} from 'react';
 import {type Awards,type Catalog,type Course,type Recommendation,lessonHref,locate,nextLesson,prerequisiteText,unitNumber,useCatalog} from './catalog-data';
 import LessonArt,{CARD_TYPES,Icon,hasArt} from './lesson-art';
 
@@ -140,6 +141,22 @@ function UnitStrip({unit,done,next,course}:{unit:Course['units'][number];done:st
  </li>;
 }
 
+/** The way into the world (app/world.tsx): the map, the learner's own avatar, and a door to walk in. */
+function WorldBanner(){
+ const [look,setLook]=useState<Avatar|null>(null);
+ useEffect(()=>{fetch('/api/profile').then(r=>r.ok?r.json():null).then(p=>{if(p?.avatar)setLook(p.avatar);}).catch(()=>{});},[]);
+ return <section className="world-banner" aria-labelledby="world-banner-h">
+  <img className="wb-map" src="/world/map.svg" alt=""/>
+  <div className="wb-text">
+   <p className="kicker">the archipelago</p>
+   <h2 id="world-banner-h">Your adventure</h2>
+   <p>Walk the islands full screen, talk to the people who live there, and battle the creatures from your lessons with your companions.</p>
+   <div className="cta"><a className="btn warm" href="/play">Play</a><a className="btn small" href="/world">Map and people</a><a className="btn small" href="/practice">Battle in the arena</a><a className="btn small" href="/profile">Change your look</a></div>
+  </div>
+  {look&&<AvatarPicture avatar={look} label={false} className="wb-avatar"/>}
+ </section>;
+}
+
 /** The signed-in student's home. Copy: docs/design/prototype/index.html, #student. */
 export function StudentHome({awards,recommendation,goal,onChangeGoal}:{awards:Awards|null;recommendation:Recommendation|null;goal?:string|null;onChangeGoal?:()=>void}){
  const {catalog,error}=useCatalog(),done=awards?.completed??[];
@@ -151,6 +168,7 @@ export function StudentHome({awards,recommendation,goal,onChangeGoal}:{awards:Aw
  const later=catalog.courses.filter(c=>c.status!=='released');
  return <>
   <h1 className="home-title">{done.length?<>Welcome back. <span>Keep building.</span></>:<>Your first course <span>is ready.</span></>}</h1>
+  <WorldBanner/>
   <NextStep catalog={catalog} recommendation={recommendation} done={done} awards={awards} goal={goal} onChangeGoal={onChangeGoal}/>
   {course&&<section className="sec" aria-labelledby="path-h">
    <div className="sec-title-row"><h2 id="path-h">Your path in {course.title}</h2>{recommended&&<span className="chip chip-recommended">Recommended</span>}</div>

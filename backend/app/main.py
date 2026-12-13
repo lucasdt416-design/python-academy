@@ -1,4 +1,4 @@
-from . import browser_checks, content, migrate, sessions
+from . import bosses, browser_checks, content, migrate, sessions
 from . import awards
 from . import admin
 from . import profiles
@@ -19,10 +19,10 @@ import os
 import secrets
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from authlib.integrations.starlette_client import OAuth, OAuthError
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, update
@@ -43,6 +43,8 @@ LESSONS = content.legacy_lessons(CATALOG, CONTENT)
 UNIT_LESSONS = content.unit_lessons(CATALOG, CONTENT)
 LESSON_ORDER = content.lesson_order(CATALOG)
 CATALOG_VIEW = content.catalog_view(CATALOG, CONTENT)
+BOSSES = bosses.load(CATALOG, CONTENT)
+UNITS = {unit.id: unit for course in CATALOG.courses for unit in course.units}
 
 def check_opening(code, output):
     return check_story('hello', code, output, [])
@@ -273,7 +275,8 @@ def save_profile(data: ProfileChoice, request: Request):
     with Session(engine) as db:
         u = profile_user(request, db)
         try:
-            nickname, avatar = profiles.clean_nickname(data.nickname), profiles.clean_avatar(data.avatar)
+            done = set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER)) if u.role == 'student' else set()
+            nickname, avatar = profiles.clean_nickname(data.nickname), profiles.clean_avatar(data.avatar, profiles.restored_units(done, CATALOG))
         except ValueError as error:
             raise HTTPException(422, str(error))
         profiles.save(db, u, nickname, avatar)
@@ -290,6 +293,12 @@ class ReviewAnswer(BaseModel):
     card_id: str = Field(max_length=160)
     choice: int | None = Field(default=None, ge=0, le=20)
     lines: list[str] | None = Field(default=None, max_length=30)
+    # The companion in front when the card was answered (handoff 69); a right answer grows its bond most,
+    # and the rest of the team's by half.
+    companion: Literal['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet', 'bristle', 'lumen', 'shard', 'riffle'] | None = None
+    # The team the page fielded, so the bench share goes only to companions really behind the one in
+    # front. Each must also be allowed by review.team; without it the old fixed team is assumed.
+    team: list[Literal['pip', 'wick', 'nori', 'quill', 'embi', 'glint', 'mallet', 'bristle', 'lumen', 'shard', 'riffle']] | None = Field(default=None, max_length=12)
 
 
 def today_utc():
@@ -297,11 +306,11 @@ def today_utc():
 
 
 @app.get('/api/review')
-def review_session(request: Request):
+def review_session(request: Request, unit: str | None = Query(default=None, max_length=40, pattern=r'^[a-z0-9.]+$')):
     with Session(engine) as db:
         u = current(request, db, 'student')
         done = set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER))
-        return review.session(db, u.id, REVIEW_CARDS, CATALOG, done, today_utc())
+        return review.session(db, u.id, REVIEW_CARDS, CATALOG, done, today_utc(), unit)
 
 
 @app.post('/api/review/answer', dependencies=[Depends(limit('review'))])
@@ -314,7 +323,11 @@ def review_answer(data: ReviewAnswer, request: Request):
             raise HTTPException(404, 'That review card is not open to you yet')
         if (card.kind == 'order') != (data.lines is not None) or (card.kind != 'order' and data.choice is None):
             raise HTTPException(422, 'Answer with a choice, or with the lines in order')
-        result = review.answer(db, u.id, card, data.choice, data.lines, today_utc())
+        allowed = review.team(db, u.id, REVIEW_CARDS, CATALOG) if data.companion is not None else []
+        if data.companion is not None and data.companion not in allowed:
+            raise HTTPException(422, 'That companion has not joined your team yet')
+        team = [c for c in dict.fromkeys(data.team) if c in allowed] if data.team is not None else review.legacy_team(db, u.id, REVIEW_CARDS, CATALOG) if data.companion is not None else []
+        result = review.answer(db, u.id, card, data.choice, data.lines, today_utc(), data.companion, team)
         db.commit()
         return result
 
@@ -550,6 +563,119 @@ def check_preview(data: Submission):
     result, feedback, rule = judge(data.lesson_id, data.code, data.output, data.inputs)
     # rule: the named check rule that decided the result, so the page can offer the hint tagged for it.
     return {'passed': result == 'passed', 'result': result, 'feedback': feedback, 'rule': rule, 'assessment': 'browser_practice'}
+
+class BossRun(BaseModel):
+    phase_id: str = Field(max_length=40)
+    code: str = Field(max_length=20000)
+    runs: list[browser_checks.CaseRun] = Field(max_length=10)
+
+
+class BossSeal(BaseModel):
+    phases: list[BossRun] = Field(min_length=1, max_length=3)
+
+
+def find_boss(boss_id):
+    if boss_id not in BOSSES:
+        raise HTTPException(404, 'There is no boss here')
+    return BOSSES[boss_id]
+
+
+def boss_learner(db, request):
+    """The signed-in student, or None: bosses can be fought by anyone, but only a student's fight counts."""
+    uid = sessions.user_id(request)
+    u = db.get(User, uid) if uid is not None else None
+    return u if u and u.role == 'student' else None
+
+
+def boss_state(boss, done, held):
+    return 'sealed' if boss.seal.id in held else 'ready' if bosses.ready(UNITS[boss.unit], done) else 'locked'
+
+
+def boss_view(db, u, boss, done, held):
+    """A boss's state, and for a student whether they hold its companion and how their first try went.
+    Without a learner account it is preview: anyone may fight, and nothing is kept."""
+    if not u:
+        return {'state': 'preview', 'companion_held': False, 'first_try': None}
+    return {'state': boss_state(boss, done, held), 'companion_held': boss.companion.id in held, 'first_try': bosses.first_try(db, u.id, boss, unit_cards(boss))}
+
+
+def unit_cards(boss):
+    """The review cards of the boss's unit: answering them in the arena opens a rematch for the companion sooner."""
+    lessons = set(UNITS[boss.unit].lessons)
+    return [card.id for card in REVIEW_CARDS.values() if card.lesson in lessons]
+
+
+def learner_progress(db, u):
+    if not u:
+        return set(), set()
+    return set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER)), bosses.held(db, u.id)
+
+
+BOSS_RULES = {'first_try_share': bosses.FIRST_TRY_SHARE, 'rematch_days': bosses.REMATCH_DAYS, 'rematch_cards': bosses.REMATCH_CARDS}
+
+
+@app.get('/api/bosses')
+def boss_list(request: Request):
+    with Session(engine) as db:
+        u = boss_learner(db, request)
+        done, held = learner_progress(db, u)
+        return {'bosses': [{**bosses.summary(boss), **boss_view(db, u, boss, done, held)} for boss in BOSSES.values()], **BOSS_RULES}
+
+
+@app.get('/api/bosses/{boss_id}')
+def boss_plan(boss_id: str, request: Request):
+    boss = find_boss(boss_id)
+    with Session(engine) as db:
+        u = boss_learner(db, request)
+        done, held = learner_progress(db, u)
+        return {**bosses.plan(boss), **boss_view(db, u, boss, done, held), **BOSS_RULES}
+
+
+@app.post('/api/bosses/{boss_id}/check', dependencies=[Depends(limit('check'))])
+def boss_check(boss_id: str, data: BossRun, request: Request):
+    """Judge one phase. For a student who has finished the unit and has not yet won the companion, the
+    phase's first try is kept (bosses.record_try): it is what the companion is judged on."""
+    boss = find_boss(boss_id)
+    phase = boss.phase(data.phase_id)
+    if not phase:
+        raise HTTPException(404, 'This boss has no such phase')
+    result = bosses.judge(boss, phase, data.code, data.runs)
+    with Session(engine) as db:
+        u = boss_learner(db, request)
+        done, held = learner_progress(db, u)
+        if u and boss_state(boss, done, held) != 'locked' and boss.companion.id not in held:
+            result['first_try'] = bosses.record_try(db, u.id, boss, phase, result, unit_cards(boss))
+            db.commit()
+    return result
+
+
+@app.post('/api/bosses/{boss_id}/seal', dependencies=[Depends(limit('attempts'))])
+def boss_seal(boss_id: str, data: BossSeal, request: Request):
+    """Claim the seal: every phase is judged again here, from the programs that beat it. The companion
+    comes with it when the latest round of first tries was right often enough (bosses.FIRST_TRY_SHARE)."""
+    boss = find_boss(boss_id)
+    with Session(engine) as db:
+        u = current(request, db, 'student')
+        if [run.phase_id for run in data.phases] != [phase.id for phase in boss.phases]:
+            raise HTTPException(400, 'Send one program for each phase, in order')
+        done = set(awards.completed_lessons(db, u.id, CONTENT, LESSON_ORDER))
+        if not bosses.ready(UNITS[boss.unit], done):
+            raise HTTPException(403, 'Finish every lesson of this unit first: the seal is for the whole unit')
+        results = [bosses.judge(boss, boss.phase(run.phase_id), run.code, run.runs) for run in data.phases]
+        if not all(result['passed'] for result in results):
+            return {'sealed': False, 'new': False, 'results': results}
+        new = bosses.award_seal(db, u.id, boss)
+        tries = bosses.first_try(db, u.id, boss, unit_cards(boss))
+        pet = bosses.award_companion(db, u.id, boss) if tries['earned'] else False
+        audit(db, u, 'boss_sealed' if new else 'boss_won_again', boss.id)
+        if pet:
+            audit(db, u, 'boss_companion', boss.companion.id)
+        held = bosses.held(db, u.id)
+        db.commit()
+        return {'sealed': True, 'new': new, 'seal': {'id': boss.seal.id, 'title': boss.seal.title},
+                'companion': {**bosses.companion_view(boss), 'held': boss.companion.id in held, 'new': pet},
+                'first_try': tries, 'results': results}
+
 
 class InsightRequest(BaseModel):
     lesson_id: str = Field(max_length=80)

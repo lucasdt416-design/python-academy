@@ -23,9 +23,9 @@ import test_unit4_lessons as u4
 CARDS = list(REVIEW_CARDS.values())
 
 
-def test_there_are_cards_for_every_lesson_and_four_kinds():
+def test_there_are_cards_for_every_lesson_and_five_kinds():
     assert {c.lesson for c in CARDS} == set(CONTENT)
-    assert {c.kind for c in CARDS} == {'predict', 'trace', 'order', 'bug'}
+    assert {c.kind for c in CARDS} == {'predict', 'trace', 'order', 'bug', 'fill'}
     assert len(CARDS) >= 99
 
 
@@ -52,6 +52,25 @@ def test_a_bug_card_points_at_the_only_line_that_changes_and_the_fix_behaves_dif
     assert run_program(card.fixed, ['5'])[1] is None
     line = int(card.options[card.answer].split(':')[0].removeprefix('Line '))
     assert card.code.split('\n')[line - 1] != card.fixed.split('\n')[line - 1]
+
+
+@pytest.mark.parametrize('card', [c for c in CARDS if c.kind == 'fill'], ids=lambda c: c.id)
+def test_a_fill_card_has_exactly_one_piece_that_makes_the_program_do_what_it_says(card):
+    runs = [run_program(card.code.replace(review.BLANK, option), card.inputs) for option in card.options]
+    right = runs[card.answer]
+    if card.expected is not None:
+        assert right == (card.expected + '\n', None)
+    else:
+        # A card about raising: the right piece stops the program with the error, before "ok".
+        assert right[1] is not None and 'ok' not in right[0]
+    for i, run in enumerate(runs):
+        if i != card.answer:
+            assert run != right, card.options[i]
+
+
+def test_fill_cards_cover_units_one_to_eleven():
+    units = {review.unit_of(c.lesson, CATALOG) for c in CARDS if c.kind == 'fill'}
+    assert {f'py.u{n:02d}' for n in range(1, 12)} <= units
 
 
 def test_a_predict_card_is_the_lessons_own_checked_predict_card():
@@ -171,6 +190,47 @@ def test_a_creature_is_tamed_after_five_right_answers_in_its_unit(client):
     assert client.get('/api/review').json()['tamed'] == ['py.u04']
 
 
+def test_a_right_answer_grows_the_bond_of_the_companion_in_front_and_half_as_much_behind(client):
+    uid = sign_in(client)
+    finish(client, 'py.lists')
+    xp = client.get('/api/awards').json()['xp']
+    assert client.get('/api/review').json()['bonds'] == dict.fromkeys(review.COMPANION_JOINS, 0)
+    card = REVIEW_CARDS['py.lists.review.predict']
+    wrong = (card.answer + 1) % len(card.options)
+    post = lambda choice, companion: client.post('/api/review/answer', json={'card_id': card.id, 'choice': choice, 'companion': companion}, headers=helpers.HEADERS)
+    r = post(card.answer, 'pip').json()
+    # Only Pip and Wick have joined: Pip in front gets two, Wick behind gets one.
+    assert r['bond'] == {'companion': 'pip', 'points': 2} and r['bonds'] == {'pip': 2, 'wick': 1}
+    # A miss takes nothing away; it just adds nothing.
+    assert post(wrong, 'pip').json()['bonds'] == {'pip': 2, 'wick': 1}
+    assert post(card.answer, 'wick').json()['bonds'] == {'pip': 3, 'wick': 3}
+    # Without a companion the answer is marked as before and no bond is sent back.
+    assert 'bond' not in post(card.answer, None).json()
+    assert client.get('/api/review').json()['bonds'] == {**dict.fromkeys(review.COMPANION_JOINS, 0), 'pip': 3, 'wick': 3}
+    assert client.get('/api/awards').json()['xp'] == xp
+    with Session(engine) as db:
+        assert db.get(ReviewState, (uid, card.id)).correct == 3
+
+
+def test_only_a_companion_that_can_have_joined_can_earn_bond(client):
+    sign_in(client)
+    finish(client, 'py.lists', 'py.indexing', 'py.dicts')
+    card = REVIEW_CARDS['py.lists.review.predict']
+    post = lambda companion, team=None: client.post('/api/review/answer', json={'card_id': card.id, 'choice': card.answer, 'companion': companion, **({'team': team} if team is not None else {})}, headers=helpers.HEADERS)
+    # Any starter can be in front from the start (the pick is kept in the browser); Embi needs five tamed.
+    assert post('embi').status_code == 422
+    assert post('rook').status_code == 422
+    r = post('quill', ['pip', 'quill']).json()
+    assert r['bond'] == {'companion': 'quill', 'points': 2} and r['bonds'] == {'quill': 2, 'pip': 1}
+    # The bench share goes only to the team the page fielded, and only to companions that may have joined.
+    r = post('nori', ['pip', 'nori', 'embi']).json()
+    assert r['bonds'] == {'nori': 2, 'pip': 2}
+    # A gifted companion (kept in the browser) can stand in front.
+    assert post('lumen', ['pip', 'lumen']).json()['bonds'] == {'lumen': 2, 'pip': 3}
+    # An old page that sends no team: the old fixed team stands behind (Pip and Wick, nothing tamed yet).
+    assert post('pip').json()['bonds'] == {'pip': 5, 'wick': 1}
+
+
 # The answers frontend/tests/arena.spec.ts mocks: a real session for a seeded learner, and real results.
 RECORDED_FILE = __import__('pathlib').Path(__file__).resolve().parents[2] / 'frontend/tests/fixtures/arena-api.json'
 
@@ -205,3 +265,17 @@ def build_recordings():
 def test_the_recorded_arena_is_the_real_one():
     recorded = build_recordings()
     assert json.loads(RECORDED_FILE.read_text()) == recorded
+
+
+def test_a_region_battle_asks_only_that_units_cards_against_its_creature(client):
+    sign_in(client)
+    finish(client, 'py.lists', 'py.indexing')
+    s = client.get('/api/review?unit=py.u04').json()
+    assert s['creature']['unit'] == 'py.u04' and s['creature']['name'] == 'Shelfmole'
+    assert s['cards'] and all(c['lesson'] in ('py.lists', 'py.indexing') for c in s['cards'])
+    # A unit with nothing finished yet has no cards and no creature, and says so.
+    empty = client.get('/api/review?unit=py.u06').json()
+    assert empty['cards'] == [] and empty['creature'] is None and empty['unlocked'] is False
+    # Without a unit, every finished lesson can be asked, as before.
+    assert {c['lesson'] for c in client.get('/api/review').json()['cards']} <= {'py.lists', 'py.indexing'}
+    assert client.get('/api/review?unit=../etc').status_code == 422

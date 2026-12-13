@@ -9,8 +9,11 @@ import goals from '../../backend/tests/fixtures/goals_v1.json';
 type Result = {correct: boolean; why: string; back_in_days: number; answer?: number; lines?: string[]};
 const RESULTS = recorded.results as unknown as Record<string, {right: Result; wrong: Result; answer: number | null; lines: string[] | null}>;
 
-async function mockApi(page: Page, {role = 'student' as string | null, session = recorded.session as unknown, insights = [] as unknown[]} = {}) {
+async function mockApi(page: Page, {role = 'student' as string | null, session = recorded.session as unknown, insights = [] as unknown[], starter = 'wick' as string | null} = {}) {
+ if (starter) await page.addInitScript(id => localStorage.setItem('arena.starter', id), starter);
  const posted: {path: string; body: Record<string, unknown>}[] = [];
+ // Bond points as the server would count them (backend/tests/test_review.py proves the real counting).
+ const bonds: Record<string, number> = {...((session as {bonds?: Record<string, number>}).bonds ?? {})};
  await page.route('**/api/**', async route => {
   const req = route.request(), where = new URL(req.url()).pathname;
   let status = 200, json: unknown = {};
@@ -30,6 +33,12 @@ async function mockApi(page: Page, {role = 'student' as string | null, session =
    const r = RESULTS[body.card_id];
    const right = r.lines ? JSON.stringify(body.lines) === JSON.stringify(r.lines) : body.choice === r.answer;
    json = right ? r.right : r.wrong;
+   if (body.companion) {
+    // In front: 2 points; the rest of the team (Pip and Wick here, as nothing is tamed): 1.
+    const team = [body.companion, ...['pip', 'wick'].filter(c => c !== body.companion)];
+    if (right) team.forEach(c => { bonds[c] = (bonds[c] ?? 0) + (c === body.companion ? 2 : 1); });
+    json = {...(json as object), bond: {companion: body.companion, points: bonds[body.companion]}, bonds: Object.fromEntries(team.map(c => [c, bonds[c] ?? 0]))};
+   }
   } else if (where === '/api/insights') { posted.push({path: where, body: req.postDataJSON()}); json = {insights}; }
   else if (where === '/api/check') json = {passed: false, result: 'needs_work', feedback: 'For three items, line 1 should be "3".', rule: 'py.lists.case.three', assessment: 'browser_tests', cases: [], failed: {reason: 'wrong_output'}};
   await route.fulfill({status, contentType: 'application/json', body: JSON.stringify(json)});
@@ -48,7 +57,7 @@ test.afterEach(async ({page}) => { expect(violations.get(page)).toEqual([]); });
 const cards = recorded.session.cards;
 const card = (page: Page) => page.getByRole('article');
 const option = (i: number, n: number) => (cards[i] as unknown as {options: string[]}).options[n];
-const KINDS: Record<string, string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug'};
+const KINDS: Record<string, string> = {predict: 'Predict', trace: 'Trace', order: 'Arrange the lines', bug: 'Spot the bug', fill: 'Fill the blank'};
 const moves = (page: Page) => page.getByRole('group', {name: 'Choose your move'});
 async function strike(page: Page) { await moves(page).getByRole('button', {name: /^Strike/}).click(); }
 async function answerRight(page: Page, i: number) {
@@ -73,7 +82,8 @@ test('a whole session: every right answer lands a hit, and the creature is tamed
  await expect(page.getByRole('status').filter({hasText: 'down before it can move'})).toBeVisible();
  await expect(page.getByRole('img', {name: 'The Shelfmole, tamed'})).toBeVisible();
  // Only the card id and the choice are sent; answers come back from the server.
- expect(posted.map(p => Object.keys(p.body).sort())).toEqual(Array(5).fill(['card_id', 'choice']));
+ expect(posted.map(p => Object.keys(p.body).sort())).toEqual(Array(5).fill(['card_id', 'choice', 'companion', 'team']));
+ expect(posted.map(p => p.body.companion)).toEqual(Array(5).fill('pip'));
 });
 
 test('a wrong answer explains why, comes back once at the end, and can still win the round', async ({page}) => {
@@ -84,7 +94,7 @@ test('a wrong answer explains why, comes back once at the end, and can still win
  await card(page).getByRole('button', {name: option(0, (first.answer! + 1) % 3), exact: true}).click();
  await expect(page.getByRole('status').filter({hasText: 'Not this time.'})).toContainText(first.wrong.why);
  await expect(card(page).locator('.tile.right')).toHaveCount(1);
- await expect(page.getByRole('status').filter({hasText: 'spell misses'})).toBeVisible();
+ await expect(page.getByRole('status').filter({hasText: 'strike misses'})).toBeVisible();
  await page.getByRole('button', {name: 'Next turn'}).click();
  for (let i = 1; i < cards.length; i++) { await answerRight(page, i); await page.getByRole('button', {name: 'Next turn'}).click(); }
  await strike(page);
@@ -120,16 +130,17 @@ test('the battle: the next move is shown, Ward needs no question, and two hits i
  await page.goto('/practice');
  const intent = page.getByLabel('Next move of the Shelfmole'), story = page.locator('.battle-story');
  const pip = (hp: number) => page.getByRole('progressbar', {name: `Pip: ${hp} of 100 health`});
- // The Shelfmole (py.u04) fights to the rhythm rest, strike, heavy.
+ // The Shelfmole (py.u04) fights to the rhythm rest, Drawer Slam (its Shatter), heavy.
  await expect(intent).toContainText('Catching its breath');
  const signature = moves(page).getByRole('button', {name: /^Thorn Halo/});
  await expect(signature).toBeDisabled();
  await answerRight(page, 0);
  await expect(story).toHaveText('Pip lands a hit: 20 damage. The Shelfmole catches its breath.');
  await page.getByRole('button', {name: 'Next turn'}).click();
- await expect(intent).toContainText('Quick hit');
+ await expect(intent).toContainText('Drawer Slam');
+ await expect(intent).toContainText('Breaks any halo or veil');
  await answerRight(page, 1);
- await expect(story).toHaveText('Pip lands a hit: 20 damage. The Shelfmole’s quick hit: 10 taken.');
+ await expect(story).toHaveText('Pip lands a hit: 20 damage. The Shelfmole’s Drawer Slam: 10 taken.');
  await expect(pip(90)).toBeVisible();
  await page.getByRole('button', {name: 'Next turn'}).click();
  // A heavy blow is next: ward. No question is asked and nothing is sent.
@@ -146,8 +157,9 @@ test('the battle: the next move is shown, Ward needs no question, and two hits i
  await page.getByRole('button', {name: 'Next turn'}).click();
  await expect(signature).toBeDisabled();
  await answerRight(page, 3);
- await expect(story).toHaveText('Pip lands a hit: 20 damage. The halo blocks the Shelfmole’s quick hit.');
- await expect(pip(84)).toBeVisible();
+ // Drawer Slam is a Shatter: it breaks the halo instead of being blocked by it.
+ await expect(story).toHaveText('Pip lands a hit: 20 damage. The Shelfmole’s Drawer Slam shatters the guard: 10 taken.');
+ await expect(pip(74)).toBeVisible();
 });
 
 test('swapping: Wick is Ember, strong against the Grove Shelfmole, and steps in for the next blow', async ({page}) => {
@@ -159,9 +171,9 @@ test('swapping: Wick is Ember, strong against the Grove Shelfmole, and steps in 
  await expect(story).toHaveText('Pip steps back and Wick steps in. The Shelfmole catches its breath.');
  await expect(page.getByRole('img', {name: /^Wick, a walking clay kiln/})).toBeVisible();
  await expect(page.getByLabel('Next move of the Shelfmole')).toContainText('Wick is strong here');
- // A strong matchup: one right answer fills the charge, and the quick hit lands softer (10 becomes 8).
+ // A strong matchup: one right answer fills the charge, and the Drawer Slam lands softer (10 becomes 8).
  await answerRight(page, 0);
- await expect(story).toHaveText('Wick lands a hit: 20 damage. It’s strong against the Shelfmole: extra charge. The Shelfmole’s quick hit: 8 taken.');
+ await expect(story).toHaveText('Wick lands a hit: 20 damage. It’s strong against the Shelfmole: extra charge. The Shelfmole’s Drawer Slam: 8 taken.');
  await page.getByRole('button', {name: 'Next turn'}).click();
  await expect(moves(page).getByRole('button', {name: /^Kiln Veil/})).toBeEnabled();
 });
@@ -174,28 +186,73 @@ function fakeWorker(outputs: string[]) {
   self.postMessage({type: 'done'}); };`;
 }
 
-test('Spellcraft: a spell that does not pass costs no turn and says which case is off; one that passes heals and charges', async ({page}) => {
+test('Spellcraft: a spell that does not pass costs no turn and says which case is off; one that passes takes hold with its own effect', async ({page}) => {
  const posted = await mockApi(page);
- let outputs = ['12', '7', '0'];
+ let outputs = ['3', '2', '0'];
  await page.route('**/python-worker.js', route => route.fulfill({contentType: 'text/javascript', body: fakeWorker(outputs)}));
+ // The spell is one of the unit's own, varied by the day: on an even day the Shelfmole's (unit 4) is Mirror mist.
+ await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
  await page.goto('/practice');
- // The Shelfmole is unit 4, so the spell uses a loop.
+ await expect(moves(page).getByRole('button', {name: /^Spellcraft: Mirror mist/})).toContainText('Mist: The next 3 attacks are halved');
  await moves(page).getByRole('button', {name: /^Spellcraft/}).click();
- const spell = page.getByRole('article', {name: 'Rising tide'});
- await expect(spell).toContainText('It is cast when it passes: 3 waves; 5 waves; 1 wave.');
- await spell.getByLabel('Your spell, in Python').fill('waves = int(input())\nprint(sum(range(1, waves + 1)))');
- outputs = ['6', '14', '1'];
+ const spell = page.getByRole('article', {name: 'Mirror mist'});
+ await expect(spell).toContainText('It is cast when it passes: 4 runes: fire, leaf, fire, tide; 2 runes: leaf, leaf; no runes.');
+ await spell.getByLabel('Your spell, in Python').fill('count = int(input())\nprint(len(set(input() for _ in range(count))))');
  await spell.getByRole('button', {name: 'Cast the spell'}).click();
  await expect(spell.getByRole('status')).toContainText('Not yet. No turn was spent.');
- await expect(spell.getByRole('status')).toContainText('Printed 14, but the spell needs 15.');
+ await expect(spell.getByRole('status')).toContainText('Printed 2, but the spell needs 1.');
  await expect(page.locator('.battle-story')).toHaveText('The Shelfmole steps into the ring.');
- outputs = ['6', '15', '1'];
+ outputs = ['3', '1', '0'];
  await spell.getByRole('button', {name: 'Cast the spell'}).click();
- await expect(page.locator('.battle-story')).toHaveText('The spell takes hold: the team heals 0 in all, and the charge is full. The Shelfmole catches its breath.');
+ await expect(page.locator('.battle-story')).toHaveText('The spell takes hold: a mist will halve the next attacks, and the charge is full. The Shelfmole catches its breath.');
+ await expect(page.getByText('Guarded by a veil (3 left)')).toBeVisible();
+ // The spellbook shows the Shelfmole's spells as learned.
+ await expect(page.getByRole('region', {name: 'Your spellbook'}).getByText('Mirror mist')).toBeVisible();
  await expect(moves(page).getByRole('button', {name: /^Spellcraft/})).toBeDisabled();
  await expect(moves(page).getByRole('button', {name: /^Thorn Halo/})).toBeEnabled();
  // Nothing about a spell goes to the API.
  expect(posted).toEqual([]);
+});
+
+test('before the first battle, the learner picks a starter; it joins Pip and is kept', async ({page}) => {
+ await mockApi(page, {starter: null});
+ await page.goto('/practice');
+ await expect(page.getByRole('heading', {level: 1, name: 'Choose your starter'})).toBeVisible();
+ await expect(page.getByRole('button', {name: /^Choose /})).toHaveCount(3);
+ await page.getByRole('button', {name: 'Choose Nori'}).click();
+ await expect(page.getByRole('heading', {level: 1, name: 'Tame the Shelfmole'})).toBeVisible();
+ await expect(page.getByRole('group', {name: 'Your team'}).getByText('Nori', {exact: true})).toBeVisible();
+ await expect(page.getByRole('group', {name: 'Your team'}).getByText('Wick', {exact: true})).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByRole('heading', {level: 1, name: 'Tame the Shelfmole'})).toBeVisible();
+ expect(await page.evaluate(() => localStorage.getItem('arena.starter'))).toBe('nori');
+});
+
+test('bond: a right answer grows the bond of the companion in front, and a new level is announced', async ({page}) => {
+ await mockApi(page, {session: {...recorded.session, bonds: {pip: 4, wick: 0, nori: 0, quill: 0}}});
+ await page.goto('/practice');
+ await expect(page.getByRole('progressbar', {name: "Pip's bond: New friend, 4 of 6 to Curious"})).toBeVisible();
+ await answerRight(page, 0);
+ await expect(page.getByText("Pip's bond grew. Pip is now Curious! New from the next battle: Steady.")).toBeVisible();
+ await expect(page.getByRole('progressbar', {name: "Pip's bond: Curious, 0 of 14 to Friendly"})).toBeVisible();
+ // Wick was behind Pip, so its bond grew by half.
+ await expect(page.getByRole('progressbar', {name: "Wick's bond: New friend, 1 of 6 to Curious"})).toBeVisible();
+ await page.getByRole('button', {name: 'Next turn'}).click();
+ await answerRight(page, 1);
+ await expect(page.locator('.bond-grew').filter({hasText: /Pip's bond grew\. The rest of the team grew a little too\.$/})).toBeVisible();
+ await expect(page.getByRole('progressbar', {name: "Pip's bond: Curious, 2 of 14 to Friendly"})).toBeVisible();
+});
+
+test("bond: hearts show each companion's level in battle, and the levels and perks are explained", async ({page}) => {
+ await mockApi(page, {session: {...recorded.session, bonds: {pip: 20, wick: 72, nori: 0, quill: 0}}});
+ await page.goto('/practice');
+ await expect(page.locator('.pip-side').getByText('Bond: Friendly')).toBeAttached();
+ const team = page.getByRole('group', {name: 'Your team'});
+ await expect(team.getByText('Bond: Bonded')).toBeAttached();
+ await expect(page.getByRole('progressbar', {name: "Wick's bond: Bonded, the highest level"})).toBeVisible();
+ await expect(page.getByText('Steady · Tough it out', {exact: true})).toBeVisible();
+ await page.getByText('What bond does').click();
+ await expect(page.getByText('Once a battle, holds on with 1 HP after a hit that would knock it out.')).toBeVisible();
 });
 
 test('before any lesson is finished, the arena says how to unlock it', async ({page}) => {
@@ -257,4 +314,28 @@ test.describe('axe', () => {
    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
  }
+});
+
+test('evolution: at Friendly, Pip takes its second look, Briarpip, and every battle number stays the same', async ({page}) => {
+ await mockApi(page, {session: {...recorded.session, bonds: {pip: 18, wick: 0, nori: 0, quill: 0}}});
+ await page.goto('/practice');
+ await expect(page.getByText('Evolves into Briarpip at Friendly').first()).toBeVisible();
+ await answerRight(page, 0);
+ await expect(page.getByText('Pip is evolving into Briarpip!')).toBeVisible();
+ await expect(page.getByText('Health and moves stay the same.')).toBeVisible();
+ await expect(page.locator('.evolve-card img.to')).toHaveAttribute('src', '/battle/evo/pip-2.svg');
+ // The battle in progress keeps Pip's first look; the collection shows the new one.
+ await expect(page.locator('.collection.companions li.has img').first()).toHaveAttribute('src', '/battle/evo/pip-2.svg');
+});
+
+test('a fill-the-blank card marks the gap in the code, and a right piece lands a hit', async ({page}) => {
+ const fill = {id: 'py.lists.review.fill', lesson: 'py.lists', kind: 'fill', prompt: 'Fill the blank so it prints the last item: lantern', code: 'bag = ["map", "key", "lantern"]\nprint(bag[____])', options: ['-1', '3', '1']};
+ await mockApi(page, {session: {...recorded.session, cards: [fill]}});
+ await page.route('**/api/review/answer', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({correct: true, why: 'Index -1 counts from the end.', back_in_days: 1, answer: 0})}));
+ await page.goto('/practice');
+ await strike(page);
+ await expect(card(page).getByText('Strike · Fill the blank · 1 of 1')).toBeVisible();
+ await expect(card(page).locator('mark.code-blank')).toHaveText('____');
+ await card(page).getByRole('button', {name: '-1', exact: true}).click();
+ await expect(page.getByText('A hit! Index -1 counts from the end.')).toBeVisible();
 });
