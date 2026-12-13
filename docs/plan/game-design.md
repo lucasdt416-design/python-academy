@@ -37,6 +37,8 @@ Prodigy wraps maths practice in a monster-collecting RPG. Python Academy does th
 
 **Kit is the rival** (`app/rival.ts`): another of Moss's apprentices, one step ahead and loud about it. She waits in every town where you have finished a lesson and challenges you to a friendly trainer battle against her companion Embi, with the same review questions as any fight. Beating her gives no XP and no items. It moves the story on instead: over the twelve towns she goes from showing off to cheering you on, and her Embi evolves with her (looks only). Each town's win is said once. **Hushwarden boss fights** now open inside Play mode too, with your avatar on your side of the fight.
 
+**The finale** waits at the Quiet Archive once the last town is restored: the Hush itself (`art/sculpt/creatures.py` `hush`), everything Corvane paused, risen from the shuffled cards. Corvane, Kit, Moss and Pip all come to help, and the fight asks review questions from every town at once. Winning plays the ending once; after that it can be fought again for practice. Like every other fight, it gives no XP or items.
+
 ## 3. Why a lesson is a battle
 
 A Prodigy question takes ten seconds; writing a program takes minutes. Cutting programs into quiz questions would stop it being a programming course, and timers are against the teaching rules. So the long part becomes the big moment: reading, the example, the prediction and the small change are the quick hits, and the program the learner writes is the charged finishing spell (#90). The quick, Prodigy-paced loop lives in the arena, where review cards are ten-second questions.

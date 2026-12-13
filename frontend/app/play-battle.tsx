@@ -23,8 +23,11 @@ function readStarter(): CompanionId | null {
 /** A trainer battle: the foe is a person's companion, not a Hushed creature. */
 export type Rival = {name: string; companion: CompanionId; level: number; look: Avatar};
 
-export default function BattleScreen({unit, wild, look, student, rival, onExit}: {unit: string; wild: boolean; look: Avatar; student: boolean; rival?: Rival; onExit: (won: boolean) => void}) {
- const name = rival ? formName(rival.companion, rival.level) : CREATURE_NAMES[unit] ?? 'creature';
+/** The finale (the Quiet Archive): the Hush itself, fought with review questions from every town at once. */
+const HUSH = {name: 'Hush', picture: '/battle/creatures/hush.svg'};
+
+export default function BattleScreen({unit, wild, look, student, rival, finale = false, onExit}: {unit: string; wild: boolean; look: Avatar; student: boolean; rival?: Rival; finale?: boolean; onExit: (won: boolean) => void}) {
+ const name = finale ? HUSH.name : rival ? formName(rival.companion, rival.level) : CREATURE_NAMES[unit] ?? 'creature';
  const [session, setSession] = useState<Session | null>(null), [error, setError] = useState('');
  const [battle, setBattle] = useState<Battle | null>(null), [queue, setQueue] = useState<Card[]>([]), [retried, setRetried] = useState<Set<string>>(new Set());
  const [phase, setPhase] = useState<Phase>('intro'), [move, setMove] = useState<Move>('strike'), [result, setResult] = useState<Result | null>(null), [choice, setChoice] = useState<number | null>(null);
@@ -35,13 +38,13 @@ export default function BattleScreen({unit, wild, look, student, rival, onExit}:
 
  useEffect(() => {
   if (!student) { setError('Sign in as a learner to battle: your answers are what make the moves land.'); return; }
-  fetch(`/api/review?unit=${encodeURIComponent(unit)}`).then(async r => { if (!r.ok) throw Error('The battle could not start. Please try again.'); return r.json(); }).then((s: Session) => {
+  fetch(finale ? '/api/review' : `/api/review?unit=${encodeURIComponent(unit)}`).then(async r => { if (!r.ok) throw Error('The battle could not start. Please try again.'); return r.json(); }).then((s: Session) => {
    setSession(s); setQueue(s.cards); setBonds(s.bonds ?? {});
    const team = teamFor(s.tamed.length, giftsIn(readJournal()), readStarter());
    setBattle(startBattle(s.cards.length, unit, team, s.bonds ?? {}));
-   setStory(s.cards.length ? (rival ? `${rival.name} sends out ${name}!` : wild ? `A wild ${name} leaps out of the grass!` : `The ${name} steps up to fight.`) : `The ${name} slips away: you have no questions for this region yet. Finish one of its lessons first.`);
+   setStory(s.cards.length ? (finale ? 'The Hush rises from the shuffled cards!' : rival ? `${rival.name} sends out ${name}!` : wild ? `A wild ${name} leaps out of the grass!` : `The ${name} steps up to fight.`) : `The ${name} slips away: you have no questions for this region yet. Finish one of its lessons first.`);
   }).catch(e => setError((e as Error).message));
- }, [unit, wild, name, student, rival]);
+ }, [unit, wild, name, student, rival, finale]);
  // Battle music while the fight is open (only if the learner turned sound on); the world's tune comes back after.
  useEffect(() => { playMusic(1); return () => playMusic(0); }, []);
  // Keep focus inside the battle: the panel takes it whenever its contents change.
@@ -53,7 +56,7 @@ export default function BattleScreen({unit, wild, look, student, rival, onExit}:
  function play(m: Move, right: boolean | null, swapTo?: number) {
   if (!battle) return;
   const {battle: after, report} = takeTurn(battle, m, right, swapTo);
-  setBattle(after); setFx({turn: after.turn, r: report}); setStory(turnStory(report, name, after.result === 'won', rival ? '' : unit));
+  setBattle(after); setFx({turn: after.turn, r: report}); setStory(turnStory(report, finale ? 'Hush' : name, after.result === 'won', rival || finale ? '' : unit));
   return after;
  }
  async function answer(payload: {choice?: number; lines?: string[]}) {
@@ -117,6 +120,7 @@ export default function BattleScreen({unit, wild, look, student, rival, onExit}:
    </div>
    <div className={'pb-foe' + (rival ? ' rival' : '')}><TurnFx fx={fx} side="foe"/>{rival
     ? <><AvatarPicture avatar={rival.look} label={false} flip className="pb-rival"/><img key={`foe${fx?.turn ?? 0}`} className={'pb-foe-buddy sprite' + (fx && fx.r.dealt > 0 ? ' ouch' : '')} src={spriteOf(rival.companion, rival.level)} alt={`${rival.name}'s ${name}`}/></>
+    : finale ? <img className={'creature pb-hush' + (won ? ' stilled' : '') + (fx && fx.r.dealt > 0 ? ' ouch' : '')} src={HUSH.picture} alt={won ? 'The Hush, stilled' : 'The Hush'}/>
     : <CreaturePicture unit={unit} hurt={hurt} hush={Math.ceil(4 * battle.foe / (battle.foeMax || 1))} tamed={won} label={`The ${name}${won ? ', free of the Hush' : ''}`}/>}</div>
    <div className="pb-mine">
     <TurnFx fx={fx} side="me"/>
@@ -137,7 +141,7 @@ export default function BattleScreen({unit, wild, look, student, rival, onExit}:
     <button type="button" className="pb-move run" onClick={() => onExit(battle?.result === 'won')}>Run</button></div>}
 
    {phase === 'menu' && !over && <>
-    <p className="pb-intent"><span>Its next move:</span> <strong>{rival ? INTENT_TEXT[intent].name : intentName(unit, intent)}</strong> · {INTENT_TEXT[intent].detail}{fit ? ` ${me.name} is ${fit} here.` : ''}</p>
+    <p className="pb-intent"><span>Its next move:</span> <strong>{rival || finale ? INTENT_TEXT[intent].name : intentName(unit, intent)}</strong> · {INTENT_TEXT[intent].detail}{fit ? ` ${me.name} is ${fit} here.` : ''}</p>
     <div className="pb-menu" role="group" aria-label="Choose your move">
      <button type="button" className="pb-move attack" onClick={() => act('strike')}><strong>Attack</strong><small>Answer a question to hit</small></button>
      <button type="button" className="pb-move special" disabled={!canUse(battle, 'signature')} onClick={() => act('signature')}><strong>{me.signature.name}</strong><small>{canUse(battle, 'signature') ? me.signature.detail : 'Two right answers in a row ready it'}</small></button>
@@ -165,8 +169,8 @@ export default function BattleScreen({unit, wild, look, student, rival, onExit}:
    </article>}
 
    {(phase === 'over' || (over && phase === 'menu')) && <div className="pb-over">
-    <h3>{rival ? (won ? `You beat ${rival.name}!` : battle.result === 'fainted' ? 'Your team needs a rest.' : `${rival.name} calls it a draw.`) : won ? `You freed the ${name}!` : battle.result === 'fainted' ? 'Your team needs a rest.' : card ? '' : `The ${name} got away.`}</h3>
-    <p>{rival ? (won ? 'A friendly win: your answers still count toward taming this region\'s creature.' : 'Nothing is lost: the questions you missed come back tomorrow.') : won ? 'Its colour is back. Answer its region\'s questions right five times across battles and it joins your collection.' : 'Nothing is lost: the questions you missed come back tomorrow.'}</p>
+    <h3>{finale ? (won ? 'You stilled the Hush!' : battle.result === 'fainted' ? 'Your team needs a rest.' : 'The Hush sinks back into the cards, for now.') : rival ? (won ? `You beat ${rival.name}!` : battle.result === 'fainted' ? 'Your team needs a rest.' : `${rival.name} calls it a draw.`) : won ? `You freed the ${name}!` : battle.result === 'fainted' ? 'Your team needs a rest.' : card ? '' : `The ${name} got away.`}</h3>
+    <p>{finale ? (won ? 'Every card is back in order. The archipelago is awake.' : 'Nothing is lost: practise in the towns, then come back. The Hush will wait.') : rival ? (won ? 'A friendly win: your answers still count toward taming this region\'s creature.' : 'Nothing is lost: the questions you missed come back tomorrow.') : won ? 'Its colour is back. Answer its region\'s questions right five times across battles and it joins your collection.' : 'Nothing is lost: the questions you missed come back tomorrow.'}</p>
     <button type="button" className="btn primary" onClick={() => onExit(battle?.result === 'won')}>Back to the world</button>
    </div>}
   </div>

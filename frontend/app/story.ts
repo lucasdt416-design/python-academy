@@ -282,6 +282,25 @@ export const ARCHIVE = {
  ] as Line[],
 };
 
+/** The finale at the Quiet Archive: the Hush itself rises from the shuffled cards, and everyone the
+ * learner has met comes to help. Fought with review questions from every town at once. */
+export const FINALE = {
+ before: [
+  {who: 'narrator', text: 'The sorted cards begin to glow. Then every card still out of order lifts off the floor at once, and folds into a shape.'},
+  {who: 'corvane', text: 'That is the Hush. Not a spell I cast: everything I paused, all of it, holding its breath. It does not want to be woken.'},
+  {who: 'kit', text: 'Told you I was coming. Embi, front and centre! We’ve got your back, apprentice.'},
+  {who: 'moss', text: 'Everything you learned in every town is in your hands now. One question at a time, just like the first lamp.'},
+  {who: 'pip', text: 'Ready when you are! Let’s wake them all up.'},
+ ] as Line[],
+ after: [
+  {who: 'narrator', text: 'The last card settles into place. All across the archipelago, lamps flicker on, bells ring, and the creatures shake the grey off their backs.'},
+  {who: 'corvane', text: 'You did what I couldn’t. You woke them properly. Tested. I will help keep it that way, if the islands will have me.'},
+  {who: 'kit', text: 'Okay. Fine. You’re the best apprentice Moss ever had. Second best is still pretty good, right?'},
+  {who: 'moss', text: 'I knew it the day you lit that first lamp. The archipelago is awake, and so are you: you can program. Keep going: there are always more islands.'},
+  {who: 'pip', text: 'We did it! We did it! Where shall we go next?'},
+ ] as Line[],
+};
+
 /** One line of story for each lesson, shown above its first card. Keyed by lesson id. */
 export const LESSON_BEATS: Record<string, string> = {
  // Unit 1, Firstlight Village

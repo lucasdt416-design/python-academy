@@ -384,6 +384,42 @@ def bisquid(c, f):
     mouth(c, 23, 26 + b, 'small', colour='#0e2a5a')
 
 
+# ---------- finale: The Hush, everything Corvane paused, risen from the shuffled cards of the Archive
+HUSH_M = {'hush': Material(['#1c1830', '#2e2850', '#463e72', '#655d9a', '#8e86c4'], '#0c0a1a'),
+          'hood': Material(['#141026', '#221d3e', '#352f5e', '#4e4784', '#7069a8'], '#08060f'),
+          'card': Material(['#9a92ae', '#c8c0d8', '#e6e0ee', '#f6f2fa', '#ffffff'], '#3a3458'),
+          'cardd': mat('#8a82a8', 0.6)}
+
+
+def hush(c, f):
+    b = f
+    # a hooded cloak of static, peaked at the top, wide at the shoulders, frayed into wisps at the bottom
+    cloak = c.poly_mask([(21, 1 + b), (31, 8 + b), (40, 22 + b), (44, 38), (5, 38), (9, 20 + b)]) | c.ellipse_mask(25, 26 + b, 17.0, 12.0)
+    c.blob('hush', cloak, bulge=1.1)
+    # the hood's shadow, where the face hangs in the dark
+    face = c.ellipse_mask(22, 19 + b, 10.5, 8.5)
+    c.decal('hood', face & cloak, tone=0)
+    for k, x in enumerate((7, 13, 19, 25, 31, 37, 42)):
+        c.stroke('hush', [(x, 36), (x - 1 + (f if k % 2 else -f), 41), (x + (1 if k % 2 else -1), 46)], 2.4, 0.4)
+    # long arms reaching out toward the foe, fingers spread
+    c.stroke('hush', [(12, 27 + b), (6, 31 + b), (2, 28 + b)], 3.0, 1.4)
+    for (dx, dy) in ((-2, -3), (-3, 0), (-2, 2)):
+        c.stroke('hush', [(2, 28 + b), (2 + dx, 28 + b + dy)], 0.8, 0.5)
+    c.stroke('hush', [(37, 28 + b), (43, 32 + b), (46, 29 + b)], 2.8, 1.3)
+    # hollow eyes and a jagged grin that glow pale in the hood
+    big_eye(c, 17, 18 + b, 3.4, 3.8, iris='#cbbcff', style='fierce', facing=-1, glint='#ffffff', lid='#08060f')
+    big_eye(c, 27, 18 + b, 3.2, 3.6, iris='#cbbcff', style='fierce', facing=-1, glint='#ffffff', lid='#08060f')
+    c.pixels(15, 24 + b, ['#.#.#.#.#.#.#', '.#.#.#.#.#.#.'], {'#': '#e8e2ff'})
+    # paused cards circling it, caught mid-flutter
+    for (x, y, tilt) in ((2, 7 - f, 0), (40, 4 + f, 1), (42, 16 - f, 0), (0, 16 + f, 1), (33, 0 + f, 0)):
+        card = c.poly_mask([(x, y + tilt), (x + 5, y), (x + 5 + tilt, y + 6), (x + tilt, y + 6 + tilt)])
+        c.paint(card, 'card', line=True)
+        c.decal('cardd', c.stroke_mask([(x + 1, y + 2 + tilt), (x + 4, y + 2)], 0.35) & card, tone=1)
+        c.decal('cardd', c.stroke_mask([(x + 1, y + 4 + tilt), (x + 4, y + 4)], 0.35) & card, tone=1)
+    for (x, y) in ((12, 3 + f), (38, 12 - f), (8, 34 - f)):
+        c.px(x, y, '#d8ccff')
+
+
 SPECS = [
     ('py.u01', 'Inkwisp', 'Inkwisp, a mischievous ink spirit curling out of a glass ink bottle, crackling with static', inkwisp, INK_M),
     ('py.u02', 'Forkfin', 'Forkfin, a round shoal fish whose tail splits three ways, like an if, an elif and an else', forkfin, FORK_M),
@@ -398,6 +434,7 @@ SPECS = [
     ('py.u11', 'Tesserstag', 'Tesserstag, a stag forged from separate metal plates bolted together around a glowing core', tesserstag, TESS_M),
     ('py.u12', 'Archwarden', 'Archwarden, a walking stone arch held together by its keystone eye', archwarden, ARCH_M),
     ('cs.u01', 'Flickerray', 'Flickerray, a storm ray whose eight wing spots flick on and off like bits', flickerray, RAY_M),
+    ('hush', 'The Hush', 'The Hush, a hunched cloak of grey-violet static with hollow pale eyes, paused cards circling it', hush, HUSH_M),
     ('cs.u03', 'Bisquid', 'Bisquid, a squid split down the middle, one half lit and one half dark, that finds things by halving', bisquid, SQUID_M),
 ]
 

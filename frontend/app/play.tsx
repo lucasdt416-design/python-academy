@@ -16,7 +16,7 @@ import {WALK} from './world-walk';
 import {ARCHIVE_SPOT, PLACES, SPOTS} from './world';
 import {lessonHref, useAccount, useCatalog, type Unit} from './catalog-data';
 import {CREATURE_NAMES} from './creatures';
-import {regionFor, ARCHIVE, SPEAKERS, type SpeakerId} from './story';
+import {regionFor, ARCHIVE, FINALE, SPEAKERS, type SpeakerId} from './story';
 import RegionPeople from './npc-talk';
 import {NPCS, peopleIn, questStatus, questsFor, readJournal, recordMastery, type Journal, type NpcId} from './sidequests';
 import BattleScreen from './play-battle';
@@ -158,7 +158,7 @@ export default function Play() {
  const root = useRef<HTMLDivElement>(null), map = useRef<HTMLDivElement>(null), me = useRef<HTMLDivElement>(null), buddy = useRef<HTMLImageElement>(null);
  const [scale, setScale] = useState(6), [mounted, setMounted] = useState(false);
  const [region, setRegion] = useState(0), [near, setNear] = useState<Thing | null>(null), [open, setOpen] = useState<Thing | null>(null);
- const [battle, setBattle] = useState<{unit: string; wild: boolean; rival?: number} | null>(null), [flash, setFlash] = useState(false), [toast, setToast] = useState('');
+ const [battle, setBattle] = useState<{unit: string; wild: boolean; rival?: number; finale?: boolean} | null>(null), [flash, setFlash] = useState(false), [toast, setToast] = useState('');
  const [sound, setSound] = useState(false);
  useEffect(() => { setSound(soundOn()); if (soundOn()) playMusic(0); return () => stopMusic(); }, []);
  const [travel, setTravel] = useState(false), [faceLeft, setFaceLeft] = useState(false), [teamOpen, setTeamOpen] = useState(false);
@@ -166,7 +166,8 @@ export default function Play() {
 
  const studied = useCallback((i: number) => !!units[i] && units[i].lessons.some(l => done.includes(l.id)), [units, done]);
   // Kit, the rival, waits in each town where the learner has finished a lesson, until they beat her there.
- const [rivalBeat, setRivalBeat] = useState(0);
+ const [rivalBeat, setRivalBeat] = useState(0), [stilled, setStilled] = useState(false);
+ useEffect(() => setStilled(readSeen().includes('finale')), []);
  const rivals = useMemo(() => !student ? [] : ALL_SPOTS.slice(0, SPOTS.length).flatMap(([sx, sy], i) => {
   if (!units[i] || !charted(i, units, done) || !units[i].lessons.some(l => done.includes(l.id)) || readSeen().includes(rivalSeenId(i))) return [];
   const spot = RIVAL_SPOTS.find(([ox, oy]) => walkable(sx + ox, sy + oy + 1)) ?? RIVAL_SPOTS[0];
@@ -343,7 +344,8 @@ export default function Play() {
       <p>Moss hasn't charted this town yet. Finish a lesson in {PLACES[open.region - 1]} and he'll add it to your map.</p>
       <button type="button" className="btn" onClick={() => setOpen(null)} autoFocus>Back to the world</button></>
      : open.kind === 'shrine' ? <Shrine i={open.region} unit={unitOf(open.region)} state={stateOf(unitOf(open.region), done, open.region, units)} student={student} done={done} studied={studied(open.region)}
-      onBattle={unit => { setOpen(null); startBattle(unit, false); }} onLesson={id => { setOpen(null); setLesson(id); }} onBoss={id => { setOpen(null); setBoss(id); }} onClose={() => setOpen(null)}/>
+      onBattle={unit => { setOpen(null); startBattle(unit, false); }} onLesson={id => { setOpen(null); setLesson(id); }} onBoss={id => { setOpen(null); setBoss(id); }} stilled={stilled}
+      onFinale={() => { setOpen(null); afterTalk.current = () => { sfx('encounter'); setFlash(true); window.setTimeout(() => { setFlash(false); setBattle({unit: units[SPOTS.length - 1]?.id ?? 'py.u12', wild: false, finale: true}); }, 450); }; setMentor(stilled ? [{who: 'pip', text: 'The Hush again? For practice? Let’s go!'}] : FINALE.before); }} onClose={() => setOpen(null)}/>
      : <><h2 id="play-dialog-title">{NPCS[open.npc]?.name}</h2>
       <RegionPeople unit={unitOf(open.region)?.id ?? ''} region={stateOf(unitOf(open.region), done, open.region, units)} journal={journal} first={open.npc}
        onMastered={q => setJournal(j => recordMastery(j, q.id))}/>
@@ -383,16 +385,17 @@ export default function Play() {
   </div>}
   {teamOpen && <TeamScreen student={student} journal={journal} onClose={() => setTeamOpen(false)}/>}
   {battle && <BattleScreen unit={battle.unit} wild={battle.wild} look={look} student={student}
-   rival={battle.rival === undefined ? undefined : {name: RIVAL.name, companion: RIVAL.companion, level: rivalLevel(battle.rival), look: RIVAL.look}}
+   rival={battle.rival === undefined ? undefined : {name: RIVAL.name, companion: RIVAL.companion, level: rivalLevel(battle.rival), look: RIVAL.look}} finale={!!battle.finale}
    onExit={won => {
     const r = battle.rival; setBattle(null); walked.current = -30;
+    if (battle.finale) { if (won && !stilled) { saveSeen([...new Set([...readSeen(), 'finale'])]); setStilled(true); setMentor(FINALE.after); sfx('fanfare'); } return; }
     if (r === undefined) return;
     if (won) { saveSeen([...new Set([...readSeen(), rivalSeenId(r)])]); setRivalBeat(n => n + 1); setMentor(beatenLines(r)); } else setMentor(lostLines());
    }}/>}
  </div>;
 }
 
-function Shrine({i, unit, state, student, done, studied, onBattle, onLesson, onBoss, onClose}: {i: number; unit?: Unit; state: RegionState; student: boolean; done: string[]; studied: boolean; onBattle: (unit: string) => void; onLesson: (lesson: string) => void; onBoss: (boss: string) => void; onClose: () => void}) {
+function Shrine({i, unit, state, student, done, studied, onBattle, onLesson, onBoss, onFinale, stilled, onClose}: {i: number; unit?: Unit; state: RegionState; student: boolean; done: string[]; studied: boolean; onBattle: (unit: string) => void; onLesson: (lesson: string) => void; onBoss: (boss: string) => void; onFinale: () => void; stilled: boolean; onClose: () => void}) {
  const archive = i === ALL_SPOTS.length - 1, story = unit ? regionFor(unit.id) : null;
  const next = unit?.lessons.find(l => !done.includes(l.id)), finished = unit ? unit.lessons.filter(l => done.includes(l.id)).length : 0;
  const creature = unit ? CREATURE_NAMES[unit.id] : undefined;
@@ -408,6 +411,9 @@ function Shrine({i, unit, state, student, done, studied, onBattle, onLesson, onB
     : <span className="muted">{student ? `Finish a lesson here and the ${creature} will fight you.` : `Sign in to battle the ${creature}.`}</span>)}
    {unit && !archive && state === 'done' && <button type="button" className="btn" onClick={() => onBoss(`${unit.id}.boss`)}>Face the Hushwarden</button>}
    {unit && !archive && state !== 'done' && state !== 'soon' && <span className="muted">Restore every lesson here and the town's Hushwarden comes out to fight.</span>}
+   {archive && state !== 'soon' && (student ? <button type="button" className="btn primary" onClick={onFinale}>{stilled ? 'Face the Hush again, for practice' : 'Face the Hush'}</button>
+    : <span className="muted">Sign in to face the Hush.</span>)}
+   {archive && stilled && <span className="muted">The Hush is stilled. The archipelago is awake.</span>}
    {archive && state !== 'soon' && <a className="btn" href="/world">Visit the Archive's people</a>}
    <button type="button" className="btn" onClick={onClose} autoFocus>Back to the world</button>
   </div>

@@ -316,3 +316,37 @@ test('Kit, the rival, challenges the learner in a town they have studied; beatin
  await expect(kit).toHaveCount(0);
  expect(await page.evaluate(() => localStorage.getItem('play.charted'))).toContain('rival:0');
 });
+
+test('with every town restored, the Quiet Archive holds the finale: the Hush, fought with questions from everywhere', async ({page}) => {
+ const ALL = units.catalog.courses.find(c => c.id === 'py')!.units.flatMap(u => u.lessons.map(l => l.id));
+ const seen = [...Array(13).keys()].flatMap(i => [`town:${i}`, `visited:${i}`, ...(i < 12 ? [`restored:${i}`, `rival:${i}`] : [])]);
+ await mock(page, ALL, [...seen, 'course:cs']);
+ const one = {...recorded.session, cards: recorded.session.cards.slice(0, 1)};
+ let asked = '';
+ await page.route(/\/api\/review(\?.*)?$/, r => { asked = new URL(r.request().url()).search; return r.fulfill({contentType: 'application/json', body: JSON.stringify(one)}); });
+ await page.goto('/play');
+ await dismissMoss(page, false);
+ await travelTo(page, /^The Quiet Archive/);
+ await page.keyboard.press('e');
+ await page.getByRole('button', {name: 'Face the Hush'}).click();
+ const talk = page.locator('.play-talk');
+ await expect(talk).toContainText('The sorted cards begin to glow');
+ const said: string[] = [];
+ while (await talk.count()) { said.push(await talk.locator('.talk-name').innerText()); await talk.getByRole('button').first().click(); }
+ expect(said.map(s => s.split(/\s/)[0])).toEqual(['The', 'Corvane', 'Kit', 'Moss', 'Pip']);
+ const fight = page.getByRole('dialog', {name: 'Battle: the Hush'});
+ await expect(fight).toContainText('The Hush rises from the shuffled cards!');
+ expect(asked).toBe('');   // every town's questions, not one unit's
+ await fight.getByRole('button', {name: 'Fight!'}).click();
+ await fight.getByRole('button', {name: /^Attack/}).click();
+ const card = one.cards[0] as unknown as {id: string; options: string[]};
+ await fight.getByRole('button', {name: card.options[RESULTS[card.id].answer!], exact: true}).click();
+ await fight.getByRole('button', {name: 'Continue'}).click();
+ await expect(fight.getByRole('heading', {name: 'You stilled the Hush!'})).toBeVisible();
+ await fight.getByRole('button', {name: 'Back to the world'}).click();
+ await expect(talk).toContainText('The last card settles into place');
+ while (await talk.count()) await talk.getByRole('button').first().click();
+ expect(await page.evaluate(() => localStorage.getItem('play.charted'))).toContain('finale');
+ await page.keyboard.press('e');
+ await expect(page.getByRole('button', {name: 'Face the Hush again, for practice'})).toBeVisible();
+});
