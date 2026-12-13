@@ -167,3 +167,22 @@ test('on Route 1, Trainer Bram sees you, walks up and challenges you; your lead 
  await expect(page.getByRole('dialog', {name: "Battle: Trainer Bram's Glint"})).toBeVisible();
  await expect(page.getByRole('dialog', {name: "Battle: Trainer Bram's Glint"})).toContainText('Trainer Bram wants to battle!');
 });
+
+const UNIT1 = ['hello', 'variables', 'input', 'choices', 'adventure'];
+test('the ferry takes you to the next town once you have studied: its story plays on arrival, and Kit waits there', async ({page}) => {
+ await mock(page, {completed: [...UNIT1, 'py.arithmetic'], save: {place: 'route1', x: 12, y: 2, dir: 'up', flags: ['woke', 'lab-intro', 'town-map'], starter: 'nori'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('route1:12,2:up');
+ await page.keyboard.press('z');
+ await expect(page.locator('.gw-talk')).toContainText('Where to, apprentice?');
+ await page.getByRole('button', {name: 'Tallywater Shoals'}).click();
+ const said = await talkThrough(page);
+ expect(said[0]).toContain('Tallywater Shoals! Hold on to your hat.');
+ expect(said.length).toBeGreaterThan(2);   // the town's own arrival scene
+ await expect(page.locator('.gw-place')).toHaveText('Tallywater Shoals');
+ await expect.poll(() => at(page)).toBe('town:1:11,18:up');
+ // the first lamp of the Shoals is lit: it is py.arithmetic, already finished
+ const save = JSON.parse((await page.evaluate(() => localStorage.getItem('game.v1')))!);
+ expect(save.flags).toContain('visited:1');
+ expect(save.flags).toContain('kit-waits:1');
+});

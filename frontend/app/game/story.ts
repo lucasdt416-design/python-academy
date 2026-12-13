@@ -14,7 +14,11 @@ import type {Unit} from '../catalog-data';
 import {CREATURE_NAMES} from '../creatures';
 import type {Facing} from './art';
 import type {Foe, LocalCard, Outcome} from './battle';
-import {LOOKS} from './maps';
+import {LOOKS, TOWN_NAMES} from './maps';
+import {NPCS, greeting, questStatus, questsFor, readJournal, type NpcId} from '../sidequests';
+import {regionFor, SPEAKERS} from '../story';
+import {TAUNTS} from '../play';
+import {beatenLines, challengeLines, rivalLevel} from '../rival';
 import type {Sfx} from '../sound';
 
 export type Ctx = {
@@ -31,6 +35,9 @@ export type Ctx = {
  battle: (foe: Foe, opts?: {cards?: LocalCard[]; canRun?: boolean}) => Promise<Outcome>;
  lesson: (id: string) => Promise<void>;
  boss: (id: string) => Promise<void>;
+ quests: (unit: string, npc: string) => Promise<void>;
+ /** The lessons this place's lamps stand for, in order. */
+ lamps: () => {id: string; title: string}[];
  refresh: () => Promise<string[]>;
  done: () => string[];
  starter: () => CompanionId | null; setStarter: (id: CompanionId) => void;
@@ -65,6 +72,18 @@ export const TUTORIAL: LocalCard[] = [
 
 const kitFoe: Foe = {kind: 'tutorial', unit: 'py.u01', name: 'Embi', sprite: '/battle/embi.svg', element: 'ember', companion: 'embi', trainer: {name: 'Kit', look: avatar('kit')}};
 
+// ---------- towns: place 'town:i' is unit i+1's town
+const townOf = (place: string): number | null => { const m = /^town:(\d+)$/.exec(place); return m ? Number(m[1]) : place === 'firstlight' ? 0 : null; };
+const unitDone = (c: Ctx, i: number) => { const u = c.units()[i]; return !!u && u.lessons.length > 0 && u.lessons.every(l => c.done().includes(l.id)); };
+const unitStarted = (c: Ctx, i: number) => { const u = c.units()[i]; return !!u && u.lessons.some(l => c.done().includes(l.id)); };
+const stateOf = (c: Ctx, i: number) => unitDone(c, i) ? 'done' as const : unitStarted(c, i) ? 'started' as const : 'open' as const;
+/** A town is on your map (and the ferry goes there) once you've finished a lesson in the town before it. */
+export const reachable = (c: Ctx, i: number) => i === 0 || unitStarted(c, i - 1) || unitStarted(c, i);
+const speakerName = (who: string) => (SPEAKERS as Record<string, {name: string}>)[who]?.name || who;
+const EMBI = ['Embi', 'Embi', 'Coralflare', 'Coralflare', 'Reefdrake'];
+const embiName = (lvl: number) => EMBI[Math.min(lvl, 4)];
+const embiSprite = (lvl: number) => lvl >= 4 ? '/battle/evo/embi-3.svg' : lvl >= 2 ? '/battle/evo/embi-2.svg' : '/battle/embi.svg';
+
 // ---------- scenes
 export const STORY = {
  /** Who wears a "!": someone with something new to say. */
@@ -72,6 +91,9 @@ export const STORY = {
   if (id === 'mom') return !c.has('mom-talked');
   if (id === 'moss') return c.place() === 'lab' && !!c.starter() && !c.has('moss-lamps');
   if (id === 'bram') return !c.has('beat-bram');
+  const t = townOf(c.place());
+  if (id === 'kit') return !!t;
+  if (t && (NPCS as Record<string, unknown>)[id]) { const u = c.units()[t]; return !!u && questsFor(u.id, id as NpcId).some(q => questStatus(q, stateOf(c, t), readJournal()) === 'available'); }
   return false;
  },
 
@@ -87,6 +109,13 @@ export const STORY = {
 
  async enter(c: Ctx, place: string) {
   if (place === 'lab' && !c.starter() && !c.has('lab-intro')) await labIntro(c);
+  const t = townOf(place);
+  if (t && !c.has(`visited:${t}`)) {
+   c.set(`visited:${t}`);
+   const story = regionFor(c.units()[t]?.id ?? '');
+   for (const line of story?.intro ?? [{who: 'narrator', text: `${TOWN_NAMES[t]}. Grey and quiet, like every town the Hush has touched.`}]) await c.say(line.who === 'narrator' ? null : speakerName(line.who), line.text);
+  }
+  if (t && unitStarted(c, t) && !c.has(`kit-beat:${t}`)) c.set(`kit-waits:${t}`);
   if (place === 'firstlight' && !c.has('seen-village')) {
    c.set('seen-village');
    await c.say(null, 'Firstlight Village. The lamps along the lanes stand dark and grey, as if someone pressed pause on them.');
@@ -134,9 +163,16 @@ export const STORY = {
    case 'aide':
     await c.say('Lab aide', c.starter() ? 'Companions grow closer the more you battle together. Their looks change as they grow, but nobody gets an unfair edge: everyone plays by the same rules here.' : 'The professor, I mean Moss, has been up all night. Three companions, all waiting for the right apprentice.');
     return;
-   case 'kit':
-    await c.say('Kit', 'Hey, slowpoke. Pick already!');
+   case 'kit': {
+    const t = townOf(c.place());
+    if (!t) { await c.say('Kit', 'Hey, slowpoke. Pick already!'); return; }
+    for (const l of challengeLines(t)) await c.say('Kit', l.text);
+    const lvl = rivalLevel(t);
+    const r = await c.battle({kind: 'trainer', unit: c.units()[t].id, name: embiName(lvl), sprite: embiSprite(lvl), element: 'ember', companion: 'embi', trainer: {name: 'Kit', look: avatar('kit')}}, {canRun: false});
+    if (r === 'won') { for (const l of beatenLines(t)) await c.say('Kit', l.text); c.set(`kit-beat:${t}`); c.unset(`kit-waits:${t}`); }
+    else await c.say('Kit', 'Ha! Embi wins this one. Go practise, then come back. I’ll be right here.');
     return;
+   }
    case 'hollis':
     await c.say('Hollis', lit === 5 ? 'Every lamp is shining again. I could cry. I’m not crying. It’s the light.' : lit ? `I’m the lamplighter, and you’ve lit ${lit} of my lamps. ${5 - lit} to go!` : 'I’m Hollis, the lamplighter. Every lamp went out at midnight, even the one by the well that’s never gone out. My matches do nothing. It’s like the light forgot how.');
     return;
@@ -155,14 +191,15 @@ export const STORY = {
      ? 'Hear that rustling? Inkwisps. Walk through the tall grass and they’ll pop out. Every battle asks about what you’ve learned, so it’s practice too.'
      : 'The tall grass is rustling, but the Inkwisps won’t come out for someone who hasn’t lit a lamp yet. They only answer to real code.');
     return;
-   case 'ferry': {
-    if (lit < LAMP_LESSONS.length) { await c.say('Ferry keeper', 'The ferry to Tallywater Shoals is grounded until Firstlight is lit again. Can’t steer in the dark.'); return; }
-    const go = await c.ask('Tallywater Shoals, north across the water. Climb aboard?', ['All aboard!', 'Not yet']);
-    if (go === 0) {
-     await c.say('Ferry keeper', 'Tallywater is still being charted, between you and me. Until it’s ready, Moss’s old island chart will get you there.');
-     window.location.assign('/play/islands');
-    }
-    return;
+   case 'ferry': await ferry(c); return;
+   default: {
+    const t = townOf(c.place());
+    const u = t ? c.units()[t] : undefined;
+    if (!u || !(NPCS as Record<string, unknown>)[id]) return;
+    const npc = id as NpcId, st = stateOf(c, t!);
+    await c.say(NPCS[npc].name, greeting({npc}, st));
+    const open = questsFor(u.id, npc).filter(q => questStatus(q, st, readJournal()) === 'available');
+    if (open.length && (await c.ask(`${NPCS[npc].name} has a request: \u201c${open[0].title}\u201d. Help out?`, ['Help out', 'Maybe later'])) === 0) await c.quests(u.id, npc);
    }
   }
   void units;
@@ -173,6 +210,7 @@ export const STORY = {
   if (id === 'tv') { await c.say(null, 'The news: “...lamps, bells and clocks across the archipelago stopped at midnight. Experts call it the Hush...”'); return; }
   if (id.startsWith('starter:')) { await pickStarter(c, id.split(':')[1] as CompanionId | 'none'); return; }
   if (id.startsWith('lamp:')) { await lamp(c, Number(id.split(':')[1])); return; }
+  if (id === 'hall') { await hall(c); return; }
  },
 
  sees(c: Ctx, id: string): boolean { return id === 'bram' && !c.has('beat-bram') && (!c.has('bram-told') || (c.student() && LAMP_LESSONS.some(l => c.done().includes(l)))); },
@@ -182,8 +220,8 @@ export const STORY = {
 
  async wild(c: Ctx, unit: string) {
   if (!c.starter()) return;
-  const lesson = LAMP_LESSONS.some(l => c.done().includes(l));
-  if (!lesson || !c.student()) return;           // no questions yet: the creatures stay hidden
+  const k = c.units().findIndex(u => u.id === unit);
+  if (k < 0 || !unitStarted(c, k) || !c.student()) return;   // no questions yet: the creatures stay hidden
   const name = CREATURE_NAMES[unit] ?? 'creature';
   await c.battle({kind: 'wild', unit, name, sprite: `/battle/creatures/${unit}.svg`, element: elementOf(unit)});
  },
@@ -225,29 +263,75 @@ async function pickStarter(c: Ctx, id: CompanionId | 'none') {
 }
 
 async function lamp(c: Ctx, i: number) {
- const done = c.done();
- if (done.includes(LAMP_LESSONS[i])) { await c.say(null, 'The lamp glows warm and steady. You did that.'); return; }
+ const lamps = c.lamps(), here = lamps[i], done = c.done(), t = townOf(c.place()) ?? 0;
+ if (!here) return;
+ if (done.includes(here.id)) { await c.say(null, 'The lamp glows warm and steady. You did that.'); return; }
  if (!c.starter()) { await c.say(null, 'The lamp is dark and cold, like it’s holding its breath.'); return; }
- if (i > 0 && !done.includes(LAMP_LESSONS[i - 1])) { await c.say(null, `This lamp’s wick is tangled. Light the ${['', 'lamp by the well', 'second lamp', 'third lamp', 'fourth lamp'][i]} first.`); return; }
- const go = await c.ask(`A dark lamp. Its glass is cold. Write a program to relight it? (Lesson ${i + 1} of 5: ${LAMP_TITLES[i]})`, ['Relight it', 'Not now']);
+ if (i > 0 && !done.includes(lamps[i - 1].id)) { await c.say(null, t === 0 && i === 1 ? 'This lamp’s wick is tangled. Light the lamp by the well first.' : 'This lamp’s wick is tangled. Light the one before it first.'); return; }
+ const go = await c.ask(`A dark lamp. Its glass is cold. Write a program to relight it? (Lesson ${i + 1} of ${lamps.length}: ${here.title})`, ['Relight it', 'Not now']);
  if (go !== 0) return;
- await c.lesson(LAMP_LESSONS[i]);
+ const before = TOWN_NAMES.map((_, k) => reachable(c, k));
+ await c.lesson(here.id);
  const after = await c.refresh();
  c.redraw();
- if (!after.includes(LAMP_LESSONS[i])) { await c.say(null, 'The lamp flickers... and fades. Finish the lesson to light it for good.'); return; }
+ if (!after.includes(here.id)) { await c.say(null, 'The lamp flickers... and fades. Finish the lesson to light it for good.'); return; }
  c.sfx('fanfare');
  await c.say(null, 'The lamp flickers, then blazes to life! Warm light spills across the lane.');
- const lit = LAMP_LESSONS.filter(l => after.includes(l)).length;
- if (lit === 1) await c.say('Pip', 'Pip pip! (The tall grass up north is rustling: the Inkwisps there will answer your questions now. And Moss wants to see you!)');
- else if (lit < 5) await c.say('Pip', `Pip! (${lit} of 5 lamps lit!)`);
- else {
+ const lit = lamps.filter(l => after.includes(l.id)).length;
+ if (t === 0 && lit === 1) await c.say('Pip', 'Pip pip! (The tall grass up north is rustling: the Inkwisps there will answer your questions now!)');
+ else if (lit < lamps.length) await c.say('Pip', `Pip! (${lit} of ${lamps.length} lamps lit!)`);
+ // Moss calls when your work opens the way to a new town
+ const opened = TOWN_NAMES.findIndex((_, k) => k > 0 && !before[k] && reachable(c, k));
+ if (opened > 0) {
+  c.sfx('select');
+  await c.say('Moss', `(on the radio) Good news, apprentice! Your work in ${TOWN_NAMES[opened - 1]} has opened the way to ${TOWN_NAMES[opened]}. I’ve added it to your Town Map. Any ferry keeper will take you there.`);
+  if (!c.has('town-map')) { c.set('town-map'); await c.say(null, 'Your Town Map was updated! Open it from the Menu.'); }
+ }
+ if (lit < lamps.length) return;
+ if (t === 0) {
   await c.say(null, 'The fifth lamp catches. For a moment every lamp in Firstlight shines at once...');
   await c.say(null, 'Then the well rumbles. Something grey and heavy climbs out of it: a Hushwarden, the thing that kept the village dark.');
   await c.say('Pip', 'PIP!');
   if (c.student()) await c.boss('py.u01.boss');
   await c.say(null, 'The Hushwarden sinks back into the well, and the whole village exhales. Firstlight is awake!');
+  await restored(c, 0);
   await c.say('Pip', 'Pip! (Moss will want to hear about this. Let’s go back to the lab!)');
+ } else {
+  await c.say(null, `Every lamp in ${TOWN_NAMES[t]} is lit! Up at the hall, something heavy shifts behind the doors.`);
+  await c.say('Pip', 'Pip... (The Hushwarden. It’s waiting in the hall. Let’s go when you’re ready.)');
  }
+}
+
+/** The town's ending, Corvane's taunt and Pip's answer, once. */
+async function restored(c: Ctx, t: number) {
+ if (c.has(`restored:${t}`)) return;
+ c.set(`restored:${t}`);
+ const story = regionFor(c.units()[t]?.id ?? '');
+ for (const line of story?.outro ?? []) await c.say(line.who === 'narrator' ? null : speakerName(line.who), line.text);
+ const [taunt, reply] = TAUNTS[t % TAUNTS.length];
+ await c.say('Corvane', taunt.replace('{town}', TOWN_NAMES[t]));
+ await c.say('Pip', reply);
+}
+
+async function hall(c: Ctx) {
+ const t = townOf(c.place()); if (!t) return;
+ const u = c.units()[t];
+ if (!u || !unitDone(c, t)) { await c.say(null, 'The hall’s doors are grey and sealed. A cold hush leaks out from under them. Light every lamp in town first.'); return; }
+ const go = await c.ask('The doors stand open. Something waits inside. Face the Hushwarden?', ['Face it', 'Not yet']);
+ if (go !== 0) return;
+ if (c.student()) await c.boss(`${u.id}.boss`);
+ await restored(c, t);
+}
+
+async function ferry(c: Ctx) {
+ const here = townOf(c.place()) ?? 0, places = TOWN_NAMES.map((name, k) => ({name, k})).filter(p => p.k !== here && reachable(c, p.k));
+ if (!places.length) { await c.say('Ferry keeper', 'The ferry’s grounded until there’s somewhere to go. Light a lamp in Firstlight and Moss will chart the way north.'); return; }
+ const pick = await c.ask('Where to, apprentice?', [...places.map(p => p.name), 'Stay here'], 'Ferry keeper');
+ if (pick >= places.length) return;
+ const to = places[pick].k;
+ await c.say('Ferry keeper', `${places[pick].name}! Hold on to your hat.`);
+ if (to === 0) await c.warp('route1', 13, 2, 'down'); else await c.warp(`town:${to}`, 11, 18, 'up');
+ await STORY.enter(c, to === 0 ? 'route1' : `town:${to}`);
 }
 
 async function bramBattle(c: Ctx) {

@@ -1,6 +1,8 @@
 // The places of the game, built tile by tile. Ground letters are in art.ts (TILES); buildings and
 // furniture are prefabs placed on top. Warps join places: step on one and you are somewhere else.
 import type {Biome, Facing, Look, Prefab, PrefabKind} from './art';
+import {LOOKS as NPC_LOOKS} from '../play';
+import {NPCS, peopleIn} from '../sidequests';
 
 export type Warp = {x: number; y: number; to: string; tx: number; ty: number; dir: Facing};
 export type Sign = {x: number; y: number; text: string};
@@ -110,7 +112,7 @@ function firstlight(): Place {
  b.building('house', 3, 2, 4, 4, 'firstlight', 5, 7, 'green');      // a neighbour's house (locked)
  b.warps.pop();
  b.put('well', 12, 17, 2, 2);
- FIRSTLIGHT_LAMPS.forEach(([x, y], i) => { b.put('lamp', x, y - 1, 1, 2, {solid: [[x, y]]}); b.spots.push({x, y, id: `lamp:${i}`}); });
+ FIRSTLIGHT_LAMPS.forEach(([x, y], i) => { b.put('lamp', x, y - 1, 1, 2, {solid: [[x, y]], lesson: ['hello', 'variables', 'input', 'choices', 'adventure'][i]}); b.spots.push({x, y, id: `lamp:${i}`}); });
  b.fill(2, 17, 5, 4, '~');
  b.fill(8, 4, 3, 3, ',').fill(16, 3, 6, 2, ',').fill(20, 17, 4, 3, ',').fill(2, 15, 3, 1, ',');
  b.fill(16, 5, 6, 1, 'f').fill(2, 6, 1, 1, 'T').fill(23, 9, 1, 3, 'T').fill(9, 9, 1, 1, 'T').fill(22, 5, 2, 2, 'T');
@@ -143,3 +145,61 @@ function route1(): Place {
 }
 
 export const PLACES: Record<string, Place> = Object.fromEntries([bedroom(), home(), lab(), firstlight(), route1()].map(p => [p.id, p]));
+
+// ---------- the other towns: one per unit, built from the same plan, each in its own colours
+export const TOWN_NAMES = ['Firstlight Village', 'Tallywater Shoals', 'The Wheelwood', 'Hoardhollow Keep', 'Callwing Cliffs', 'Cinderbridge Market', 'Gearwharf Harbor', 'Ferrymoor', 'The Drowned Stacks', 'Signalspire', 'The Kindred Forge', 'The Keystone'];
+const TOWN_BIOMES: Biome[] = ['meadow', 'shore', 'wood', 'stone', 'frost', 'ember', 'shore', 'dusk', 'dusk', 'frost', 'ember', 'stone'];
+const ROOF_COLOURS = ['red', 'blue', 'green', 'orange', 'purple'];
+/** Where a town's lamps stand around its square (up to eight lessons). */
+export const TOWN_LAMPS: [number, number][] = [[8, 9], [15, 9], [6, 12], [17, 12], [8, 15], [15, 15], [11, 7], [12, 17]];
+/** Where the town's people stand, in order. */
+const TOWN_PEOPLE: [number, number][] = [[10, 11], [14, 13], [5, 9], [19, 9], [9, 17]];
+export const TOWN_DOCK: [number, number] = [12, 19];
+export const TOWN_KIT: [number, number] = [13, 11];
+
+/** Town i (1 to 11): a square of lamps (its unit's lessons), the Hushwarden's hall to the north, houses,
+ * tall grass on the edges, and a ferry dock to the south. */
+export function town(i: number, lessons: string[], people: {id: string; name: string; look: Look}[]): Place {
+ const b = new Builder(24, 22, '.');
+ b.border('T');
+ b.fill(1, 1, 22, 1, 'T');
+ b.fill(1, 20, 22, 2, '~');                 // the shore along the south
+ b.fill(11, 18, 2, 2, ':');                  // the dock
+ b.put('boat', 13, 19, 2, 2, {solid: [[13, 20], [14, 20]]});
+ b.fill(11, 6, 2, 12, ':').fill(4, 10, 16, 2, ':').fill(6, 8, 12, 9, ':');
+ b.put('hall', 9, 2, 6, 4, {colour: 'purple'}, []);
+ b.spots.push({x: 12, y: 5, id: 'hall'});
+ b.building('house', 2, 3, 4, 4, '', 0, 0, ROOF_COLOURS[i % 5]); b.warps.pop();
+ b.building('house', 18, 3, 4, 4, '', 0, 0, ROOF_COLOURS[(i + 2) % 5]); b.warps.pop();
+ // houses are lived in: their doors are knocked on, not walked through
+ b.prefabs.slice(-2).forEach(pf => { pf.solid = [...pf.solid, [pf.x + Math.floor(pf.w / 2), pf.y + pf.h - 1]]; });
+ lessons.slice(0, TOWN_LAMPS.length).forEach((_, n) => { const [x, y] = TOWN_LAMPS[n]; b.put('lamp', x, y - 1, 1, 2, {solid: [[x, y]], lesson: lessons[n]}); b.spots.push({x, y, id: `lamp:${n}`}); });
+ b.fill(2, 13, 3, 6, '"').fill(19, 14, 4, 5, '"').fill(2, 9, 2, 3, ',').fill(20, 10, 2, 3, ',').fill(7, 3, 2, 3, ',').fill(15, 3, 2, 3, ',');
+ b.put('well', 11, 12, 2, 2);
+ b.put('plant', 6, 8, 1, 1).put('plant', 17, 8, 1, 1).put('plant', 6, 16, 1, 1).put('plant', 17, 16, 1, 1);
+ b.put('sign', 10, 18, 1, 1); b.signs.push({x: 10, y: 18, text: `${TOWN_NAMES[i].toUpperCase()}. The ferry runs from the dock.`});
+ people.slice(0, TOWN_PEOPLE.length).forEach((p, n) => { const [x, y] = TOWN_PEOPLE[n]; b.people.push({id: p.id, name: p.name, x, y, dir: 'down', look: p.look, wander: n === 4}); });
+ b.people.push({id: 'ferry', name: 'Ferry keeper', x: 12, y: 19, dir: 'up', look: LOOKS.ferry});
+ b.people.push({id: 'kit', name: 'Kit', x: TOWN_KIT[0], y: TOWN_KIT[1], dir: 'left', look: LOOKS.kit, when: `kit-waits:${i}`});
+ return b.place(`town:${i}`, TOWN_NAMES[i], TOWN_BIOMES[i], false, `py.u${String(i + 1).padStart(2, '0')}`);
+}
+
+// ---------- every place by id; towns are built once the catalog (their lessons) is known
+type UnitLike = {id: string; lessons: {id: string; title: string}[]};
+let UNITS: UnitLike[] = [];
+const built = new Map<string, Place>();
+export function setUnits(units: UnitLike[]) { if (units.length && units !== UNITS) { UNITS = units; built.clear(); } }
+export const unitsKnown = () => UNITS;
+export function placeOf(id: string): Place | undefined {
+ if (PLACES[id]) return PLACES[id];
+ const m = /^town:(\d+)$/.exec(id); if (!m) return undefined;
+ const i = Number(m[1]); if (i < 1 || i > 11) return undefined;
+ if (!built.has(id)) {
+  const u = UNITS[i];
+  const people = (u ? peopleIn(u.id, 'started') : []).map(p => p.npc).filter(n => n !== 'corvane' && n !== 'moss').map(n => {
+   const a = NPC_LOOKS[n]; return {id: n, name: NPCS[n].name, look: a ? {skin: a.skin, hair: a.hair, hair_colour: a.hair_colour, outfit: a.outfit, hat: a.hat ?? 'none', eyes: a.eyes ?? 'brown'} : LOOKS.hollis};
+  });
+  built.set(id, town(i, u?.lessons.map(l => l.id) ?? [], people));
+ }
+ return built.get(id);
+}

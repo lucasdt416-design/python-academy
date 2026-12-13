@@ -48,7 +48,7 @@ const nearest = (x: number, y: number) => ALL_SPOTS.reduce((best, [sx, sy], i) =
 const PERSON_OFFSETS: [number, number][] = [[-9, 3], [9, 4], [-4, -9], [6, -8], [-12, -4]];
 
 // What the people look like: avatars from the same layers as the learner's, so they belong to the world.
-const LOOKS: Partial<Record<NpcId, Avatar>> = {
+export const LOOKS: Partial<Record<NpcId, Avatar>> = {
  moss: {skin: 'umber', hair: 'curly', hair_colour: 'grey', outfit: 'moss', item: 'lantern', outfit_style: 'robe', hat: 'none', eyes: 'green'},
  hollis: {skin: 'peach', hair: 'short', hair_colour: 'brown', outfit: 'amber', item: 'lantern', outfit_style: 'jacket', hat: 'beanie', eyes: 'blue'},
  oriel: {skin: 'bronze', hair: 'long', hair_colour: 'black', outfit: 'slate', item: 'map', outfit_style: 'tunic', hat: 'none', eyes: 'brown'},
@@ -90,7 +90,7 @@ function charted(i: number, units: Unit[], done: string[]): boolean {
 type Line = {who: SpeakerId; text: string};
 const COMPANION_SPEAKERS = ['pip', 'wick', 'nori', 'quill'];
 // Corvane, when a town wakes: what he says, and what Pip says back. {town} is the town's name.
-const TAUNTS: [string, string][] = [
+export const TAUNTS: [string, string][] = [
  ['So {town} hums again. Enjoy it, apprentice. Every program you run is one more that can break.', 'Don\'t listen to him! Things break, so we test them. Onward!'],
  ['You\'re quick. I was quick once, too. {town} will go grey again, you\'ll see.', 'Not while we\'re here. Come on, the next town needs us.'],
  ['Another town awake. Each one you wake is one more for me to quiet.', 'He keeps saying that. He keeps being wrong. Let\'s go!'],

@@ -12,11 +12,12 @@ import Adventure from '../adventure';
 import BossFight from '../boss-fight';
 import {useAccount, useCatalog, type Unit} from '../catalog-data';
 import {COMPANIONS, STARTERS, teamFor, spriteOf, formName, bondLevel, type CompanionId} from '../battle-rules';
-import {giftsIn, readJournal} from '../sidequests';
+import {giftsIn, readJournal, recordMastery, type NpcId} from '../sidequests';
+import RegionPeople from '../npc-talk';
 import {playMusic, setSoundOn, sfx, soundOn, stopMusic} from '../sound';
 import {BIOMES, Px, TILE, TILES, paintPrefab, personFrames, type Facing, type Look} from './art';
 const toLook = (a: Avatar): Look => ({skin: a.skin, hair: a.hair, hair_colour: a.hair_colour, outfit: a.outfit, hat: a.hat ?? 'none', eyes: a.eyes ?? 'brown'});
-import {PLACES, type Person, type Place} from './maps';
+import {placeOf, setUnits, type Person, type Place} from './maps';
 import GameBattle, {type Foe, type LocalCard, type Outcome} from './battle';
 import {STORY, type Ctx} from './story';
 
@@ -28,11 +29,11 @@ const KEYS: Record<string, Facing> = {ArrowUp: 'up', ArrowDown: 'down', ArrowLef
 
 type Save = {place: string; x: number; y: number; dir: Facing; flags: string[]; starter: CompanionId | null};
 const NEW_GAME: Save = {place: 'bedroom', x: 3, y: 3, dir: 'down', flags: [], starter: null};
-function load(): Save { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null'); if (s && PLACES[s.place]) return {...NEW_GAME, ...s}; } catch { /* fresh */ } return {...NEW_GAME}; }
+function load(): Save { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null'); if (s && typeof s.place === 'string' && (placeOf(s.place) || /^town:\d+$/.test(s.place))) return {...NEW_GAME, ...s}; } catch { /* fresh */ } return {...NEW_GAME}; }
 function store(s: Save) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch { /* private mode */ } }
 
 type Actor = {id: string; x: number; y: number; dir: Facing; from?: {x: number; y: number}; t: number; ms: number; look: Look; name: string; wander?: boolean; nextWander: number};
-type Overlay = {kind: 'battle'; foe: Foe; cards?: LocalCard[]; canRun: boolean; done: (o: Outcome) => void} | {kind: 'lesson'; id: string; done: () => void} | {kind: 'boss'; id: string; done: () => void} | null;
+type Overlay = {kind: 'quests'; unit: string; npc: NpcId; done: () => void} | {kind: 'battle'; foe: Foe; cards?: LocalCard[]; canRun: boolean; done: (o: Outcome) => void} | {kind: 'lesson'; id: string; done: () => void} | {kind: 'boss'; id: string; done: () => void} | null;
 type Talk = {who: string | null; text: string; options?: string[]; done: (i: number) => void} | null;
 
 /** Pre-renders a place's ground and furniture: two frames (for water and swaying grass). */
@@ -77,6 +78,7 @@ export default function Game() {
  useEffect(() => { if (soundOn()) playMusic(0); return () => stopMusic(); }, []);
 
  const units: Unit[] = useMemo(() => catalog?.courses.find(c => c.id === 'py')?.units ?? [], [catalog]);
+ setUnits(units);
  const refresh = useCallback(async () => { try { const r = await fetch('/api/awards'); if (r.ok) { const a = await r.json(); if (a?.completed) { setDone(a.completed); return a.completed as string[]; } } } catch { /* offline */ } return null; }, []);
  const doneRef = useRef(done); doneRef.current = done;
  // Nothing moves until the account and the catalog have loaded, so lamps and people know what you've done.
@@ -92,7 +94,7 @@ export default function Game() {
 
  // ---------- the world
  const enterPlace = useCallback((id: string, x: number, y: number, dir: Facing) => {
-  const s = state.current!; const p = PLACES[id];
+  const s = state.current!; const p = placeOf(id)!;
   s.save = {...s.save, place: id, x, y, dir};
   s.me.x = x; s.me.y = y; s.me.dir = dir; s.me.from = undefined;
   s.pal = {x: x - DIRS[dir][0], y: y - DIRS[dir][1], t: 0, ms: STEP_MS};
@@ -103,13 +105,13 @@ export default function Game() {
  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
  useEffect(() => {
-  if (!save || state.current) return;
+  if (!save || state.current || (save.place.startsWith('town:') && !units.length)) return;
   state.current = {save, pal: {x: save.x, y: save.y - 1, t: 0, ms: STEP_MS}, me: {id: 'player', x: save.x, y: save.y, dir: save.dir, t: 0, ms: STEP_MS, look: toLook(look), name: 'You', nextWander: 0}, people: [], bg: [], held: [], run: false, frames: new Map(), companions: new Map(), steps: 0};
   enterPlace(save.place, save.x, save.y, save.dir);
- }, [save, enterPlace, look]);
+ }, [save, enterPlace, look, units.length]);
  // Re-dress the player when their avatar loads, and re-light lamps when lessons finish.
  useEffect(() => { if (state.current) { state.current.me.look = toLook(look); state.current.frames.delete('player'); } }, [look]);
- useEffect(() => { const s = state.current; if (s) { const p = PLACES[s.save.place]; s.bg = renderPlace(p, n => lampLit(p, n, done)); } }, [done]);
+ useEffect(() => { const s = state.current; if (s) { const p = placeOf(s.save.place)!; s.bg = renderPlace(p, n => lampLit(p, n, done)); } }, [done]);
 
  // ---------- the scene API the story uses
  const ctx: Ctx = useMemo(() => {
@@ -137,14 +139,19 @@ export default function Game() {
    },
    faceEachOther: (id) => { const a = actor(id), me = state.current!.me; if (!a) return; const dx = me.x - a.x, dy = me.y - a.y; a.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); },
    has: f => !!state.current?.save.flags.includes(f),
-   set: f => { const s = state.current!; if (!s.save.flags.includes(f)) { s.save = {...s.save, flags: [...s.save.flags, f]}; store(s.save); } s.people = s.people.concat(PLACES[s.save.place].people.filter(n => visible(n, s.save.flags) && !s.people.some(a => a.id === n.id)).map(n => ({id: n.id, x: n.x, y: n.y, dir: n.dir, t: 0, ms: STEP_MS, look: n.look, name: n.name, wander: n.wander, nextWander: performance.now() + 3000}))); },
-   unset: f => { const s = state.current!; s.save = {...s.save, flags: s.save.flags.filter(x => x !== f)}; store(s.save); s.people = s.people.filter(a => { const n = PLACES[s.save.place].people.find(p => p.id === a.id); return !n || visible(n, s.save.flags); }); },
+   set: f => { const s = state.current!; if (!s.save.flags.includes(f)) { s.save = {...s.save, flags: [...s.save.flags, f]}; store(s.save); } s.people = s.people.concat(placeOf(s.save.place)!.people.filter(n => visible(n, s.save.flags) && !s.people.some(a => a.id === n.id)).map(n => ({id: n.id, x: n.x, y: n.y, dir: n.dir, t: 0, ms: STEP_MS, look: n.look, name: n.name, wander: n.wander, nextWander: performance.now() + 3000}))); },
+   unset: f => { const s = state.current!; s.save = {...s.save, flags: s.save.flags.filter(x => x !== f)}; store(s.save); s.people = s.people.filter(a => { const n = placeOf(s.save.place)!.people.find(p => p.id === a.id); return !n || visible(n, s.save.flags); }); },
    place: () => state.current!.save.place,
    at: () => ({x: state.current!.me.x, y: state.current!.me.y}),
    warp: async (to, x, y, dir) => { setFade(true); await new Promise(r => window.setTimeout(r, 260)); enterPlace(to, x, y, dir); await new Promise(r => window.setTimeout(r, 60)); setFade(false); },
    battle: (foe, opts = {}) => new Promise<Outcome>(res => { sfx('encounter'); setFade(true); window.setTimeout(() => { setFade(false); setOverlay({kind: 'battle', foe, cards: opts.cards, canRun: opts.canRun ?? foe.kind === 'wild', done: o => { setOverlay(null); res(o); }}); }, 420); }),
    lesson: id => new Promise<void>(res => setOverlay({kind: 'lesson', id, done: () => { setOverlay(null); res(); }})),
    boss: id => new Promise<void>(res => setOverlay({kind: 'boss', id, done: () => { setOverlay(null); res(); }})),
+   quests: (unit, npc) => new Promise<void>(res => setOverlay({kind: 'quests', unit, npc: npc as NpcId, done: () => { setOverlay(null); res(); }})),
+   lamps: () => placeOf(state.current!.save.place)!.prefabs.filter(pf => pf.kind === 'lamp' && pf.lesson).map(pf => {
+    const lesson = pf.lesson!; const u = units.find(x => x.lessons.some(l => l.id === lesson));
+    return {id: lesson, title: u?.lessons.find(l => l.id === lesson)?.title ?? lesson};
+   }),
    refresh: async () => (await refresh()) ?? doneRef.current,
    done: () => doneRef.current,
    starter: () => state.current?.save.starter ?? null,
@@ -153,7 +160,7 @@ export default function Game() {
    student: () => student,
    units: () => units,
    sfx, wait: ms => new Promise(r => window.setTimeout(r, ms)),
-   redraw: () => { const s = state.current!; const p = PLACES[s.save.place]; s.bg = renderPlace(p, n => lampLit(p, n, doneRef.current)); },
+   redraw: () => { const s = state.current!; const p = placeOf(s.save.place)!; s.bg = renderPlace(p, n => lampLit(p, n, doneRef.current)); },
   };
   return c;
  }, [enterPlace, refresh, team, student, units]);
@@ -167,14 +174,16 @@ export default function Game() {
  // The opening scene, once.
  const introStarted = useRef(false);
  useEffect(() => {
-  if (!save || !ready.current || !state.current || introStarted.current || state.current.save.flags.includes('woke')) return;
+  if (!save || !ready.current || !state.current || introStarted.current) return;
   introStarted.current = true;
-  void scene(() => STORY.intro(ctx));
+  // a new game opens with the wake-up scene; a saved one picks up where you are (the place's own scene, if it has one waiting)
+  if (!state.current.save.flags.includes('woke')) void scene(() => STORY.intro(ctx));
+  else void scene(() => STORY.enter(ctx, state.current!.save.place));
  }, [save, loading, catalog, awards, placeName, ctx, scene]);
 
  // ---------- moving, looking, stepping
  const blocked = useCallback((x: number, y: number, who?: Actor) => {
-  const s = state.current!, p = PLACES[s.save.place];
+  const s = state.current!, p = placeOf(s.save.place)!;
   if (x < 0 || y < 0 || x >= p.w || y >= p.h) return true;
   if (TILES[p.rows[y][x]]?.solid) return true;
   if (p.prefabs.some(pf => pf.solid.some(([a, b]) => a === x && b === y))) return true;
@@ -185,7 +194,7 @@ export default function Game() {
  }, []);
 
  const afterStep = useCallback(async () => {
-  const s = state.current!, p = PLACES[s.save.place];
+  const s = state.current!, p = placeOf(s.save.place)!;
   s.save = {...s.save, x: s.me.x, y: s.me.y, dir: s.me.dir};
   mark();
   if (++s.steps % 8 === 0) store(s.save);
@@ -206,7 +215,7 @@ export default function Game() {
  }, [blocked, ctx, scene]);
 
  const interact = useCallback(async () => {
-  const s = state.current!, p = PLACES[s.save.place];
+  const s = state.current!, p = placeOf(s.save.place)!;
   const [dx, dy] = DIRS[s.me.dir], fx = s.me.x + dx, fy = s.me.y + dy;
   // across a counter, you talk to whoever stands behind it
   const counter = p.prefabs.some(pf => pf.kind === 'counter' && pf.solid.some(([a, b]) => a === fx && b === fy));
@@ -254,7 +263,7 @@ export default function Game() {
    raf = requestAnimationFrame(tick);
    const s = state.current, cv = canvas.current; if (!s || !cv || !s.bg.length) return;
    const g = cv.getContext('2d')!; g.imageSmoothingEnabled = false;
-   const p = PLACES[s.save.place];
+   const p = placeOf(s.save.place)!;
    // the player steps when a direction is held and nothing else has the controls
    const free = ready.current && !lock.current && !talk && !overlay && !menu;
    if (s.me.from && now - s.me.t >= s.me.ms) { s.me.from = undefined; if (free) void afterStep(); }
@@ -378,6 +387,10 @@ export default function Game() {
    <div className="gw-overlay-bar"><strong>Lesson</strong><button type="button" className="btn small" onClick={overlay.done}>Back to the game</button></div>
    <div className="gw-overlay-body wrap"><Adventure key={overlay.id} preview={!student} lessonId={overlay.id} onSaved={() => void refresh()}/></div>
   </div>}
+  {overlay?.kind === 'quests' && <div className="gw-overlay" role="dialog" aria-modal="true" aria-label="Sidequests">
+   <div className="gw-overlay-bar"><strong>Sidequest</strong><button type="button" className="btn small" onClick={overlay.done}>Back to the game</button></div>
+   <div className="gw-overlay-body wrap"><RegionPeople unit={overlay.unit} region={doneOf(units, overlay.unit, done)} journal={readJournal()} first={overlay.npc} onMastered={q => recordMastery(readJournal(), q.id)}/></div>
+  </div>}
   {overlay?.kind === 'boss' && <div className="gw-overlay" role="dialog" aria-modal="true" aria-label="Boss fight">
    <div className="gw-overlay-bar"><strong>Hushwarden</strong><button type="button" className="btn small" onClick={overlay.done}>Back to the game</button></div>
    <div className="gw-overlay-body wrap"><BossFight key={overlay.id} id={overlay.id}/></div>
@@ -388,7 +401,13 @@ export default function Game() {
 function visible(n: Person, flags: string[]) { return (!n.when || flags.includes(n.when)) && (!n.unless || !flags.includes(n.unless)); }
 /** A lamp prefab is lit once the lesson it stands for is finished. */
 function lampLit(p: Place, n: number, done: string[]): boolean {
- const pf = p.prefabs[n]; if (pf.kind !== 'lamp') return false;
- const i = p.prefabs.filter(x => x.kind === 'lamp').indexOf(pf);
- return STORY.lampDone(p.id, i, done);
+ const pf = p.prefabs[n];
+ return pf.kind === 'lamp' && !!pf.lesson && done.includes(pf.lesson);
+}
+
+/** How far a unit has got: open, started or done. */
+function doneOf(units: Unit[], unit: string, done: string[]): 'open' | 'started' | 'done' {
+ const u = units.find(x => x.id === unit); if (!u) return 'open';
+ const n = u.lessons.filter(l => done.includes(l.id)).length;
+ return n === u.lessons.length && n ? 'done' : n ? 'started' : 'open';
 }

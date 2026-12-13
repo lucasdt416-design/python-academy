@@ -128,7 +128,7 @@ function blit(dst: Px, src: Px, ox: number, oy: number) {
 
 // ---------- prefabs: buildings and furniture, painted at any size and placed by their top-left tile.
 export type PrefabKind = 'house' | 'lab' | 'hall' | 'bed' | 'desk' | 'table' | 'shelf' | 'plant' | 'stairs' | 'tv' | 'counter' | 'machine' | 'pedestal' | 'lamp' | 'sign' | 'well' | 'rug' | 'window' | 'boat';
-export type Prefab = {kind: PrefabKind; x: number; y: number; w: number; h: number; solid: [number, number][]; lit?: boolean; colour?: string};
+export type Prefab = {kind: PrefabKind; x: number; y: number; w: number; h: number; solid: [number, number][]; lit?: boolean; colour?: string; lesson?: string};
 const ROOFS: Record<string, [string, string, string]> = {red: ['#e05a4a', '#b83a34', '#f08a6a'], blue: ['#4a8ad8', '#2e62a8', '#7ab4f0'], green: ['#4aa860', '#2e7a44', '#7ad08a'], purple: ['#8a5ac8', '#62389a', '#b48ae8'], orange: ['#e88a3a', '#b8622a', '#f4b46a']};
 
 /** Paints a prefab into a buffer of its own size, w x h tiles. */
