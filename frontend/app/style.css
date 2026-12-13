@@ -1330,3 +1330,15 @@ img.talk-face{image-rendering:pixelated}
 .gb-question .feedback .gb-btn{padding:10px 20px}
 @media (max-width:700px){.gb-panel{flex-direction:column}.gb-info{min-width:0;font-size:14px;padding:6px 10px}.gb-info.me{bottom:calc(42% + 8px)}.gb-mine{bottom:40%;width:38vw}.gb-foe{width:34vw;top:14%}.gb-trainer{display:none}}
 @media (prefers-reduced-motion:reduce){.gb-fx,.gb-foe-sprite,.gb-battle,.gw-next,.gb-next{animation:none!important}.gb-fx i{animation:none!important;opacity:0}}
+.gw-guide-note{margin:0 8px 10px;color:#4c5f57;font-weight:700}
+.gw-guide{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.gw-guide li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px;border-radius:10px;background:#f4f2ea}
+.gw-guide img{width:64px;height:64px;image-rendering:pixelated}
+.gw-guide .unknown img{filter:brightness(0) opacity(.35)}
+.gw-guide .calmed{background:#e3f4dc}
+.gw-guide small{color:#4c5f57}
+.gw-towns{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.gw-towns li{display:flex;flex-direction:column;padding:6px 10px;border-radius:8px;background:#f4f2ea}
+.gw-towns li.done{background:#e3f4dc}.gw-towns li.unknown{color:#8a8a8a}
+.gw-towns small{color:#4c5f57}
+.gw-here{font:800 12px var(--sans);color:#c0484a}

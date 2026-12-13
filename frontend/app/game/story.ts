@@ -223,6 +223,7 @@ export const STORY = {
   const k = c.units().findIndex(u => u.id === unit);
   if (k < 0 || !unitStarted(c, k) || !c.student()) return;   // no questions yet: the creatures stay hidden
   const name = CREATURE_NAMES[unit] ?? 'creature';
+  c.set(`seen:${unit}`);
   await c.battle({kind: 'wild', unit, name, sprite: `/battle/creatures/${unit}.svg`, element: elementOf(unit)});
  },
 };

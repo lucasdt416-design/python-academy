@@ -157,6 +157,74 @@ const TOWN_PEOPLE: [number, number][] = [[10, 11], [14, 13], [5, 9], [19, 9], [9
 export const TOWN_DOCK: [number, number] = [12, 19];
 export const TOWN_KIT: [number, number] = [13, 11];
 
+
+/** What makes each town its own: the ground of its square, and the things that stand around it. Every
+ * decoration keeps clear of the square's lamps, its people, the hall door and the dock. */
+type TownStyle = {square: string; decorate?: (b: Builder) => void; centre?: [PrefabKind, number, number, string?]};
+const TOWN_STYLES: Record<number, TownStyle> = {
+ // Tallywater Shoals: a sandy square, piers into the shallows, barrels of the catch
+ 1: {centre: ['fountain', 2, 2], square: '_', decorate: b => {
+  b.fill(1, 17, 10, 3, '_').fill(13, 17, 10, 3, '_').fill(3, 18, 2, 4, '|').fill(19, 18, 2, 4, '|');
+  b.put('boat', 5, 20, 2, 2, {solid: [[5, 20], [6, 20]]}).put('barrel', 15, 17, 1, 1).put('barrel', 16, 17, 1, 1).put('crate', 17, 17, 1, 1);
+  b.put('tent', 20, 11, 2, 2, {colour: '#4a8ad8'}).put('rocks', 1, 8, 1, 1);
+ }},
+ // The Wheelwood: deep forest, the great wheel turning in a clearing, logs and mushrooms
+ 2: {centre: ['well', 2, 2], square: ':', decorate: b => {
+  b.fill(1, 7, 3, 1, 'T').fill(20, 7, 3, 1, 'T').fill(7, 18, 1, 1, 'T').fill(16, 18, 1, 1, 'T').fill(1, 19, 2, 1, 'T').fill(21, 19, 2, 1, 'T');
+  b.put('wheel', 20, 11, 3, 3).put('log', 1, 8, 2, 1).put('log', 21, 17, 2, 1);
+  b.put('mushroom', 3, 12, 1, 1).put('mushroom', 4, 17, 1, 1).put('mushroom', 18, 15, 1, 1).put('mushroom', 8, 4, 1, 1);
+ }},
+ // Hoardhollow Keep: cobbles, a storehouse of crates and barrels, guardian statues
+ 3: {centre: ['statue', 1, 2], square: 'o', decorate: b => {
+  b.put('crate', 20, 11, 1, 1).put('crate', 21, 11, 1, 1).put('barrel', 22, 11, 1, 1).put('crate', 21, 12, 1, 1).put('barrel', 22, 12, 1, 1);
+  b.put('crate', 1, 11, 1, 1).put('barrel', 1, 12, 1, 1).put('crate', 2, 12, 1, 1);
+  b.put('statue', 7, 5, 1, 2).put('statue', 16, 5, 1, 2).fill(1, 19, 9, 1, 'R').fill(14, 19, 9, 1, 'R');
+ }},
+ // Callwing Cliffs: rock walls, bells hung in their frames, snow on the stones
+ 4: {centre: ['bell', 2, 2], square: 'o', decorate: b => {
+  b.fill(0, 7, 2, 13, 'R').fill(22, 7, 2, 13, 'R');
+  b.put('bell', 19, 11, 2, 2).put('bell', 3, 11, 2, 2).put('rocks', 3, 8, 1, 1).put('rocks', 20, 16, 1, 1).put('rocks', 4, 18, 1, 1);
+ }},
+ // Cinderbridge Market: striped stalls, a lava pool crossed by planks, barrels of goods
+ 5: {centre: ['stall', 2, 2, '#e8a030'], square: ':', decorate: b => {
+  b.fill(1, 14, 4, 5, 'L').fill(1, 16, 4, 1, '|');
+  b.put('stall', 19, 11, 2, 2, {colour: '#e05a4a'}).put('stall', 20, 15, 2, 2, {colour: '#4a8ad8'}).put('stall', 2, 11, 2, 2, {colour: '#4aa860'});
+  b.put('barrel', 22, 13, 1, 1).put('crate', 19, 18, 1, 1).put('barrel', 7, 18, 1, 1);
+ }},
+ // Gearwharf Harbor: long wooden docks, crates waiting to load, a lookout tower
+ 6: {centre: ['crate', 1, 1], square: 'o', decorate: b => {
+  b.fill(2, 18, 8, 2, '|').fill(14, 18, 8, 2, '|').fill(3, 20, 2, 2, '|').fill(19, 20, 2, 2, '|');
+  b.put('crate', 4, 18, 1, 1).put('crate', 5, 18, 1, 1).put('barrel', 6, 18, 1, 1).put('crate', 17, 18, 1, 1).put('barrel', 18, 18, 1, 1);
+  b.put('tower', 21, 8, 2, 4).put('boat', 7, 20, 2, 2, {solid: [[7, 20], [8, 20]]});
+ }},
+ // Ferrymoor: lily ponds with plank walks, tents of the moor folk, mushrooms in the damp
+ 7: {centre: ['tent', 2, 2, '#3f9a4a'], square: ':', decorate: b => {
+  b.fill(1, 13, 4, 6, 'l').fill(3, 13, 1, 6, '|').fill(19, 14, 4, 5, 'l').fill(20, 14, 1, 5, '|');
+  b.put('tent', 20, 8, 2, 2, {colour: '#8a5ac8'}).put('tent', 1, 8, 2, 2, {colour: '#4aa860'});
+  b.put('mushroom', 18, 12, 1, 1).put('mushroom', 5, 12, 1, 1).put('mushroom', 7, 18, 1, 1).fill(7, 3, 2, 3, '"').fill(15, 3, 2, 3, '"');
+ }},
+ // The Drowned Stacks: bookshelves standing in the flood, ruins and piles of books
+ 8: {centre: ['books', 1, 1], square: 'o', decorate: b => {
+  b.fill(1, 13, 4, 6, '~').fill(19, 14, 4, 5, '~');
+  b.put('shelf', 2, 14, 1, 2).put('shelf', 3, 16, 1, 2).put('shelf', 20, 15, 1, 2).put('shelf', 21, 14, 1, 2);
+  b.put('ruin', 7, 17, 1, 2).put('ruin', 16, 17, 1, 2).put('books', 1, 11, 1, 1).put('books', 21, 11, 1, 1).put('books', 2, 8, 1, 1).fill(7, 3, 2, 3, '"').fill(15, 3, 2, 3, '"');
+ }},
+ // Signalspire: two signal towers beside the hall, a bell, cold cobbles
+ 9: {centre: ['tower', 2, 4], square: 'o', decorate: b => {
+  b.put('tower', 7, 2, 2, 4).put('tower', 15, 2, 2, 4).put('bell', 20, 11, 2, 2).put('rocks', 2, 8, 1, 1).put('rocks', 21, 17, 1, 1);
+ }},
+ // The Kindred Forge: forges and anvils, a channel of lava along the shore
+ 10: {centre: ['forge', 2, 2], square: 'o', decorate: b => {
+  b.fill(2, 13, 3, 6, 'o').fill(1, 19, 9, 1, 'L').fill(14, 19, 9, 1, 'L');
+  b.put('forge', 19, 11, 2, 2).put('forge', 2, 11, 2, 2).put('anvil', 21, 13, 1, 1).put('anvil', 3, 14, 1, 1).put('barrel', 4, 17, 1, 1).put('crate', 20, 17, 1, 1);
+ }},
+ // The Keystone: stone arches, statues and ruins of the old builders
+ 11: {centre: ['statue', 1, 2], square: 'o', decorate: b => {
+  b.put('arch', 1, 12, 3, 3).put('arch', 20, 11, 3, 3).put('statue', 7, 5, 1, 2).put('statue', 16, 5, 1, 2);
+  b.put('ruin', 2, 17, 1, 2).put('ruin', 21, 16, 1, 2).put('fountain', 19, 7, 2, 2).put('rocks', 4, 8, 1, 1);
+ }},
+};
+
 /** Town i (1 to 11): a square of lamps (its unit's lessons), the Hushwarden's hall to the north, houses,
  * tall grass on the edges, and a ferry dock to the south. */
 export function town(i: number, lessons: string[], people: {id: string; name: string; look: Look}[]): Place {
@@ -166,7 +234,8 @@ export function town(i: number, lessons: string[], people: {id: string; name: st
  b.fill(1, 20, 22, 2, '~');                 // the shore along the south
  b.fill(11, 18, 2, 2, ':');                  // the dock
  b.put('boat', 13, 19, 2, 2, {solid: [[13, 20], [14, 20]]});
- b.fill(11, 6, 2, 12, ':').fill(4, 10, 16, 2, ':').fill(6, 8, 12, 9, ':');
+ const style = TOWN_STYLES[i] ?? {square: ':'};
+ b.fill(11, 6, 2, 12, style.square).fill(4, 10, 16, 2, style.square).fill(6, 8, 12, 9, style.square);
  b.put('hall', 9, 2, 6, 4, {colour: 'purple'}, []);
  b.spots.push({x: 12, y: 5, id: 'hall'});
  b.building('house', 2, 3, 4, 4, '', 0, 0, ROOF_COLOURS[i % 5]); b.warps.pop();
@@ -175,9 +244,12 @@ export function town(i: number, lessons: string[], people: {id: string; name: st
  b.prefabs.slice(-2).forEach(pf => { pf.solid = [...pf.solid, [pf.x + Math.floor(pf.w / 2), pf.y + pf.h - 1]]; });
  lessons.slice(0, TOWN_LAMPS.length).forEach((_, n) => { const [x, y] = TOWN_LAMPS[n]; b.put('lamp', x, y - 1, 1, 2, {solid: [[x, y]], lesson: lessons[n]}); b.spots.push({x, y, id: `lamp:${n}`}); });
  b.fill(2, 13, 3, 6, '"').fill(19, 14, 4, 5, '"').fill(2, 9, 2, 3, ',').fill(20, 10, 2, 3, ',').fill(7, 3, 2, 3, ',').fill(15, 3, 2, 3, ',');
- b.put('well', 11, 12, 2, 2);
+ // the square's centrepiece: each town's own
+ const centre = TOWN_STYLES[i]?.centre ?? ['well', 2, 2];
+ b.put(centre[0], 11, 14 - centre[2], centre[1], centre[2], {colour: centre[3]});
  b.put('plant', 6, 8, 1, 1).put('plant', 17, 8, 1, 1).put('plant', 6, 16, 1, 1).put('plant', 17, 16, 1, 1);
  b.put('sign', 10, 18, 1, 1); b.signs.push({x: 10, y: 18, text: `${TOWN_NAMES[i].toUpperCase()}. The ferry runs from the dock.`});
+ style.decorate?.(b);
  people.slice(0, TOWN_PEOPLE.length).forEach((p, n) => { const [x, y] = TOWN_PEOPLE[n]; b.people.push({id: p.id, name: p.name, x, y, dir: 'down', look: p.look, wander: n === 4}); });
  b.people.push({id: 'ferry', name: 'Ferry keeper', x: 12, y: 19, dir: 'up', look: LOOKS.ferry});
  b.people.push({id: 'kit', name: 'Kit', x: TOWN_KIT[0], y: TOWN_KIT[1], dir: 'left', look: LOOKS.kit, when: `kit-waits:${i}`});

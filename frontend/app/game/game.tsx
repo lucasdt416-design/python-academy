@@ -13,11 +13,12 @@ import BossFight from '../boss-fight';
 import {useAccount, useCatalog, type Unit} from '../catalog-data';
 import {COMPANIONS, STARTERS, teamFor, spriteOf, formName, bondLevel, type CompanionId} from '../battle-rules';
 import {giftsIn, readJournal, recordMastery, type NpcId} from '../sidequests';
+import {CREATURE_NAMES} from '../creatures';
 import RegionPeople from '../npc-talk';
 import {playMusic, setSoundOn, sfx, soundOn, stopMusic} from '../sound';
 import {BIOMES, Px, TILE, TILES, paintPrefab, personFrames, type Facing, type Look} from './art';
 const toLook = (a: Avatar): Look => ({skin: a.skin, hair: a.hair, hair_colour: a.hair_colour, outfit: a.outfit, hat: a.hat ?? 'none', eyes: a.eyes ?? 'brown'});
-import {placeOf, setUnits, type Person, type Place} from './maps';
+import {placeOf, setUnits, TOWN_NAMES, type Person, type Place} from './maps';
 import GameBattle, {type Foe, type LocalCard, type Outcome} from './battle';
 import {STORY, type Ctx} from './story';
 
@@ -62,7 +63,7 @@ export default function Game() {
  const [save, setSave] = useState<Save | null>(null);
  const [done, setDone] = useState<string[]>([]);
  const [look, setLook] = useState<Avatar>({skin: 'peach', hair: 'short', hair_colour: 'brown', outfit: 'plum', item: 'none', outfit_style: 'tunic', hat: 'none', eyes: 'brown'});
- const [talk, setTalk] = useState<Talk>(null), [overlay, setOverlay] = useState<Overlay>(null), [menu, setMenu] = useState<'main' | 'team' | 'map' | null>(null);
+ const [talk, setTalk] = useState<Talk>(null), [overlay, setOverlay] = useState<Overlay>(null), [menu, setMenu] = useState<'main' | 'team' | 'map' | 'guide' | null>(null);
  const [fade, setFade] = useState(false), [placeName, setPlaceName] = useState(''), [sound, setSound] = useState(false), [busy, setBusy] = useState(false);
  const [bonds, setBonds] = useState<Partial<Record<CompanionId, number>>>({}), [tamed, setTamed] = useState<string[]>([]);
  const canvas = useRef<HTMLCanvasElement>(null), wrap = useRef<HTMLDivElement>(null);
@@ -328,6 +329,20 @@ export default function Game() {
     if (TILES[p.rows[ty]?.[tx]]?.tall) g.drawImage(s.bg[Math.floor(now / 600) % 2], tx * TILE, ty * TILE + 9, TILE, 7, ox + tx * TILE, oy + ty * TILE + 9, TILE, 7);
    }});
    draws.sort((u, v) => u.y - v.y).forEach(d => d.draw());
+   // weather and life in the air, by kind of place: leaves, snow, embers, fireflies, sea spray, butterflies
+   if (!p.indoor) {
+    const kind = p.biome, t = now / 1000;
+    for (let k = 0; k < 18; k++) {
+     const seed = k * 97.31, speed = 8 + (k % 5) * 3;
+     if (kind === 'frost') { const x = (seed * 7 + t * 6 + Math.sin(t + k) * 8) % vw, y = (seed * 3 + t * speed) % vh; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(Math.round(x), Math.round(y), k % 3 ? 1 : 2, k % 3 ? 1 : 2); }
+     else if (kind === 'ember') { const x = (seed * 5 + Math.sin(t * 1.3 + k) * 10 + vw) % vw, y = vh - ((seed * 2 + t * speed) % vh); g.fillStyle = k % 2 ? 'rgba(255,170,60,.9)' : 'rgba(255,230,120,.8)'; g.fillRect(Math.round(x), Math.round(y), 1, 1); }
+     else if (kind === 'dusk') { if (k > 11) continue; const x = (seed * 11 + Math.sin(t * .7 + k) * 20 + vw) % vw, y = (seed * 4 + Math.cos(t * .5 + k * 2) * 14 + vh) % vh, on = Math.sin(t * 2 + k) > 0; if (on) { g.fillStyle = 'rgba(255,240,130,.25)'; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); g.fillStyle = 'rgba(255,250,180,.95)'; g.fillRect(Math.round(x), Math.round(y), 1, 1); } }
+     else if (kind === 'wood' || kind === 'meadow') { if (k > (kind === 'wood' ? 9 : 4)) continue; const x = (seed * 9 + t * 10 + Math.sin(t * 2 + k) * 6) % (vw + 20) - 10, y = (seed * 5 + t * (speed / 2)) % vh; g.fillStyle = kind === 'wood' ? (k % 2 ? '#d89a3a' : '#c8602a') : (k % 2 ? '#ffffff' : '#ffd84a'); g.fillRect(Math.round(x), Math.round(y), 2, 1); if (kind === 'meadow') g.fillRect(Math.round(x) + (Math.sin(t * 9 + k) > 0 ? 0 : 1), Math.round(y) - 1, 1, 1); }
+     else if (kind === 'shore') { if (k > 3) continue; const x = (seed * 13 + t * 14) % (vw + 40) - 20, y = 12 + (seed * 3) % 40 + Math.sin(t * 2 + k) * 3, wing = Math.sin(t * 8 + k) > 0 ? -1 : 0; g.fillStyle = '#f4f4f8'; g.fillRect(Math.round(x), Math.round(y), 1, 1); g.fillRect(Math.round(x) - 2, Math.round(y) + wing, 2, 1); g.fillRect(Math.round(x) + 1, Math.round(y) + wing, 2, 1); }
+    }
+    // dusk places are a little darker, and lit lamps glow
+    if (kind === 'dusk') { g.fillStyle = 'rgba(30,20,70,.18)'; g.fillRect(0, 0, vw, vh); }
+   }
    // a "!" over anyone with something new to say
    for (const a of s.people) if (STORY.marked(ctx, a.id)) { const q = posOf(a); g.fillStyle = '#ffd84a'; g.fillRect(ox + q.x + 6, oy + q.y - 15, 4, 7); g.fillRect(ox + q.x + 6, oy + q.y - 7, 4, 2); g.strokeStyle = '#1c1a2a'; g.strokeRect(ox + q.x + 5.5, oy + q.y - 15.5, 5, 8); }
   };
@@ -365,6 +380,7 @@ export default function Game() {
   {menu === 'main' && <div className="gw-menu" role="dialog" aria-modal="true" aria-label="Menu">
    <ul>
     <li><button type="button" autoFocus onClick={() => setMenu('team')} disabled={!starter}>Team</button></li>
+    <li><button type="button" onClick={() => setMenu('guide')} disabled={!starter}>Field guide</button></li>
     {state.current?.save.flags.includes('town-map') && <li><button type="button" onClick={() => setMenu('map')}>Town Map</button></li>}
     <li><button type="button" aria-pressed={sound} onClick={() => { setSoundOn(!sound); setSound(!sound); if (!sound) playMusic(0); }}>Sound: {sound ? 'on' : 'off'}</button></li>
     <li><a href="/courses">All courses</a></li>
@@ -376,9 +392,24 @@ export default function Game() {
    <ul className="gw-team">{team().map(id => { const lvl = bondLevel(bonds[id] ?? 0); return <li key={id}><img className="sprite" src={spriteOf(id, lvl)} alt=""/><strong>{formName(id, lvl)}</strong><small>{COMPANIONS[id].about}</small></li>; })}</ul>
    <button type="button" autoFocus onClick={() => setMenu('main')}>Back</button>
   </div>}
+  {menu === 'guide' && <div className="gw-menu wide" role="dialog" aria-modal="true" aria-label="Field guide">
+   <h2>Field guide</h2>
+   <p className="gw-guide-note">{tamed.length} calmed · {Object.keys(CREATURE_NAMES).filter(u => tamed.includes(u) || state.current?.save.flags.includes(`seen:${u}`)).length} met · {Object.keys(CREATURE_NAMES).length} in all</p>
+   <ul className="gw-guide">{Object.entries(CREATURE_NAMES).map(([unit, name]) => {
+    const calmed = tamed.includes(unit), met = calmed || !!state.current?.save.flags.includes(`seen:${unit}`);
+    return <li key={unit} className={calmed ? 'calmed' : met ? 'met' : 'unknown'}><img className="sprite" src={`/battle/creatures/${unit}.svg`} alt=""/><strong>{met ? name : '???'}</strong><small>{calmed ? '★ Calmed' : met ? 'Met in the grass' : 'Not met yet'}</small></li>;
+   })}</ul>
+   <button type="button" autoFocus onClick={() => setMenu('main')}>Back</button>
+  </div>}
   {menu === 'map' && <div className="gw-menu wide" role="dialog" aria-modal="true" aria-label="Town Map">
    <h2>Town Map</h2>
    <img className="gw-map" src="/world/map.svg" alt="The archipelago: Firstlight Village in the south-west, the other towns still grey."/>
+   <ul className="gw-towns">{TOWN_NAMES.map((name, i) => {
+    const u = units[i], lit = u ? u.lessons.filter(l => done.includes(l.id)).length : 0, all = u?.lessons.length ?? 0;
+    const charted = i === 0 || lit > 0 || (!!units[i - 1] && units[i - 1].lessons.some(l => done.includes(l.id)));
+    const here = state.current?.save.place === (i === 0 ? 'firstlight' : `town:${i}`);
+    return <li key={name} className={!charted ? 'unknown' : lit === all && all ? 'done' : ''}><strong>{charted ? name : '???'}</strong>{here && <span className="gw-here">You are here</span>}<small>{!charted ? 'Not charted yet' : lit === all && all ? '★ Every lamp lit' : `${lit} of ${all} lamps lit`}</small></li>;
+   })}</ul>
    <button type="button" autoFocus onClick={() => setMenu('main')}>Back</button>
   </div>}
 

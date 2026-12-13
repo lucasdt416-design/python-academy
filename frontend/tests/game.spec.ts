@@ -214,3 +214,33 @@ test.describe('axe', () => {
   expect(await audit(page)).toEqual([]);
  });
 });
+
+test('the field guide shows creatures met, and the Town Map says where you are and how each town is doing', async ({page}) => {
+ await mock(page, {completed: ['hello', 'variables'], save: {place: 'firstlight', x: 10, y: 14, dir: 'down', flags: ['woke', 'seen-village', 'lab-intro', 'town-map', 'seen:py.u01'], starter: 'wick'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('firstlight:10,14:down');
+ await page.getByRole('button', {name: 'Menu'}).click();
+ await page.getByRole('dialog', {name: 'Menu'}).getByRole('button', {name: 'Field guide'}).click();
+ const guide = page.getByRole('dialog', {name: 'Field guide'});
+ await expect(guide.locator('li.met')).toHaveCount(1);
+ await expect(guide.locator('li.met')).toContainText('Inkwisp');
+ await expect(guide.locator('li.unknown').first()).toContainText('???');
+ await guide.getByRole('button', {name: 'Back'}).click();
+ await page.getByRole('dialog', {name: 'Menu'}).getByRole('button', {name: 'Town Map'}).click();
+ const map = page.getByRole('dialog', {name: 'Town Map'});
+ await expect(map.locator('li').first()).toContainText('Firstlight Village');
+ await expect(map.locator('li').first()).toContainText('You are here');
+ await expect(map.locator('li').first()).toContainText('2 of 5 lamps lit');
+ await expect(map.locator('li').nth(1)).toContainText('Tallywater Shoals');
+ await expect(map.locator('li').nth(2)).toContainText('???');
+});
+
+for (const i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) test(`town ${i}: the path from the dock to the square is clear`, async ({page}) => {
+ const ALL = units.catalog.courses.find(c => c.id === 'py')!.units.flatMap(u => u.lessons.map(l => l.id));
+ const flags = ['woke', 'lab-intro', ...[...Array(12).keys()].flatMap(k => [`visited:${k}`, `kit-beat:${k}`])];
+ await mock(page, {completed: ALL, save: {place: `town:${i}`, x: 11, y: 18, dir: 'up', flags, starter: 'nori'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe(`town:${i}:11,18:up`);
+ await step(page, 'ArrowUp', 4);
+ await expect.poll(() => at(page)).toBe(`town:${i}:11,14:up`);
+});
