@@ -65,7 +65,7 @@ export default function Game() {
  const [fade, setFade] = useState(false), [placeName, setPlaceName] = useState(''), [sound, setSound] = useState(false), [busy, setBusy] = useState(false);
  const [bonds, setBonds] = useState<Partial<Record<CompanionId, number>>>({}), [tamed, setTamed] = useState<string[]>([]);
  const canvas = useRef<HTMLCanvasElement>(null), wrap = useRef<HTMLDivElement>(null);
- const state = useRef<{save: Save; me: Actor; people: Actor[]; bg: HTMLCanvasElement[]; held: Facing[]; run: boolean; frames: Map<string, Record<Facing, HTMLCanvasElement[]>>; companions: Map<string, HTMLImageElement>; steps: number} | null>(null);
+ const state = useRef<{save: Save; me: Actor; pal: {x: number; y: number; from?: {x: number; y: number}; t: number; ms: number}; people: Actor[]; bg: HTMLCanvasElement[]; held: Facing[]; run: boolean; frames: Map<string, Record<Facing, HTMLCanvasElement[]>>; companions: Map<string, HTMLImageElement>; steps: number} | null>(null);
  const lock = useRef(0);   // > 0 while a scene, talk or overlay has the controls
  /** Where the player stands, on the root element (data-at), for tests and assistive tools. */
  const mark = () => { const s = state.current; if (s && wrap.current) wrap.current.dataset.at = `${s.save.place}:${s.me.x},${s.me.y}:${s.me.dir}`; };
@@ -95,6 +95,7 @@ export default function Game() {
   const s = state.current!; const p = PLACES[id];
   s.save = {...s.save, place: id, x, y, dir};
   s.me.x = x; s.me.y = y; s.me.dir = dir; s.me.from = undefined;
+  s.pal = {x: x - DIRS[dir][0], y: y - DIRS[dir][1], t: 0, ms: STEP_MS};
   s.people = p.people.filter(n => visible(n, s.save.flags)).map(n => ({id: n.id, x: n.x, y: n.y, dir: n.dir, t: 0, ms: STEP_MS, look: n.look, name: n.name, wander: n.wander, nextWander: performance.now() + 2000 + Math.random() * 3000}));
   s.bg = renderPlace(p, n => lampLit(p, n, doneRef.current));
   setPlaceName(p.name); store(s.save);
@@ -103,7 +104,7 @@ export default function Game() {
 
  useEffect(() => {
   if (!save || state.current) return;
-  state.current = {save, me: {id: 'player', x: save.x, y: save.y, dir: save.dir, t: 0, ms: STEP_MS, look: toLook(look), name: 'You', nextWander: 0}, people: [], bg: [], held: [], run: false, frames: new Map(), companions: new Map(), steps: 0};
+  state.current = {save, pal: {x: save.x, y: save.y - 1, t: 0, ms: STEP_MS}, me: {id: 'player', x: save.x, y: save.y, dir: save.dir, t: 0, ms: STEP_MS, look: toLook(look), name: 'You', nextWander: 0}, people: [], bg: [], held: [], run: false, frames: new Map(), companions: new Map(), steps: 0};
   enterPlace(save.place, save.x, save.y, save.dir);
  }, [save, enterPlace, look]);
  // Re-dress the player when their avatar loads, and re-light lamps when lessons finish.
@@ -118,6 +119,7 @@ export default function Game() {
   const walk = async (id: string, path: Facing[]) => {
    for (const d of path) {
     const a = actor(id); if (!a) return;
+    if (id === 'player') { const s = state.current!; s.pal = {from: {x: s.pal.x, y: s.pal.y}, x: a.x, y: a.y, t: performance.now(), ms: STEP_MS}; }
     a.dir = d; a.from = {x: a.x, y: a.y}; a.x += DIRS[d][0]; a.y += DIRS[d][1]; a.t = performance.now(); a.ms = STEP_MS;
     await new Promise(r => window.setTimeout(r, STEP_MS + 10));
     a.from = undefined;
@@ -127,6 +129,12 @@ export default function Game() {
   const c: Ctx = {
    say, ask, walk,
    face: (id, dir) => { const a = actor(id); if (a) a.dir = dir; },
+   approach: async id => {
+    const a = actor(id), me = state.current!.me; if (!a) return;
+    const n = Math.abs(me.x - a.x) + Math.abs(me.y - a.y) - 1;
+    if (n > 0) await walk(id, Array(n).fill(a.dir));
+    c.faceEachOther(id); me.dir = a.dir === 'up' ? 'down' : a.dir === 'down' ? 'up' : a.dir === 'left' ? 'right' : 'left'; mark();
+   },
    faceEachOther: (id) => { const a = actor(id), me = state.current!.me; if (!a) return; const dx = me.x - a.x, dy = me.y - a.y; a.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); },
    has: f => !!state.current?.save.flags.includes(f),
    set: f => { const s = state.current!; if (!s.save.flags.includes(f)) { s.save = {...s.save, flags: [...s.save.flags, f]}; store(s.save); } s.people = s.people.concat(PLACES[s.save.place].people.filter(n => visible(n, s.save.flags) && !s.people.some(a => a.id === n.id)).map(n => ({id: n.id, x: n.x, y: n.y, dir: n.dir, t: 0, ms: STEP_MS, look: n.look, name: n.name, wander: n.wander, nextWander: performance.now() + 3000}))); },
@@ -256,7 +264,7 @@ export default function Game() {
     else if (!pressed || now - pressed > 70) {
      s.me.dir = d;
      const nx = s.me.x + DIRS[d][0], ny = s.me.y + DIRS[d][1];
-     if (!blocked(nx, ny, s.me)) { s.me.from = {x: s.me.x, y: s.me.y}; s.me.x = nx; s.me.y = ny; s.me.t = now; s.me.ms = s.run ? RUN_MS : STEP_MS; }
+     if (!blocked(nx, ny, s.me)) { s.pal = {from: {x: s.pal.x, y: s.pal.y}, x: s.me.x, y: s.me.y, t: now, ms: s.run ? RUN_MS : STEP_MS}; s.me.from = {x: s.me.x, y: s.me.y}; s.me.x = nx; s.me.y = ny; s.me.t = now; s.me.ms = s.run ? RUN_MS : STEP_MS; }
      else if (!s.me.from && now - (s.me.t || 0) > 300) { s.me.t = now; sfx('blip'); }
     }
    }
@@ -288,9 +296,20 @@ export default function Game() {
     let img = s.companions.get(id); if (!img) { img = new Image(); img.src = `/battle/${id}.svg`; s.companions.set(id, img); }
     if (img.complete) { const bob = Math.floor(now / 500) % 2; g.drawImage(img, ox + sp.x * TILE - 2, oy + sp.y * TILE - 9 - bob, 20, 20); }
    }
-   // people and you, back to front
-   const all = [...s.people, s.me].map(a => ({a, ...posOf(a)})).sort((u, v) => u.y - v.y);
-   for (const {a, x, y, k} of all) {
+   // your lead companion trots behind you once you have one
+   const lead = s.save.starter ? (team()[0] ?? s.save.starter) : null;
+   type Draw = {y: number; draw: () => void};
+   const draws: Draw[] = [];
+   if (lead && !(s.pal.x === s.me.x && s.pal.y === s.me.y)) {
+    let img = s.companions.get('pal:' + lead); if (!img) { img = new Image(); img.src = spriteOf(lead, bondLevel(bonds[lead] ?? 0)); s.companions.set('pal:' + lead, img); }
+    const k = s.pal.from ? Math.min(1, (now - s.pal.t) / s.pal.ms) : 1; if (k >= 1) s.pal.from = undefined;
+    const px = ((s.pal.from ? s.pal.from.x + (s.pal.x - s.pal.from.x) * k : s.pal.x)) * TILE, py = ((s.pal.from ? s.pal.from.y + (s.pal.y - s.pal.from.y) * k : s.pal.y)) * TILE;
+    const hop = s.pal.from && k < .5 ? 2 : Math.floor(now / 400) % 2;
+    const im = img;
+    draws.push({y: py, draw: () => { if (!im.complete) return; g.fillStyle = 'rgba(20,20,40,.25)'; g.fillRect(ox + px + 3, oy + py + 13, 10, 3); g.drawImage(im, ox + px - 1, oy + py - 3 - hop, 18, 18); }});
+   }
+   // people, you and your companion, back to front
+   for (const {a, x, y, k} of [...s.people, s.me].map(a => ({a, ...posOf(a)}))) draws.push({y, draw: () => {
     const fr = frameOf(a)[a.dir], step = a.from ? (k < .5 ? 1 + (Math.floor((a.from.x + a.from.y)) % 2) : 0) : 0;
     const bob = a.from && k < .5 ? 1 : 0;
     g.fillStyle = 'rgba(20,20,40,.25)'; g.fillRect(ox + x + 3, oy + y + 13, 10, 3);
@@ -298,13 +317,14 @@ export default function Game() {
     // tall grass hides your feet
     const tx = Math.round(x / TILE), ty = Math.round(y / TILE);
     if (TILES[p.rows[ty]?.[tx]]?.tall) g.drawImage(s.bg[Math.floor(now / 600) % 2], tx * TILE, ty * TILE + 9, TILE, 7, ox + tx * TILE, oy + ty * TILE + 9, TILE, 7);
-   }
+   }});
+   draws.sort((u, v) => u.y - v.y).forEach(d => d.draw());
    // a "!" over anyone with something new to say
    for (const a of s.people) if (STORY.marked(ctx, a.id)) { const q = posOf(a); g.fillStyle = '#ffd84a'; g.fillRect(ox + q.x + 6, oy + q.y - 15, 4, 7); g.fillRect(ox + q.x + 6, oy + q.y - 7, 4, 2); g.strokeStyle = '#1c1a2a'; g.strokeRect(ox + q.x + 5.5, oy + q.y - 15.5, 5, 8); }
   };
   raf = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(raf);
- }, [talk, overlay, menu, blocked, afterStep, ctx]);
+ }, [talk, overlay, menu, blocked, afterStep, ctx, team, bonds]);
 
  // ---------- on-screen pad for touch
  const hold = (d: Facing, on: boolean) => { const s = state.current; if (!s) return; s.held = on ? [d, ...s.held.filter(x => x !== d)] : s.held.filter(x => x !== d); };

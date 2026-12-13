@@ -154,3 +154,16 @@ test('the menu: team, sound and the courses; Escape closes it', async ({page}) =
  await page.keyboard.press('Escape');
  await expect(menu).toHaveCount(0);
 });
+
+test('on Route 1, Trainer Bram sees you, walks up and challenges you; your lead companion follows you', async ({page}) => {
+ await mock(page, {completed: ['hello'], save: {place: 'route1', x: 4, y: 19, dir: 'up', flags: ['woke', 'lab-intro'], starter: 'quill'}});
+ await page.route('**/api/review?unit=py.u01', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({cards: [{id: 'hello.review.predict', lesson: 'hello', kind: 'predict', prompt: 'Which first?', code: 'print(1)', options: ['1', '2']}], tamed: [], bonds: {}, creatures: []})}));
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('route1:4,19:up');
+ await step(page, 'ArrowUp', 3);
+ const said = await talkThrough(page);
+ expect(said.join(' ')).toContain('Our eyes met, so we battle');
+ await expect.poll(() => at(page)).toBe('route1:4,16:right');
+ await expect(page.getByRole('dialog', {name: "Battle: Trainer Bram's Glint"})).toBeVisible();
+ await expect(page.getByRole('dialog', {name: "Battle: Trainer Bram's Glint"})).toContainText('Trainer Bram wants to battle!');
+});

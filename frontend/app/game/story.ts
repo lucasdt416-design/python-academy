@@ -22,6 +22,8 @@ export type Ctx = {
  ask: (text: string, options: string[], who?: string | null) => Promise<number>;
  walk: (id: string, path: Facing[]) => Promise<void>;
  face: (id: string, dir: Facing) => void;
+ /** A trainer who has seen you walks up until they stand next to you. */
+ approach: (id: string) => Promise<void>;
  faceEachOther: (id: string) => void;
  has: (flag: string) => boolean; set: (flag: string) => void; unset: (flag: string) => void;
  place: () => string; at: () => {x: number; y: number};
@@ -175,7 +177,7 @@ export const STORY = {
 
  sees(c: Ctx, id: string): boolean { return id === 'bram' && !c.has('beat-bram') && (!c.has('bram-told') || (c.student() && LAMP_LESSONS.some(l => c.done().includes(l)))); },
  async spotted(c: Ctx, id: string) {
-  if (id === 'bram') await bramBattle(c);
+  if (id === 'bram') { await c.say(null, '!'); await c.approach('bram'); await bramBattle(c); }
  },
 
  async wild(c: Ctx, unit: string) {

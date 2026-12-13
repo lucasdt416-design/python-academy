@@ -136,7 +136,7 @@ function route1(): Place {
  b.fill(10, 18, 1, 2, 'T').fill(6, 8, 2, 1, 'T');
  b.put('sign', 10, 29, 1, 1); b.signs.push({x: 10, y: 29, text: 'ROUTE 1. North: Tallywater Shoals. South: Firstlight Village. Beware of tall grass.'});
  b.warps.push({x: 8, y: 31, to: 'firstlight', tx: 12, ty: 1, dir: 'down'}, {x: 9, y: 31, to: 'firstlight', tx: 13, ty: 1, dir: 'down'});
- b.people.push({id: 'bram', name: 'Trainer Bram', x: 5, y: 15, dir: 'right', look: LOOKS.bram});
+ b.people.push({id: 'bram', name: 'Trainer Bram', x: 6, y: 16, dir: 'left', look: LOOKS.bram});
  b.people.push({id: 'juniper', name: 'Juniper', x: 14, y: 11, dir: 'left', look: LOOKS.juniper});
  b.people.push({id: 'ferry', name: 'Ferry keeper', x: 12, y: 1, dir: 'down', look: LOOKS.ferry});
  return b.place('route1', 'Route 1', 'meadow', false, 'py.u01');
