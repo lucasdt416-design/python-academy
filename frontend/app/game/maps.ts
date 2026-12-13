@@ -170,7 +170,7 @@ const TOWN_STYLES: Record<number, TownStyle> = {
  }},
  // The Wheelwood: deep forest, the great wheel turning in a clearing, logs and mushrooms
  2: {centre: ['well', 2, 2], square: ':', decorate: b => {
-  b.fill(1, 7, 3, 1, 'T').fill(20, 7, 3, 1, 'T').fill(7, 18, 1, 1, 'T').fill(16, 18, 1, 1, 'T').fill(1, 19, 2, 1, 'T').fill(21, 19, 2, 1, 'T');
+  b.fill(1, 7, 3, 1, 'T').fill(21, 7, 2, 1, 'T').fill(7, 18, 1, 1, 'T').fill(16, 18, 1, 1, 'T').fill(1, 19, 2, 1, 'T').fill(21, 19, 2, 1, 'T');
   b.put('wheel', 20, 11, 3, 3).put('log', 1, 8, 2, 1).put('log', 21, 17, 2, 1);
   b.put('mushroom', 3, 12, 1, 1).put('mushroom', 4, 17, 1, 1).put('mushroom', 18, 15, 1, 1).put('mushroom', 8, 4, 1, 1);
  }},
@@ -221,7 +221,7 @@ const TOWN_STYLES: Record<number, TownStyle> = {
  // The Keystone: stone arches, statues and ruins of the old builders
  11: {centre: ['statue', 1, 2], square: 'o', decorate: b => {
   b.put('arch', 1, 12, 3, 3).put('arch', 20, 11, 3, 3).put('statue', 7, 5, 1, 2).put('statue', 16, 5, 1, 2);
-  b.put('ruin', 2, 17, 1, 2).put('ruin', 21, 16, 1, 2).put('fountain', 19, 7, 2, 2).put('rocks', 4, 8, 1, 1);
+  b.put('ruin', 2, 17, 1, 2).put('ruin', 21, 16, 1, 2).put('fountain', 21, 8, 2, 2).put('rocks', 4, 8, 1, 1);
  }},
 };
 
@@ -238,10 +238,9 @@ export function town(i: number, lessons: string[], people: {id: string; name: st
  b.fill(11, 6, 2, 12, style.square).fill(4, 10, 16, 2, style.square).fill(6, 8, 12, 9, style.square);
  b.put('hall', 9, 2, 6, 4, {colour: 'purple'}, []);
  b.spots.push({x: 12, y: 5, id: 'hall'});
- b.building('house', 2, 3, 4, 4, '', 0, 0, ROOF_COLOURS[i % 5]); b.warps.pop();
- b.building('house', 18, 3, 4, 4, '', 0, 0, ROOF_COLOURS[(i + 2) % 5]); b.warps.pop();
- // houses are lived in: their doors are knocked on, not walked through
- b.prefabs.slice(-2).forEach(pf => { pf.solid = [...pf.solid, [pf.x + Math.floor(pf.w / 2), pf.y + pf.h - 1]]; });
+ // two homes; walk in through the door to meet the people who live there
+ b.building('house', 2, 3, 4, 4, `house:${i}:0`, 3, 5, ROOF_COLOURS[i % 5]);
+ b.building('house', 18, 3, 4, 4, `house:${i}:1`, 3, 5, ROOF_COLOURS[(i + 2) % 5]);
  lessons.slice(0, TOWN_LAMPS.length).forEach((_, n) => { const [x, y] = TOWN_LAMPS[n]; b.put('lamp', x, y - 1, 1, 2, {solid: [[x, y]], lesson: lessons[n]}); b.spots.push({x, y, id: `lamp:${n}`}); });
  b.fill(2, 13, 3, 6, '"').fill(19, 14, 4, 5, '"').fill(2, 9, 2, 3, ',').fill(20, 10, 2, 3, ',').fill(7, 3, 2, 3, ',').fill(15, 3, 2, 3, ',');
  // the square's centrepiece: each town's own
@@ -256,6 +255,25 @@ export function town(i: number, lessons: string[], people: {id: string; name: st
  return b.place(`town:${i}`, TOWN_NAMES[i], TOWN_BIOMES[i], false, `py.u${String(i + 1).padStart(2, '0')}`);
 }
 
+
+// ---------- a home in a town: the people who live there, and a bed to rest in
+const RESIDENTS: Look[] = [LOOKS.hollis, LOOKS.juniper, LOOKS.fisher, LOOKS.kid, LOOKS.bram, LOOKS.aide, LOOKS.ferry, LOOKS.mom];
+export const RESIDENT_NAMES = ['Ada', 'Bo', 'Cass', 'Dell', 'Esme', 'Finn', 'Gus', 'Hana', 'Ivo', 'Jun', 'Kai', 'Lio', 'Mae', 'Nell', 'Oto', 'Pia', 'Quin', 'Ros', 'Sol', 'Tam', 'Uma', 'Vic'];
+export function house(i: number, n: number): Place {
+ const b = new Builder(8, 7, '=');
+ b.fill(0, 0, 8, 2, 'W');
+ b.put('window', 1, 0, 2, 2, {solid: []}).put('shelf', 7, 1, 1, 2);
+ if (n === 0) b.put('bed', 0, 2, 1, 2).put('table', 4, 2, 2, 2).put('plant', 7, 5, 1, 1).put('rug', 2, 4, 3, 2, {solid: [], colour: '#8a5ac8'});
+ else b.put('tv', 4, 1, 2, 2).put('table', 1, 3, 2, 2).put('plant', 0, 5, 1, 1).put('bed', 7, 3, 1, 2).put('rug', 4, 4, 2, 2, {solid: [], colour: '#c0484a'});
+ if (n === 0) b.spots.push({x: 0, y: 2, id: 'rest'}, {x: 0, y: 3, id: 'rest'}); else b.spots.push({x: 7, y: 3, id: 'rest'}, {x: 7, y: 4, id: 'rest'});
+ b.fill(3, 6, 2, 1, 'M');
+ const doorX = n === 0 ? 4 : 20;
+ b.warps.push({x: 3, y: 6, to: `town:${i}`, tx: doorX, ty: 7, dir: 'down'}, {x: 4, y: 6, to: `town:${i}`, tx: doorX, ty: 7, dir: 'down'});
+ const k = i * 2 + n;
+ b.people.push({id: 'resident', name: RESIDENT_NAMES[k % RESIDENT_NAMES.length], x: n === 0 ? 6 : 2, y: n === 0 ? 4 : 2, dir: 'down', look: RESIDENTS[k % RESIDENTS.length], wander: true});
+ return b.place(`house:${i}:${n}`, `${TOWN_NAMES[i]}: a home`, TOWN_BIOMES[i], true);
+}
+
 // ---------- every place by id; towns are built once the catalog (their lessons) is known
 type UnitLike = {id: string; lessons: {id: string; title: string}[]};
 let UNITS: UnitLike[] = [];
@@ -264,6 +282,8 @@ export function setUnits(units: UnitLike[]) { if (units.length && units !== UNIT
 export const unitsKnown = () => UNITS;
 export function placeOf(id: string): Place | undefined {
  if (PLACES[id]) return PLACES[id];
+ const h = /^house:(\d+):([01])$/.exec(id);
+ if (h) { if (!built.has(id)) built.set(id, house(Number(h[1]), Number(h[2]))); return built.get(id); }
  const m = /^town:(\d+)$/.exec(id); if (!m) return undefined;
  const i = Number(m[1]); if (i < 1 || i > 11) return undefined;
  if (!built.has(id)) {

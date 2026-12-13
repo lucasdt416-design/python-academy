@@ -244,3 +244,20 @@ for (const i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) test(`town ${i}: the path f
  await step(page, 'ArrowUp', 4);
  await expect.poll(() => at(page)).toBe(`town:${i}:11,14:up`);
 });
+
+test("a town's homes can be walked into: a bed to rest in, and back out through the door", async ({page}) => {
+ const flags = ['woke', 'lab-intro', 'visited:1', 'kit-beat:1'];
+ await mock(page, {completed: ['hello', 'py.arithmetic'], save: {place: 'town:1', x: 4, y: 7, dir: 'up', flags, starter: 'nori'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('town:1:4,7:up');
+ await step(page, 'ArrowUp', 1);
+ await expect.poll(() => at(page)).toBe('house:1:0:3,5:up');
+ await expect(page.locator('.gw-place')).toHaveText('Tallywater Shoals: a home');
+ await step(page, 'ArrowUp', 3); await step(page, 'ArrowLeft', 3);
+ await expect.poll(() => at(page)).toBe('house:1:0:1,2:left');
+ await page.keyboard.press('z');
+ const said = await talkThrough(page);
+ expect(said.join(' ')).toContain('Your team is rested');
+ await step(page, 'ArrowDown', 1); await step(page, 'ArrowRight', 2); await step(page, 'ArrowDown', 3);
+ await expect.poll(() => at(page)).toBe('town:1:4,7:down');
+});

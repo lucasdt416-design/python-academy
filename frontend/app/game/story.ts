@@ -14,9 +14,9 @@ import type {Unit} from '../catalog-data';
 import {CREATURE_NAMES} from '../creatures';
 import type {Facing} from './art';
 import type {Foe, LocalCard, Outcome} from './battle';
-import {LOOKS, TOWN_NAMES} from './maps';
+import {LOOKS, TOWN_NAMES, RESIDENT_NAMES} from './maps';
 import {NPCS, greeting, questStatus, questsFor, readJournal, type NpcId} from '../sidequests';
-import {regionFor, SPEAKERS} from '../story';
+import {regionFor, SPEAKERS, LESSON_BEATS} from '../story';
 import {TAUNTS} from '../play';
 import {beatenLines, challengeLines, rivalLevel} from '../rival';
 import type {Sfx} from '../sound';
@@ -192,6 +192,14 @@ export const STORY = {
      : 'The tall grass is rustling, but the Inkwisps won’t come out for someone who hasn’t lit a lamp yet. They only answer to real code.');
     return;
    case 'ferry': await ferry(c); return;
+   case 'resident': {
+    const h = /^house:(\d+):([01])$/.exec(c.place()); if (!h) return;
+    const t = Number(h[1]), u = c.units()[t], name = RESIDENT_NAMES[(t * 2 + Number(h[2])) % RESIDENT_NAMES.length];
+    const next = u?.lessons.find(l => !c.done().includes(l.id));
+    if (!next) { await c.say(name, `Every lamp in ${TOWN_NAMES[t]} is lit. I keep the curtains open at night now, just to look.`); return; }
+    await c.say(name, Number(h[2]) ? `You're the apprentice? Here's what the whole town is talking about: ${LESSON_BEATS[next.id] ?? next.title}` : `Make yourself at home. If you're looking for the next dark lamp, it's the one for ${next.title.toLowerCase()}.`);
+    return;
+   }
    default: {
     const t = townOf(c.place());
     const u = t ? c.units()[t] : undefined;
@@ -211,8 +219,20 @@ export const STORY = {
   if (id.startsWith('starter:')) { await pickStarter(c, id.split(':')[1] as CompanionId | 'none'); return; }
   if (id.startsWith('lamp:')) { await lamp(c, Number(id.split(':')[1])); return; }
   if (id === 'hall') { await hall(c); return; }
+  if (id === 'rest') { await c.say(null, 'A soft bed. You sit for a moment, and your team curls up beside you.'); c.sfx('heal'); await c.say(null, 'Your team is rested and ready!'); return; }
  },
 
+ /** Talking to the companion that walks behind you. */
+ async companion(c: Ctx, id: CompanionId) {
+  const name = COMPANIONS[id].name, t = townOf(c.place()), place = t !== null ? TOWN_NAMES[t] : null;
+  const lines = [
+   place ? `${name} looks around ${place}, eyes wide.` : `${name} looks up at you, ready for anything.`,
+   `${name} nudges your hand. It seems to want another battle.`,
+   `${name} hums happily. Your answers are making it stronger, in its own way.`,
+   c.done().length ? `${name} watches a lit lamp flicker, and does a little hop.` : `${name} stares at a dark lamp, then at you.`,
+  ];
+  await c.say(null, lines[(c.done().length + (c.at().x + c.at().y)) % lines.length]);
+ },
  sees(c: Ctx, id: string): boolean { return id === 'bram' && !c.has('beat-bram') && (!c.has('bram-told') || (c.student() && LAMP_LESSONS.some(l => c.done().includes(l)))); },
  async spotted(c: Ctx, id: string) {
   if (id === 'bram') { await c.say(null, '!'); await c.approach('bram'); await bramBattle(c); }

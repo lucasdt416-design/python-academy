@@ -226,8 +226,11 @@ export default function Game() {
   if (sign) { await scene(() => ctx.say(null, sign.text)); return; }
   const spot = p.spots.find(g => g.x === fx && g.y === fy);
   if (spot) { await scene(() => STORY.spot(ctx, spot.id)); return; }
+  // your companion, walking behind you
+  const lead = s.save.starter ? (team()[0] ?? s.save.starter) : null;
+  if (lead && s.pal.x === fx && s.pal.y === fy && !p.indoor) { await scene(() => STORY.companion(ctx, lead)); return; }
   if (TILES[p.rows[fy]?.[fx]]?.water) await scene(() => ctx.say(null, 'The water is clear and cold. Something silver darts past.'));
- }, [ctx, scene]);
+ }, [ctx, scene, team]);
 
  // ---------- input
  useEffect(() => {
@@ -342,6 +345,10 @@ export default function Game() {
     }
     // dusk places are a little darker, and lit lamps glow
     if (kind === 'dusk') { g.fillStyle = 'rgba(30,20,70,.18)'; g.fillRect(0, 0, vw, vh); }
+    // the sky follows your own clock: evening glows orange, night is blue
+    const hour = new Date().getHours();
+    if (hour >= 21 || hour < 6) { g.fillStyle = 'rgba(16,24,72,.32)'; g.fillRect(0, 0, vw, vh); }
+    else if (hour >= 18) { g.fillStyle = 'rgba(255,120,40,.10)'; g.fillRect(0, 0, vw, vh); }
    }
    // a "!" over anyone with something new to say
    for (const a of s.people) if (STORY.marked(ctx, a.id)) { const q = posOf(a); g.fillStyle = '#ffd84a'; g.fillRect(ox + q.x + 6, oy + q.y - 15, 4, 7); g.fillRect(ox + q.x + 6, oy + q.y - 7, 4, 2); g.strokeStyle = '#1c1a2a'; g.strokeRect(ox + q.x + 5.5, oy + q.y - 15.5, 5, 8); }
