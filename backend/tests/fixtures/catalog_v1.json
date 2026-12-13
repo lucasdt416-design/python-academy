@@ -411,6 +411,13 @@
               "concept": "Files · coping with missing and bad data",
               "description": "Load the game's settings even when the file is missing or damaged, and say what was skipped.",
               "badge": "Data medic"
+            },
+            {
+              "id": "py.save-between-runs",
+              "title": "Keep it for next time",
+              "concept": "Saving · load at the start, save at the end, survive a missing or damaged file",
+              "description": "The game remembers how many times you played and your best score, even when its save file goes missing.",
+              "badge": "Game saver"
             }
           ]
         },

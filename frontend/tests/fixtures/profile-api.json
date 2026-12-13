@@ -156,7 +156,7 @@
    }
   ],
   "completed": 7,
-  "released": 64,
+  "released": 65,
   "units": [
    {
     "id": "py.u01",
@@ -218,7 +218,7 @@
     "id": "py.u09",
     "title": "Save and load",
     "done": 0,
-    "total": 4,
+    "total": 5,
     "more_coming": true
    },
    {

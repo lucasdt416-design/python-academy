@@ -358,6 +358,7 @@ export const LESSON_BEATS: Record<string, string> = {
  'py.json': 'A paused hero’s save game. Load it, add what they found, save it again.',
  'py.csv': 'A table of results from a tournament nobody finished. Read it.',
  'py.missing-data': 'This save is damaged. Load what you can, and say what you skipped.',
+ 'py.save-between-runs': 'The Stacks forget everything at high tide. Write the record down before the water comes, and read it back after.',
  // Unit 10, Signalspire
  'py.string-methods': 'Ren’s first job: clean up the messy messages before reading them.',
  'py.regex-basics': 'Corvane’s orders carry ticket codes. Spot every one.',

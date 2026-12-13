@@ -2452,6 +2452,35 @@
    "answer": 0,
    "why": "Both e letters were guessed, so both show. k and p were not, so they are underscores.",
    "probe": "shown"
+  },
+  {
+   "id": "py.save-between-runs.review.predict",
+   "lesson": "py.save-between-runs",
+   "kind": "predict",
+   "prompt": "If there were no best.json and the score were 10, what would the last line be?",
+   "code": "# Keep the best score between runs\nimport json\n\nscore = int(input(\"Score? \"))\ntry:\n    with open(\"best.json\") as f:\n        best = json.load(f)\nexcept FileNotFoundError:\n    best = 0\nif score > best:\n    best = score\n    print(\"New best!\")\nwith open(\"best.json\", \"w\") as f:\n    json.dump(best, f)\nprint(\"Best so far:\", best)",
+   "options": [
+    "Best so far: 10",
+    "Best so far: 0",
+    "New best!"
+   ],
+   "answer": 0,
+   "why": "Without the file, best starts at 0. 10 is more than 0, so it becomes the best, and the last line shows it."
+  },
+  {
+   "id": "py.save-between-runs.review.trace",
+   "lesson": "py.save-between-runs",
+   "kind": "trace",
+   "prompt": "There is no save file. What does plays hold at the end?",
+   "code": "plays = 0\ntry:\n    plays = int(open(\"plays.txt\").read())\nexcept FileNotFoundError:\n    pass\nplays = plays + 1",
+   "options": [
+    "1",
+    "0",
+    "2"
+   ],
+   "answer": 0,
+   "why": "Without the file, plays keeps its default of 0, and this run adds one.",
+   "probe": "plays"
   }
  ]
 }

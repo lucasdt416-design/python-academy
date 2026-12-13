@@ -412,6 +412,13 @@
         "concept": "Files · coping with missing and bad data",
         "description": "Load the game's settings even when the file is missing or damaged, and say what was skipped.",
         "badge": "Data medic"
+       },
+       {
+        "id": "py.save-between-runs",
+        "title": "Keep it for next time",
+        "concept": "Saving · load at the start, save at the end, survive a missing or damaged file",
+        "description": "The game remembers how many times you played and your best score, even when its save file goes missing.",
+        "badge": "Game saver"
        }
       ]
      },
@@ -5329,6 +5336,115 @@
     "course": "py",
     "unit": "py.u09",
     "check": "browser-tests"
+   },
+   {
+    "id": "py.save-between-runs",
+    "title": "Keep it for next time",
+    "concept": "Saving · load at the start, save at the end, survive a missing or damaged file",
+    "badge": "Game saver",
+    "description": "The game remembers how many times you played and your best score, even when its save file goes missing.",
+    "learnTitle": "A program forgets everything when it stops",
+    "learn": "Names and lists live only while the program runs. To remember something for next time, a program saves it to a file before it ends, and loads it again when it starts.\n\nThe pattern is always the same: load at the start, change the data while the program runs, save at the end.",
+    "detail": "The first time, there is no file yet: that is a FileNotFoundError, and the program starts from defaults.\n\nA file can also be damaged, half-written or edited by hand. A program that trusts its save file can crash on it, so check what you load before you use it.\n\nOn this page each run starts from the files the case gives, so a case can begin with a save, or without one.",
+    "example": "# Keep the best score between runs\nimport json\n\nscore = int(input(\"Score? \"))\ntry:\n    with open(\"best.json\") as f:\n        best = json.load(f)\nexcept FileNotFoundError:\n    best = 0\nif score > best:\n    best = score\n    print(\"New best!\")\nwith open(\"best.json\", \"w\") as f:\n    json.dump(best, f)\nprint(\"Best so far:\", best)",
+    "exampleOutput": "New best!\nBest so far: 45",
+    "exampleNote": "best.json holds a single number. Without the file, the best starts at 0. Whatever happens, the new best is written back with json.dump(), ready for the next run.",
+    "question": "If there were no best.json and the score were 10, what would the last line be?",
+    "options": [
+     "Best so far: 10",
+     "Best so far: 0",
+     "New best!"
+    ],
+    "answer": 0,
+    "why": "Without the file, best starts at 0. 10 is more than 0, so it becomes the best, and the last line shows it.",
+    "guided": "Predict, then run: change the score to 20, which is lower than the saved 30. Then take best.json away and run again: what does the program start from?",
+    "starter": "import json\n\nscore = int(input(\"Score? \"))\n",
+    "challenge": "The game keeps its record in save.json, like {\"plays\": 2, \"best\": 40}. Each run, the player types their score.\n\n1. If there is no save.json, print first game and start from 0 plays and a best of 0.\n2. If save.json is not JSON, or does not have whole numbers for plays and best, print save damaged, starting fresh and start from 0 and 0 too.\n3. Add one to plays. If the score is more than the best, it becomes the best: print new best!\n4. Save the record back to save.json.\n5. Then open save.json again, and print plays and best from what you read, like plays 3 and then best 40.",
+    "hints": [
+     "Load at the start and save at the end. Open the file inside try:, and keep the starting record, 0 plays and a best of 0, ready for when there is no file.",
+     "Two things can go wrong when loading: no file, which is a FileNotFoundError, and a file that is not a good save. json.load() raises a ValueError for text that is not JSON; raise one yourself when plays or best is missing or not a whole number, and handle both in one except ValueError:.",
+     "With other names: with open(\"player.json\") as f: then player = json.load(f), and at the end with open(\"player.json\", \"w\") as f: then json.dump(player, f)."
+    ],
+    "inputs": [
+     "Score"
+    ],
+    "exampleInputs": [
+     "45"
+    ],
+    "expected": null,
+    "errorHints": [
+     {
+      "tags": [
+       "FileNotFoundError"
+      ],
+      "text": "There is no save.json the first time. Open it inside try:, and catch FileNotFoundError to start a new record."
+     },
+     {
+      "tags": [
+       "NameError"
+      ],
+      "text": "Give each name a value before you use it, and spell it the same way every time."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.first"
+      ],
+      "text": "With no save.json and a score of 25: first game, new best!, then plays 1 and best 25, read back from the file you saved."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.new-best"
+      ],
+      "text": "With 5 plays, a best of 10 and a score of 12: new best!, then plays 6 and best 12. Plays come from the file, plus this one."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.keep"
+      ],
+      "text": "With a best of 40 and a score of 30, the best stays 40, and there is no new best! line. Plays still goes up."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.damaged"
+      ],
+      "text": "Check a save.json that is not JSON at all: it is damaged, so start again from 0 plays and a best of 0."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.tie"
+      ],
+      "text": "Check a score equal to the best: it is not more than the best, so it is not a new best."
+     },
+     {
+      "tags": [
+       "py.save-between-runs.case.missing-key"
+      ],
+      "text": "Check a save that has lost one of its numbers: it is damaged too."
+     }
+    ],
+    "similarExample": {
+     "code": "try:\n    with open(\"visits.txt\") as f:\n        visits = int(f.read())\nexcept (FileNotFoundError, ValueError):\n    visits = 0\nvisits = visits + 1\nwith open(\"visits.txt\", \"w\") as f:\n    f.write(str(visits))\nprint(\"visit\", visits)",
+     "note": "The same pattern with a plain text file: load at the start, with a default when the file is missing or unreadable, and save at the end. Your game keeps a record of two numbers in JSON, checks it, and reads it back after saving."
+    },
+    "otherWays": [
+     {
+      "code": "import json\n\ndef load(path):\n    try:\n        with open(path) as f:\n            data = json.load(f)\n    except FileNotFoundError:\n        print(\"first game\")\n        return {\"plays\": 0, \"best\": 0}\n    except ValueError:\n        data = None\n    if not isinstance(data, dict) or not isinstance(data.get(\"plays\"), int) or not isinstance(data.get(\"best\"), int):\n        print(\"save damaged, starting fresh\")\n        return {\"plays\": 0, \"best\": 0}\n    return data\n\ndef save(data, path):\n    with open(path, \"w\") as f:\n        json.dump(data, f)\n\nscore = int(input(\"Score? \"))\ngame = load(\"save.json\")\ngame[\"plays\"] += 1\nif score > game[\"best\"]:\n    game[\"best\"] = score\n    print(\"new best!\")\nsave(game, \"save.json\")\nagain = load(\"save.json\")\nprint(\"plays\", again[\"plays\"])\nprint(\"best\", again[\"best\"])",
+      "note": "Loading and saving in functions of their own. load() decides what counts as a good save in one place, and is used again to read the record back."
+     },
+     {
+      "code": "import json\n\nscore = int(input(\"Score? \"))\ncount, top = 0, 0\ntry:\n    text = open(\"save.json\").read()\nexcept FileNotFoundError:\n    print(\"first game\")\nelse:\n    try:\n        data = json.loads(text)\n        count, top = data[\"plays\"], data[\"best\"]\n        if type(count) is not int or type(top) is not int:\n            raise ValueError\n    except (ValueError, KeyError, TypeError):\n        print(\"save damaged, starting fresh\")\n        count, top = 0, 0\ncount += 1\nif score > top:\n    top = score\n    print(\"new best!\")\nwith open(\"save.json\", \"w\") as f:\n    f.write(json.dumps({\"plays\": count, \"best\": top}))\nsaved = json.loads(open(\"save.json\").read())\nprint(\"plays\", saved[\"plays\"])\nprint(\"best\", saved[\"best\"])",
+      "note": "Reading the text first and turning it into JSON with json.loads(). One except catches every kind of damaged save: bad JSON, a missing number, or one that is not whole."
+     }
+    ],
+    "exampleFiles": {
+     "best.json": "30"
+    },
+    "challengeFiles": {
+     "save.json": "{\"plays\": 5, \"best\": 10}"
+    },
+    "course": "py",
+    "unit": "py.u09",
+    "check": "browser-tests"
    }
   ],
   "py.u10": [
@@ -8392,6 +8508,81 @@
     }
    ]
   },
+  "py.save-between-runs": {
+   "lesson_id": "py.save-between-runs",
+   "task_id": "py.save-between-runs.challenge",
+   "version": 1,
+   "time_limit_ms": 3000,
+   "output_limit": 10000,
+   "cases": [
+    {
+     "id": "first",
+     "visibility": "visible",
+     "description": "no save file yet",
+     "inputs": [
+      "25"
+     ],
+     "expected": "first game\nnew best!\nplays 1\nbest 25"
+    },
+    {
+     "id": "new-best",
+     "visibility": "visible",
+     "description": "a save, beaten",
+     "inputs": [
+      "12"
+     ],
+     "expected": "new best!\nplays 6\nbest 12",
+     "files": {
+      "save.json": "{\"plays\": 5, \"best\": 10}"
+     }
+    },
+    {
+     "id": "keep",
+     "visibility": "visible",
+     "description": "a save, not beaten",
+     "inputs": [
+      "30"
+     ],
+     "expected": "plays 3\nbest 40",
+     "files": {
+      "save.json": "{\"plays\": 2, \"best\": 40}"
+     }
+    },
+    {
+     "id": "damaged",
+     "visibility": "hidden",
+     "description": "a save file that is not JSON",
+     "inputs": [
+      "7"
+     ],
+     "files": {
+      "save.json": "{plays: oops"
+     }
+    },
+    {
+     "id": "tie",
+     "visibility": "hidden",
+     "description": "a score equal to the best",
+     "inputs": [
+      "40"
+     ],
+     "files": {
+      "save.json": "{\"plays\": 1, \"best\": 40}"
+     }
+    },
+    {
+     "id": "missing-key",
+     "visibility": "hidden",
+     "description": "a save that has lost one of its numbers",
+     "inputs": [
+      "9"
+     ],
+     "files": {
+      "save.json": "{\"plays\": 4}"
+     }
+    }
+   ]
+  },
   "py.string-methods": {
    "lesson_id": "py.string-methods",
    "task_id": "py.string-methods.challenge",
@@ -11433,6 +11624,100 @@
      },
      {
       "id": "spaces",
+      "visibility": "hidden",
+      "status": "passed"
+     }
+    ],
+    "failed": null
+   }
+  },
+  "py.save-between-runs": {
+   "reference": "import json\n\nscore = int(input(\"Score? \"))\ntry:\n    with open(\"save.json\") as f:\n        save = json.load(f)\n    if not (isinstance(save, dict) and isinstance(save.get(\"plays\"), int) and isinstance(save.get(\"best\"), int)):\n        raise ValueError(\"not a save\")\nexcept FileNotFoundError:\n    print(\"first game\")\n    save = {\"plays\": 0, \"best\": 0}\nexcept ValueError:\n    print(\"save damaged, starting fresh\")\n    save = {\"plays\": 0, \"best\": 0}\nsave[\"plays\"] = save[\"plays\"] + 1\nif score > save[\"best\"]:\n    save[\"best\"] = score\n    print(\"new best!\")\nwith open(\"save.json\", \"w\") as f:\n    json.dump(save, f)\nwith open(\"save.json\") as f:\n    again = json.load(f)\nprint(\"plays\", again[\"plays\"])\nprint(\"best\", again[\"best\"])\n",
+   "modules": {},
+   "request": {
+    "lesson_id": "py.save-between-runs",
+    "code": "import json\n\nscore = int(input(\"Score? \"))\ntry:\n    with open(\"save.json\") as f:\n        save = json.load(f)\n    if not (isinstance(save, dict) and isinstance(save.get(\"plays\"), int) and isinstance(save.get(\"best\"), int)):\n        raise ValueError(\"not a save\")\nexcept FileNotFoundError:\n    print(\"first game\")\n    save = {\"plays\": 0, \"best\": 0}\nexcept ValueError:\n    print(\"save damaged, starting fresh\")\n    save = {\"plays\": 0, \"best\": 0}\nsave[\"plays\"] = save[\"plays\"] + 1\nif score > save[\"best\"]:\n    save[\"best\"] = score\n    print(\"new best!\")\nwith open(\"save.json\", \"w\") as f:\n    json.dump(save, f)\nwith open(\"save.json\") as f:\n    again = json.load(f)\nprint(\"plays\", again[\"plays\"])\nprint(\"best\", again[\"best\"])\n",
+    "output": "first game\nnew best!\nplays 1\nbest 25\n",
+    "inputs": [],
+    "runs": [
+     {
+      "id": "first",
+      "status": "ok",
+      "output": "first game\nnew best!\nplays 1\nbest 25\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "new-best",
+      "status": "ok",
+      "output": "new best!\nplays 6\nbest 12\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "keep",
+      "status": "ok",
+      "output": "plays 3\nbest 40\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "damaged",
+      "status": "ok",
+      "output": "save damaged, starting fresh\nnew best!\nplays 1\nbest 7\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "tie",
+      "status": "ok",
+      "output": "plays 2\nbest 40\n",
+      "error_type": null,
+      "line": null
+     },
+     {
+      "id": "missing-key",
+      "status": "ok",
+      "output": "save damaged, starting fresh\nnew best!\nplays 1\nbest 9\n",
+      "error_type": null,
+      "line": null
+     }
+    ]
+   },
+   "response": {
+    "passed": true,
+    "result": "passed",
+    "feedback": "Your program printed the expected output for all 6 test cases, including 3 hidden cases. Read your code once more: could you explain each line to someone else?",
+    "rule": null,
+    "assessment": "browser_tests",
+    "cases": [
+     {
+      "id": "first",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "new-best",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "keep",
+      "visibility": "visible",
+      "status": "passed"
+     },
+     {
+      "id": "damaged",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "tie",
+      "visibility": "hidden",
+      "status": "passed"
+     },
+     {
+      "id": "missing-key",
       "visibility": "hidden",
       "status": "passed"
      }
