@@ -41,7 +41,8 @@ async function talkThrough(page: Page) {
  const said: string[] = [];
  await expect(box).toBeVisible();
  for (let i = 0; i < 60; i++) {
-  if (!(await box.count())) { let back = false; for (let w = 0; w < 8 && !back; w++) { await page.waitForTimeout(200); back = !!(await box.count()); } if (!back) break; continue; }
+  // between lines a scene may be walking people about: wait while it's busy
+  if (!(await box.count())) { let back = false; for (let w = 0; w < 40 && !back; w++) { await page.waitForTimeout(200); back = !!(await box.count()); if (!back && w >= 7 && (await game(page).getAttribute('data-busy')) !== 'yes') break; } if (!back) break; continue; }
   if (await box.locator('.gw-choice').count()) break;
   said.push((await box.innerText()).replace(/\s+/g, ' ').replace(/▼$/, '').trim());
   await box.locator('.gw-next').click();
@@ -50,19 +51,33 @@ async function talkThrough(page: Page) {
  return said;
 }
 
-test('a new game opens in your room with a short wake-up scene, and the stairs lead down to Mom', async ({page}) => {
+test('a new game opens with Moss explaining the world, then your room, and the stairs lead down to Mom', async ({page}) => {
  await mock(page);
  await page.goto('/play');
+ // the prologue: Moss on a crackly screen, one line at a time
+ const pro = page.getByRole('dialog', {name: 'Prologue'});
+ await expect(pro).toBeVisible();
+ const heard: string[] = [];
+ for (let k = 0; k < 40 && await pro.count(); k++) {
+  const line = await pro.locator('.gw-text').innerText().catch(() => '');
+  if (heard.at(-1) !== line) heard.push(line);
+  await pro.locator('.gw-next').click({timeout: 2000}).catch(() => {});
+ }
+ const all = heard.join(' ');
+ expect(all).toContain('everything runs on code');
+ expect(all).toContain('the Hush');
+ expect(all).toContain('Learn it, then do it');
+ await expect(pro).toHaveCount(0);
  const said = await talkThrough(page);
  expect(said.join(' ')).toContain('every lamp in Firstlight Village went dark');
  await expect(page.locator('.gw-place')).toHaveText('Your room');
  await expect.poll(() => at(page)).toBe('bedroom:3,3:down');
  // to the stairs at (8, 6)
  await step(page, 'ArrowRight', 5); await step(page, 'ArrowDown', 3);
- await expect.poll(() => at(page)).toMatch(/^home:8,2/);
+ await expect.poll(() => at(page)).toBe('home:8,3:down');
  await expect(page.locator('.gw-place')).toHaveText('Home');
  // Mom is at (2, 4): stand at (2, 3) facing down and press Z
- await step(page, 'ArrowDown', 1); await step(page, 'ArrowLeft', 6); await step(page, 'ArrowDown', 1);
+ await step(page, 'ArrowLeft', 6); await step(page, 'ArrowDown', 1);
  await page.keyboard.press('z');
  const mom = await talkThrough(page);
  expect(mom[0]).toContain('Mom');
@@ -78,8 +93,8 @@ test('walking out of the village without a companion: Moss stops you, then the l
  expect(stop[0]).toContain('Wait! Hold on!');
  expect(stop.join(' ')).toContain('This is Pip');
  await expect(page.locator('.gw-place')).toHaveText('Moss’s lab');
- // from (5, 6) to (4, 5), facing Wick on the counter
- await step(page, 'ArrowUp', 1); await step(page, 'ArrowLeft', 1); await step(page, 'ArrowUp', 1);
+ // from (5, 6) to (3, 5), facing Wick on the counter
+ await step(page, 'ArrowUp', 1); await step(page, 'ArrowLeft', 2); await step(page, 'ArrowUp', 1);
  await page.keyboard.press('z');
  await expect(page.locator('.gw-talk')).toContainText('Choose Wick?');
  await page.getByRole('button', {name: 'Yes, Wick!'}).click();
@@ -95,6 +110,8 @@ test('walking out of the village without a companion: Moss stops you, then the l
  for (let turn = 0; turn < 12 && !(await fight.getByText(/You won!/).count()); turn++) {
   await fight.getByRole('button', {name: 'FIGHT'}).click();
   await fight.getByRole('button', {name: /Kiln Flare/}).click();
+  // the first time, Moss teaches the idea before the question
+  if (turn === 0) { await expect(fight.locator('.gb-teach')).toContainText('print() makes Python talk'); await fight.getByRole('button', {name: 'Got it. Ask me!'}).click(); }
   await expect(fight.locator('.gb-tip')).toContainText('Moss:');
   // the right answer is the one the tip teaches: try each until one is right
   const options = fight.locator('.gb-options .tile');
@@ -108,8 +125,8 @@ test('walking out of the village without a companion: Moss stops you, then the l
  await expect(fight.getByText(/You won!/)).toBeVisible();
  await fight.locator('.gb-next').click();
  const after = await talkThrough(page);
- expect(after.join(' ')).toContain('Beginner');
- expect(after.join(' ')).toContain('lamp by the well');
+ expect(after.join(' ')).toContain('beginner’s luck');
+ expect(after.join(' ')).toContain('Start with the one by the well');
  // nothing from the coached battle is sent to the server
  expect(posted.filter(p => p.startsWith('/api/review'))).toEqual([]);
  const save = JSON.parse((await page.evaluate(() => localStorage.getItem('game.v1')))!);
@@ -162,7 +179,7 @@ test('on Route 1, Trainer Bram sees you, walks up and challenges you; your lead 
  await expect.poll(() => at(page)).toBe('route1:4,19:up');
  await step(page, 'ArrowUp', 3);
  const said = await talkThrough(page);
- expect(said.join(' ')).toContain('Our eyes met, so we battle');
+ expect(said.join(' ')).toContain('Our eyes met, which means we battle');
  await expect.poll(() => at(page)).toBe('route1:4,16:right');
  await expect(page.getByRole('dialog', {name: "Battle: Trainer Bram's Glint"})).toBeVisible();
  await expect(page.getByRole('dialog', {name: "Battle: Trainer Bram's Glint"})).toContainText('Trainer Bram wants to battle!');
@@ -196,9 +213,9 @@ test.describe('axe', () => {
   return result.violations.map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(', ')}`);
  });
  test('the world, a talk box and the first battle: no WCAG A or AA findings', async ({page}) => {
-  await mock(page, {save: {place: 'lab', x: 4, y: 5, dir: 'up', flags: ['woke', 'lab-intro', 'kit-in-lab'], starter: null}});
+  await mock(page, {save: {place: 'lab', x: 3, y: 5, dir: 'up', flags: ['woke', 'lab-intro', 'kit-in-lab'], starter: null}});
   await page.goto('/play');
-  await expect.poll(() => at(page)).toBe('lab:4,5:up');
+  await expect.poll(() => at(page)).toBe('lab:3,5:up');
   await page.addScriptTag({path: AXE});
   expect(await audit(page)).toEqual([]);
   await page.keyboard.press('z');
@@ -211,6 +228,8 @@ test.describe('axe', () => {
   expect(await audit(page)).toEqual([]);
   await fight.getByRole('button', {name: 'FIGHT'}).click();
   await fight.getByRole('button', {name: /Kiln Flare/}).click();
+  expect(await audit(page)).toEqual([]);
+  await fight.getByRole('button', {name: 'Got it. Ask me!'}).click();
   expect(await audit(page)).toEqual([]);
  });
 });
@@ -332,4 +351,67 @@ test('something lost on the road: pick it up, take it to its owner in the next t
  await page.keyboard.press('m');
  await page.getByRole('dialog', {name: 'Menu'}).getByRole('button', {name: 'Bag'}).click();
  await expect(page.getByRole('dialog', {name: 'Bag'})).toContainText('Ribbons (1 of 10)');
+});
+
+test('the Quiet Crew: a grunt steals Pell’s Inkwisp on Route 1 and runs into Whisper Hollow', async ({page}) => {
+ await mock(page, {save: {place: 'route1', x: 4, y: 14, dir: 'up', flags: ['woke', 'seen-village', 'lab-intro', 'moss-lamps'], starter: 'wick'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('route1:4,14:up');
+ await step(page, 'ArrowUp', 1);
+ const said = await talkThrough(page);
+ expect(said.join(' ')).toContain('PUT HIM DOWN');
+ expect(said.join(' ')).toContain('Whisper Hollow');
+ await page.getByRole('button', {name: 'I’ll get him back!'}).click();
+ const more = await talkThrough(page);
+ expect(more.join(' ')).toContain('Dot glows');
+ // the road to the cave: up to row 10, then west into the cliff
+ await step(page, 'ArrowUp', 3); await step(page, 'ArrowLeft', 3);
+ await expect.poll(() => at(page)).toBe('hollow:7,12:up');
+ expect((await talkThrough(page)).join(' ')).toContain('Whisper Hollow');
+});
+
+test('in Whisper Hollow two grunts ambush you, recite a terrible motto, and Moss teaches before each question', async ({page}) => {
+ await mock(page, {save: {place: 'hollow', x: 7, y: 12, dir: 'up', flags: ['woke', 'seen-village', 'lab-intro', 'theft-seen', 'hollow-seen'], starter: 'nori'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('hollow:7,12:up');
+ await step(page, 'ArrowUp', 1);
+ const said = await talkThrough(page);
+ expect(said.join(' ')).toContain('We are the Quiet Crew!');
+ expect(said.join(' ')).toContain('It doesn’t even rhyme properly');
+ const fight = page.getByRole('dialog', {name: "Battle: Grunt Dorrit's Mutey"});
+ await expect(fight).toBeVisible();
+ await fight.locator('.gb-next').click();
+ await fight.getByRole('button', {name: 'FIGHT'}).click();
+ await fight.locator('.gb-move').first().click();
+ await expect(fight.locator('.gb-teach')).toContainText('Variables: names that hold things');
+ await expect(fight.locator('.gb-teach')).toContainText('pet = "Dot"');
+ await fight.getByRole('button', {name: 'Got it. Ask me!'}).click();
+ await expect(fight.locator('#gb-q')).toHaveText('What does this show?');
+});
+
+test('beaten, Fitch spills the beans about the Archivist, the Crew vanishes, Dot goes free, and Pell gives you a ribbon', async ({page}) => {
+ await mock(page, {save: {place: 'hollow', x: 7, y: 5, dir: 'up', flags: ['woke', 'seen-village', 'lab-intro', 'theft-seen', 'hollow-seen', 'ambush', 'crew-beaten'], starter: 'nori'}});
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('hollow:7,5:up');
+ await page.keyboard.press('z');
+ const said = (await talkThrough(page)).join(' ');
+ expect(said).toContain('You’re not supposed to tell them THAT part');
+ expect(said).toContain('The Archivist wants a quiet world');
+ expect(said).toContain('the Quiet Crew is gone');
+ // to the cage at (8, 3), now that Fitch has gone
+ await step(page, 'ArrowUp', 1); await step(page, 'ArrowRight', 1); await step(page, 'ArrowUp', 1);
+ await expect.poll(() => at(page)).toBe('hollow:8,4:up');
+ await page.keyboard.press('z');
+ expect((await talkThrough(page)).join(' ')).toContain('Dot shoots out');
+ // back outside, Pell is waiting by the cave mouth
+ await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('game.v1')!); localStorage.setItem('game.v1', JSON.stringify({...s, place: 'route1', x: 3, y: 10, dir: 'down'})); });
+ await page.reload();
+ await expect.poll(() => at(page)).toBe('route1:3,10:down');
+ await page.keyboard.press('z');
+ const pell = (await talkThrough(page)).join(' ');
+ expect(pell).toContain('DOT!!!');
+ expect(pell).toContain('Bluebell Ribbon');
+ await page.keyboard.press('m');
+ await page.getByRole('dialog', {name: 'Menu'}).getByRole('button', {name: 'Bag'}).click();
+ await expect(page.getByRole('dialog', {name: 'Bag'})).toContainText('Bluebell Ribbon');
 });

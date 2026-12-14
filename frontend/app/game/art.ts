@@ -69,6 +69,7 @@ export const BIOMES: Record<Biome, {grass: string; grass2: string; tall: string;
 // the map; `at(dx, dy)` says what tile is next door, for soft edges between paths, grass and water.
 type At = (dx: number, dy: number) => string;
 type Painter = (p: Px, mx: number, my: number, b: (typeof BIOMES)[Biome], frame: number, at: At) => void;
+const mix = (a: string | RGB, b: string | RGB, k: number): RGB => { const u = typeof a === 'string' ? hex(a) : a, v = typeof b === 'string' ? hex(b) : b; return u.map((x, i) => Math.round(x + (v[i] - x) * k)) as RGB; };
 const lighten = (c: string | RGB, f: number): RGB => { const v = typeof c === 'string' ? hex(c) : c; return v.map(x => Math.min(255, Math.round(x + (255 - x) * f))) as RGB; };
 const darken = (c: string | RGB, f: number): RGB => shade(typeof c === 'string' ? hex(c) : c, 1 - f);
 const grass: Painter = (p, mx, my, b) => {
@@ -83,7 +84,7 @@ const grass: Painter = (p, mx, my, b) => {
 };
 const isPath = (c: string) => c === ':' || c === 'M';
 const isLand = (c: string) => c !== '~';
-export const TILES: Record<string, {paint: Painter; solid?: boolean; tall?: boolean; water?: boolean}> = {
+export const TILES: Record<string, {paint: Painter; solid?: boolean; tall?: boolean; water?: boolean; ledge?: boolean}> = {
  '.': {paint: grass},
  ',': {paint: (p, mx, my, b, f, at) => { grass(p, mx, my, b, f, at);
   const cols: [string, string][] = [['#f06a7a', '#c0384a'], ['#ffffff', '#c8c8e0'], ['#ffd84a', '#d89a20'], ['#8ab8ff', '#4a78d0'], ['#f0a0e0', '#b860a8']];
@@ -188,6 +189,23 @@ export const TILES: Record<string, {paint: Painter; solid?: boolean; tall?: bool
   if (at(0, -1) !== 'R') { p.hline(0, 0, 16, '#b4aebc'); p.hline(0, 1, 16, '#9a94a0'); }
   if (at(0, 1) !== 'R') { p.hline(0, 14, 16, '#4a4452'); p.hline(0, 15, 16, '#3a3442'); }
  }},
+ 'C': {paint: (p, mx, my, b, f, at) => {               // a cave mouth in a rock face: walk in
+  TILES.R.paint(p, mx, my, b, f, at);
+  p.ellipse(8, 14, 7, 11, '#2a2232'); p.ellipse(8, 15, 6, 10, '#140f1c'); p.ellipse(8, 16, 4, 8, '#08060c');
+  p.set(3, 6, '#4a4452'); p.set(12, 5, '#4a4452'); p.hline(2, 15, 12, '#1c1622');
+ }},
+ 'c': {paint: (p, mx, my) => {                          // cave floor: packed earth, pebbles, a damp sheen
+  p.rect(0, 0, 16, 16, '#4a4038');
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const n = noise(mx * 16 + x, my * 16 + y, 91); if (n > .93) p.set(x, y, '#6a5e52'); else if (n < .07) p.set(x, y, '#3a322c'); }
+  if (noise(mx, my, 92) > .6) { const x = 3 + Math.floor(noise(mx, my, 93) * 9), y = 3 + Math.floor(noise(mx, my, 94) * 9); p.rect(x, y, 2, 2, '#7a6e60'); p.set(x, y, '#9a8e7e'); p.hline(x, y + 2, 2, '#2a2420'); }
+  if (noise(mx, my, 95) > .85) { p.hline(5, 9, 5, '#5a6a7a'); p.hline(6, 10, 3, '#5a6a7a'); }
+ }},
+ 'J': {ledge: true, paint: (p, mx, my, b, f, at) => {   // a ledge: hop down it, never climb up
+  grass(p, mx, my, b, f, at);
+  p.rect(0, 10, 16, 6, '#8a6a3a'); p.hline(0, 10, 16, '#5a8a3a'); p.hline(0, 11, 16, '#b08a50'); p.hline(0, 15, 16, '#5a4024');
+  for (let x = 1; x < 16; x += 4) p.vline(x + Math.floor(noise(mx, x, 96) * 2), 12, 3, '#6a4e2c');
+  if (at(-1, 0) !== 'J') p.vline(0, 10, 6, '#5a4024'); if (at(1, 0) !== 'J') p.vline(15, 10, 6, '#5a4024');
+ }},
  'L': {solid: true, paint: (p, mx, my, b, f, at) => {  // lava, slowly churning
   p.rect(0, 0, 16, 16, '#e0501e');
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const n = noise(mx * 16 + x + f * 3, my * 16 + y, 69); if (n > .82) p.set(x, y, '#ffb040'); else if (n < .12) p.set(x, y, '#a8301a'); }
@@ -238,7 +256,7 @@ function blit(dst: Px, src: Px, ox: number, oy: number) {
 
 // ---------- prefabs: buildings and furniture, painted at any size and placed by their top-left tile.
 export type PrefabKind = 'house' | 'lab' | 'hall' | 'bed' | 'desk' | 'table' | 'shelf' | 'plant' | 'stairs' | 'tv' | 'counter' | 'machine' | 'pedestal' | 'lamp' | 'sign' | 'well' | 'rug' | 'window' | 'boat'
- | 'crate' | 'barrel' | 'stall' | 'anvil' | 'forge' | 'tower' | 'bell' | 'arch' | 'statue' | 'ruin' | 'wheel' | 'log' | 'books' | 'tent' | 'fountain' | 'mushroom' | 'rocks';
+ | 'crate' | 'barrel' | 'stall' | 'anvil' | 'forge' | 'tower' | 'bell' | 'arch' | 'statue' | 'ruin' | 'wheel' | 'log' | 'books' | 'tent' | 'fountain' | 'mushroom' | 'rocks' | 'stairsdown' | 'crystal';
 export type Prefab = {kind: PrefabKind; x: number; y: number; w: number; h: number; solid: [number, number][]; lit?: boolean; colour?: string; lesson?: string};
 const ROOFS: Record<string, [string, string, string]> = {red: ['#e05a4a', '#b83a34', '#f08a6a'], blue: ['#4a8ad8', '#2e62a8', '#7ab4f0'], green: ['#4aa860', '#2e7a44', '#7ad08a'], purple: ['#8a5ac8', '#62389a', '#b48ae8'], orange: ['#e88a3a', '#b8622a', '#f4b46a']};
 const INK = '#1c1a2a';
@@ -369,10 +387,36 @@ export function paintPrefab(pf: Prefab): Px {
    p.disc(8, 6, 5, '#2b7038'); p.disc(6, 5, 3, '#3f9a4a'); p.disc(10.5, 6.5, 2.6, '#3f9a4a'); p.disc(8, 3, 2.4, '#4aa860');
    p.set(5, 4, '#8ae09a'); p.set(8, 2, '#8ae09a'); p.set(11, 5, '#8ae09a');
    p.outline(); break;
-  case 'stairs':
-   for (let i = 0; i < 4; i++) { p.rect(0, i * 4, W, 4, i % 2 ? '#a8744a' : '#c8925a'); p.hline(0, i * 4, W, '#e0aa6c'); p.hline(0, i * 4 + 3, W, '#7a4a2e'); }
-   p.vline(0, 0, H, '#5a321e'); p.vline(W - 1, 0, H, '#5a321e');
+  case 'stairs': {
+   // a staircase climbing into the wall: a dark landing at the top, treads that get lighter as they come
+   // towards you, and a banister on each side
+   const top = Math.max(8, H - 34);
+   p.rect(0, 0, W, top, '#2a2236'); p.rect(2, 0, W - 4, top - 2, '#1c1a2a'); p.hline(2, top - 3, W - 4, '#3a3048');
+   const steps = Math.floor((H - top) / 4);
+   for (let i = 0; i < steps; i++) {
+    const y = top + i * 4, k = i / Math.max(1, steps - 1);
+    const tread = mix('#6a4428', '#d8a066', k), riser = mix('#4a2e1c', '#a8744a', k);
+    p.rect(2, y, W - 4, 2, tread); p.rect(2, y + 2, W - 4, 2, riser); p.hline(2, y, W - 4, lighten(tread, .25));
+   }
+   for (const x of [0, W - 2]) { p.rect(x, top - 2, 2, H - top + 2, '#5a321e'); p.vline(x, top - 2, H - top + 2, '#8a5634'); }
+   for (let y = top + 3; y < H - 1; y += 6) { p.set(1, y, '#e0aa6c'); p.set(W - 1, y, '#e0aa6c'); }
    p.outline(); break;
+  }
+  case 'crystal':
+   // glowing blue crystals growing out of the cave floor
+   for (const [x, w, h, c] of [[3, 3, 9, '#4ab0e8'], [7, 3, 12, '#7ad4ff'], [11, 3, 7, '#4ab0e8']] as const) {
+    p.rect(x, 15 - h, w, h, c); p.vline(x, 15 - h + 1, h - 1, '#b4ecff'); p.set(x + 1, 14 - h, c); p.vline(x + w - 1, 15 - h + 1, h - 1, '#2a78b0');
+   }
+   p.hline(2, 15, 12, '#2a4a6a'); p.outline(); break;
+  case 'stairsdown': {
+   // a stairwell in the floor: a wooden rail round the edge, treads dropping into the dark
+   p.rect(0, 0, W, H, '#5a321e');
+   for (let i = 0; i < 4; i++) { const y = 2 + i * 3, k = 1 - i / 3; p.rect(2, y, W - 4, 2, mix('#2a1c14', '#c8925a', k)); p.hline(2, y + 2, W - 4, mix('#1c1410', '#7a4a2e', k)); }
+   p.rect(2, 14, W - 4, H - 14, '#1c1a2a');
+   p.hline(0, 0, W, '#8a5634'); p.vline(0, 0, H, '#8a5634'); p.vline(W - 1, 0, H, '#3a2214');
+   p.set(0, 0, '#e0aa6c'); p.set(W - 1, 0, '#e0aa6c');
+   p.outline(); break;
+  }
   case 'tv':
    p.rect(2, H - 6, W - 4, 5, '#8a5634'); p.hline(2, H - 6, W - 4, '#b87a4a');
    p.rect(3, 2, W - 6, H - 9, '#2e2e40'); p.rect(5, 4, W - 10, H - 13, '#4a7ac8'); p.rect(5, 4, W - 10, 4, '#6a9ae0');
@@ -506,15 +550,15 @@ export function paintPrefab(pf: Prefab): Px {
 // ---------- people
 const SKIN: Record<string, string> = {sand: '#f4d2b0', peach: '#f3b994', honey: '#d99a64', bronze: '#b0703e', umber: '#7a4a2e'};
 const HAIR: Record<string, string> = {black: '#2e2a3a', brown: '#7a4a2e', auburn: '#b0462a', blond: '#f0c860', grey: '#b8bcc8', teal: '#2fa89a'};
-const CLOTH: Record<string, string> = {plum: '#8a4ab0', moss: '#4a9a5a', slate: '#4a6a9a', clay: '#c0603a', amber: '#e0a020'};
-const HAT: Record<string, string> = {cap: '#d84a4a', beanie: '#3a8ad0', goggles: '#7a5a3a', wizard: '#5a3a9a', headphones: '#3a3a50', crown: '#e8b830', leafcrown: '#4aa860'};
+const CLOTH: Record<string, string> = {plum: '#8a4ab0', moss: '#4a9a5a', slate: '#4a6a9a', clay: '#c0603a', amber: '#e0a020', crew: '#4a4858'};
+const HAT: Record<string, string> = {cap: '#d84a4a', beanie: '#3a8ad0', goggles: '#7a5a3a', wizard: '#5a3a9a', headphones: '#3a3a50', crown: '#e8b830', leafcrown: '#4aa860', hood: '#6a687a'};
 
 function slots(l: Look): Record<string, RGB> {
  const c = hex(CLOTH[l.outfit] ?? CLOTH.plum), h = hex(HAIR[l.hair_colour] ?? HAIR.brown), s = hex(SKIN[l.skin] ?? SKIN.peach), k = hex(HAT[l.hat] ?? '#d84a4a');
  const pants: RGB = l.outfit === 'slate' ? [46, 46, 64] : [58, 58, 88];
  return {o: [24, 22, 38], h, H: shade(h, .72), s, S: shade(s, .84), e: [30, 26, 44], w: [255, 255, 255], c, C: shade(c, .72), p: pants, P: shade(pants, .75), b: [90, 58, 40], k, K: shade(k, .72)};
 }
-const HAT_SHAPE: Record<string, string> = {cap: 'cap', beanie: 'beanie', wizard: 'wizard', goggles: 'goggles', headphones: 'beanie', crown: 'cap', leafcrown: 'cap'};
+const HAT_SHAPE: Record<string, string> = {cap: 'cap', beanie: 'beanie', wizard: 'wizard', goggles: 'goggles', headphones: 'beanie', crown: 'cap', leafcrown: 'cap', hood: 'beanie'};
 
 /** One person's walking frames: [facing][frame] canvases, 16 x 20, right facing mirrored from left. */
 export function personFrames(l: Look): Record<Facing, HTMLCanvasElement[]> {
@@ -529,6 +573,8 @@ export function personFrames(l: Look): Record<Facing, HTMLCanvasElement[]> {
    if (hat) hat.forEach((r, y) => r.split('').forEach((c, x) => { if (c !== '.') rows[y][x] = c; }));
    const p = new Px(16, 20);
    rows.forEach((r, y) => r.forEach((c, x) => { if (c !== '.' && pal[c]) p.set(x, y, pal[c]); }));
+   // the Quiet Crew's uniform: a grey hoodie with a white "shh" finger on the chest
+   if (l.outfit === 'crew' && d === 'down') { p.set(7, 14, [240, 240, 240]); p.set(7, 15, [240, 240, 240]); p.set(8, 15, [240, 240, 240]); }
    return p.canvas();
   });
  }
