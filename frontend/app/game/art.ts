@@ -69,6 +69,7 @@ export const BIOMES: Record<Biome, {grass: string; grass2: string; tall: string;
 // the map; `at(dx, dy)` says what tile is next door, for soft edges between paths, grass and water.
 type At = (dx: number, dy: number) => string;
 type Painter = (p: Px, mx: number, my: number, b: (typeof BIOMES)[Biome], frame: number, at: At) => void;
+const mix = (a: string | RGB, b: string | RGB, k: number): RGB => { const u = typeof a === 'string' ? hex(a) : a, v = typeof b === 'string' ? hex(b) : b; return u.map((x, i) => Math.round(x + (v[i] - x) * k)) as RGB; };
 const lighten = (c: string | RGB, f: number): RGB => { const v = typeof c === 'string' ? hex(c) : c; return v.map(x => Math.min(255, Math.round(x + (255 - x) * f))) as RGB; };
 const darken = (c: string | RGB, f: number): RGB => shade(typeof c === 'string' ? hex(c) : c, 1 - f);
 const grass: Painter = (p, mx, my, b) => {
@@ -83,7 +84,7 @@ const grass: Painter = (p, mx, my, b) => {
 };
 const isPath = (c: string) => c === ':' || c === 'M';
 const isLand = (c: string) => c !== '~';
-export const TILES: Record<string, {paint: Painter; solid?: boolean; tall?: boolean; water?: boolean}> = {
+export const TILES: Record<string, {paint: Painter; solid?: boolean; tall?: boolean; water?: boolean; ledge?: boolean}> = {
  '.': {paint: grass},
  ',': {paint: (p, mx, my, b, f, at) => { grass(p, mx, my, b, f, at);
   const cols: [string, string][] = [['#f06a7a', '#c0384a'], ['#ffffff', '#c8c8e0'], ['#ffd84a', '#d89a20'], ['#8ab8ff', '#4a78d0'], ['#f0a0e0', '#b860a8']];
@@ -153,6 +154,69 @@ export const TILES: Record<string, {paint: Painter; solid?: boolean; tall?: bool
   p.rect(0, 10, 16, 2, '#d8a466'); p.hline(0, 10, 16, '#eec08a'); p.hline(0, 12, 16, '#7a4a2e');
   for (const x of [2, 11]) { p.rect(x, 3, 3, 10, '#e8b47a'); p.vline(x + 2, 3, 10, '#a86a3a'); p.hline(x, 2, 3, '#5a3a1e'); p.vline(x - 1, 3, 10, '#5a3a1e'); p.vline(x + 3, 3, 10, '#5a3a1e'); p.hline(x, 13, 3, '#5a3a1e'); p.set(x, 3, '#f8d4a4'); }
  }},
+ '_': {paint: (p, mx, my, b, f, at) => {           // sand, with ripples and shells
+  p.rect(0, 0, 16, 16, '#f0dca4');
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const n = noise(mx * 16 + x, my * 16 + y, 61); if (n > .93) p.set(x, y, '#dcc086'); else if (n < .04) p.set(x, y, '#fff4cc'); }
+  if (noise(mx, my, 62) > .8) { const x = 3 + Math.floor(noise(mx, my, 63) * 10), y = 3 + Math.floor(noise(mx, my, 64) * 10); p.set(x, y, '#f4a0a0'); p.set(x + 1, y, '#e07a7a'); p.set(x, y + 1, '#ffd0d0'); }
+  const g = hex(b.grass);
+  for (let i = 0; i < 16; i++) { const r = noise(mx * 16 + i, my, 65) > .5 ? 1 : 0;
+   if (at(0, -1) === '.' || at(0, -1) === ',') { p.set(i, 0, g); if (r) p.set(i, 1, g); }
+   if (at(-1, 0) === '.' || at(-1, 0) === ',') { p.set(0, i, g); if (r) p.set(1, i, g); }
+   if (at(1, 0) === '.' || at(1, 0) === ',') { p.set(15, i, g); if (r) p.set(14, i, g); } }
+ }},
+ '|': {paint: (p, mx) => {                           // wooden planks: a pier or a walkway
+  p.rect(0, 0, 16, 16, '#b07a46');
+  for (let x = 0; x < 16; x += 4) { p.vline(x, 0, 16, '#7a4a2e'); p.vline(x + 1, 0, 16, '#c8925a'); }
+  for (let x = 0; x < 16; x += 4) p.set(x + 2, (mx * 5 + x * 3) % 14 + 1, '#5a321e');
+  p.set(2, 2, '#3a2a1e'); p.set(14, 13, '#3a2a1e');
+ }},
+ 'o': {paint: (p, mx, my) => {                       // cobbles: rounded stones of different sizes
+  p.rect(0, 0, 16, 16, '#6e6a70');
+  const stones: [number, number, number, number][] = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+   const jx = Math.floor(noise(mx * 3 + c, my * 3 + r, 81) * 2), jy = Math.floor(noise(mx * 3 + c, my * 3 + r, 82) * 2);
+   stones.push([c * 5 + jx + ((r + my) % 2) * 2, r * 5 + jy, 4 + Math.floor(noise(mx + c, my + r, 83) * 2), 4]);
+  }
+  for (const [x, y, w, h] of stones) {
+   const t = noise(mx * 16 + x, my * 16 + y, 84), base: RGB = t > .66 ? [176, 170, 168] : t > .33 ? [160, 154, 154] : [148, 144, 146];
+   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { if ((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) continue; p.set((x + i) % 16, y + j, j === 0 ? lighten(base, .25) : j === h - 1 ? darken(base, .15) : base); }
+  }
+ }},
+ 'R': {solid: true, paint: (p, mx, my, b, f, at) => {  // a rock face
+  p.rect(0, 0, 16, 16, '#7a7480');
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const n = noise(mx * 16 + x, my * 16 + y, 67); if (n > .9) p.set(x, y, '#9a94a0'); else if (n < .08) p.set(x, y, '#5e5866'); }
+  const k = Math.floor(noise(mx, my, 68) * 10) + 3; p.vline(k, 2, 6, '#4a4452'); p.set(k + 1, 8, '#4a4452'); p.vline(k + 1, 9, 4, '#4a4452');
+  if (at(0, -1) !== 'R') { p.hline(0, 0, 16, '#b4aebc'); p.hline(0, 1, 16, '#9a94a0'); }
+  if (at(0, 1) !== 'R') { p.hline(0, 14, 16, '#4a4452'); p.hline(0, 15, 16, '#3a3442'); }
+ }},
+ 'C': {paint: (p, mx, my, b, f, at) => {               // a cave mouth in a rock face: walk in
+  TILES.R.paint(p, mx, my, b, f, at);
+  p.ellipse(8, 14, 7, 11, '#2a2232'); p.ellipse(8, 15, 6, 10, '#140f1c'); p.ellipse(8, 16, 4, 8, '#08060c');
+  p.set(3, 6, '#4a4452'); p.set(12, 5, '#4a4452'); p.hline(2, 15, 12, '#1c1622');
+ }},
+ 'c': {paint: (p, mx, my) => {                          // cave floor: packed earth, pebbles, a damp sheen
+  p.rect(0, 0, 16, 16, '#4a4038');
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const n = noise(mx * 16 + x, my * 16 + y, 91); if (n > .93) p.set(x, y, '#6a5e52'); else if (n < .07) p.set(x, y, '#3a322c'); }
+  if (noise(mx, my, 92) > .6) { const x = 3 + Math.floor(noise(mx, my, 93) * 9), y = 3 + Math.floor(noise(mx, my, 94) * 9); p.rect(x, y, 2, 2, '#7a6e60'); p.set(x, y, '#9a8e7e'); p.hline(x, y + 2, 2, '#2a2420'); }
+  if (noise(mx, my, 95) > .85) { p.hline(5, 9, 5, '#5a6a7a'); p.hline(6, 10, 3, '#5a6a7a'); }
+ }},
+ 'J': {ledge: true, paint: (p, mx, my, b, f, at) => {   // a ledge: hop down it, never climb up
+  grass(p, mx, my, b, f, at);
+  p.rect(0, 10, 16, 6, '#8a6a3a'); p.hline(0, 10, 16, '#5a8a3a'); p.hline(0, 11, 16, '#b08a50'); p.hline(0, 15, 16, '#5a4024');
+  for (let x = 1; x < 16; x += 4) p.vline(x + Math.floor(noise(mx, x, 96) * 2), 12, 3, '#6a4e2c');
+  if (at(-1, 0) !== 'J') p.vline(0, 10, 6, '#5a4024'); if (at(1, 0) !== 'J') p.vline(15, 10, 6, '#5a4024');
+ }},
+ 'L': {solid: true, paint: (p, mx, my, b, f, at) => {  // lava, slowly churning
+  p.rect(0, 0, 16, 16, '#e0501e');
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const n = noise(mx * 16 + x + f * 3, my * 16 + y, 69); if (n > .82) p.set(x, y, '#ffb040'); else if (n < .12) p.set(x, y, '#a8301a'); }
+  for (let k = 0; k < 2; k++) { const x = Math.floor(noise(mx, my, 70 + k) * 12) + 2, y = (Math.floor(noise(mx, my, 72 + k) * 12) + f * 3) % 14 + 1; p.set(x, y, '#fff0a0'); p.set(x + 1, y, '#ffd060'); }
+  for (let i = 0; i < 16; i++) { if (at(0, -1) !== 'L') { p.set(i, 0, '#5a3a2a'); p.set(i, 1, '#8a3a1e'); } if (at(0, 1) !== 'L') p.set(i, 15, '#5a3a2a'); if (at(-1, 0) !== 'L') p.set(0, i, '#5a3a2a'); if (at(1, 0) !== 'L') p.set(15, i, '#5a3a2a'); }
+ }},
+ 'l': {water: true, solid: true, paint: (p, mx, my, b, f, at) => {   // marsh water with lily pads
+  TILES['~'].paint(p, mx, my, b, f, at);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (noise(mx * 16 + x, my * 16 + y, 74) > .8) p.set(x, y, '#3e7e8a');
+  if (noise(mx, my, 75) > .35) { const cx = 4 + noise(mx, my, 76) * 8, cy = 4 + noise(mx, my, 77) * 8; p.ellipse(cx, cy, 3.5, 2.6, '#3f9a4a'); p.ellipse(cx - .5, cy - .5, 2.5, 1.6, '#6ad07a'); p.set(Math.floor(cx + 2), Math.floor(cy), '#3e7e8a'); if (noise(mx, my, 78) > .6) { p.set(Math.floor(cx), Math.floor(cy) - 1, '#f0a0e0'); p.set(Math.floor(cx) + 1, Math.floor(cy) - 1, '#ffffff'); } }
+ }},
  '#': {solid: true, paint: (p) => { p.rect(0, 0, 16, 16, '#3a3550'); }},           // nothing: the void around rooms
  // inside
  '=': {paint: (p, mx, my) => {                   // wooden floor: planks of slightly different shades
@@ -191,7 +255,8 @@ function blit(dst: Px, src: Px, ox: number, oy: number) {
 }
 
 // ---------- prefabs: buildings and furniture, painted at any size and placed by their top-left tile.
-export type PrefabKind = 'house' | 'lab' | 'hall' | 'bed' | 'desk' | 'table' | 'shelf' | 'plant' | 'stairs' | 'tv' | 'counter' | 'machine' | 'pedestal' | 'lamp' | 'sign' | 'well' | 'rug' | 'window' | 'boat';
+export type PrefabKind = 'house' | 'lab' | 'hall' | 'bed' | 'desk' | 'table' | 'shelf' | 'plant' | 'stairs' | 'tv' | 'counter' | 'machine' | 'pedestal' | 'lamp' | 'sign' | 'well' | 'rug' | 'window' | 'boat'
+ | 'crate' | 'barrel' | 'stall' | 'anvil' | 'forge' | 'tower' | 'bell' | 'arch' | 'statue' | 'ruin' | 'wheel' | 'log' | 'books' | 'tent' | 'fountain' | 'mushroom' | 'rocks' | 'stairsdown' | 'crystal';
 export type Prefab = {kind: PrefabKind; x: number; y: number; w: number; h: number; solid: [number, number][]; lit?: boolean; colour?: string; lesson?: string};
 const ROOFS: Record<string, [string, string, string]> = {red: ['#e05a4a', '#b83a34', '#f08a6a'], blue: ['#4a8ad8', '#2e62a8', '#7ab4f0'], green: ['#4aa860', '#2e7a44', '#7ad08a'], purple: ['#8a5ac8', '#62389a', '#b48ae8'], orange: ['#e88a3a', '#b8622a', '#f4b46a']};
 const INK = '#1c1a2a';
@@ -322,10 +387,36 @@ export function paintPrefab(pf: Prefab): Px {
    p.disc(8, 6, 5, '#2b7038'); p.disc(6, 5, 3, '#3f9a4a'); p.disc(10.5, 6.5, 2.6, '#3f9a4a'); p.disc(8, 3, 2.4, '#4aa860');
    p.set(5, 4, '#8ae09a'); p.set(8, 2, '#8ae09a'); p.set(11, 5, '#8ae09a');
    p.outline(); break;
-  case 'stairs':
-   for (let i = 0; i < 4; i++) { p.rect(0, i * 4, W, 4, i % 2 ? '#a8744a' : '#c8925a'); p.hline(0, i * 4, W, '#e0aa6c'); p.hline(0, i * 4 + 3, W, '#7a4a2e'); }
-   p.vline(0, 0, H, '#5a321e'); p.vline(W - 1, 0, H, '#5a321e');
+  case 'stairs': {
+   // a staircase climbing into the wall: a dark landing at the top, treads that get lighter as they come
+   // towards you, and a banister on each side
+   const top = Math.max(8, H - 34);
+   p.rect(0, 0, W, top, '#2a2236'); p.rect(2, 0, W - 4, top - 2, '#1c1a2a'); p.hline(2, top - 3, W - 4, '#3a3048');
+   const steps = Math.floor((H - top) / 4);
+   for (let i = 0; i < steps; i++) {
+    const y = top + i * 4, k = i / Math.max(1, steps - 1);
+    const tread = mix('#6a4428', '#d8a066', k), riser = mix('#4a2e1c', '#a8744a', k);
+    p.rect(2, y, W - 4, 2, tread); p.rect(2, y + 2, W - 4, 2, riser); p.hline(2, y, W - 4, lighten(tread, .25));
+   }
+   for (const x of [0, W - 2]) { p.rect(x, top - 2, 2, H - top + 2, '#5a321e'); p.vline(x, top - 2, H - top + 2, '#8a5634'); }
+   for (let y = top + 3; y < H - 1; y += 6) { p.set(1, y, '#e0aa6c'); p.set(W - 1, y, '#e0aa6c'); }
    p.outline(); break;
+  }
+  case 'crystal':
+   // glowing blue crystals growing out of the cave floor
+   for (const [x, w, h, c] of [[3, 3, 9, '#4ab0e8'], [7, 3, 12, '#7ad4ff'], [11, 3, 7, '#4ab0e8']] as const) {
+    p.rect(x, 15 - h, w, h, c); p.vline(x, 15 - h + 1, h - 1, '#b4ecff'); p.set(x + 1, 14 - h, c); p.vline(x + w - 1, 15 - h + 1, h - 1, '#2a78b0');
+   }
+   p.hline(2, 15, 12, '#2a4a6a'); p.outline(); break;
+  case 'stairsdown': {
+   // a stairwell in the floor: a wooden rail round the edge, treads dropping into the dark
+   p.rect(0, 0, W, H, '#5a321e');
+   for (let i = 0; i < 4; i++) { const y = 2 + i * 3, k = 1 - i / 3; p.rect(2, y, W - 4, 2, mix('#2a1c14', '#c8925a', k)); p.hline(2, y + 2, W - 4, mix('#1c1410', '#7a4a2e', k)); }
+   p.rect(2, 14, W - 4, H - 14, '#1c1a2a');
+   p.hline(0, 0, W, '#8a5634'); p.vline(0, 0, H, '#8a5634'); p.vline(W - 1, 0, H, '#3a2214');
+   p.set(0, 0, '#e0aa6c'); p.set(W - 1, 0, '#e0aa6c');
+   p.outline(); break;
+  }
   case 'tv':
    p.rect(2, H - 6, W - 4, 5, '#8a5634'); p.hline(2, H - 6, W - 4, '#b87a4a');
    p.rect(3, 2, W - 6, H - 9, '#2e2e40'); p.rect(5, 4, W - 10, H - 13, '#4a7ac8'); p.rect(5, 4, W - 10, 4, '#6a9ae0');
@@ -368,6 +459,85 @@ export function paintPrefab(pf: Prefab): Px {
    for (let x = 1; x < W - 1; x += 2) { p.set(x, 0, lighten(c, .5)); p.set(x, H - 1, lighten(c, .5)); }
    break; }
   case 'window': windowAt(p, 3, 3, W - 6, H - 10, '#f0a0a8'); break;
+  case 'crate':
+   p.rect(1, 2, W - 2, H - 3, '#b07a46'); p.rect(2, 3, W - 4, H - 5, '#c8925a');
+   p.hline(1, 2, W - 2, '#e0aa6c'); p.vline(1, 2, H - 3, '#7a4a2e'); p.vline(W - 2, 2, H - 3, '#7a4a2e');
+   for (let k = 0; k < Math.min(W, H) - 6; k++) { p.set(3 + k, 4 + k, '#8a5634'); p.set(W - 4 - k, 4 + k, '#8a5634'); }
+   p.outline(); break;
+  case 'barrel':
+   p.ellipse(W / 2, H / 2 + 1, W / 2 - 2, H / 2 - 1, '#9a5a32'); p.rect(3, 3, W - 6, H - 5, '#b87a4a');
+   p.hline(3, 5, W - 6, '#5a5a6a'); p.hline(3, H - 5, W - 6, '#5a5a6a'); p.ellipse(W / 2, 3, W / 2 - 3, 2, '#c88a5a'); p.vline(5, 4, H - 8, '#d89a62');
+   p.outline(); break;
+  case 'stall': {
+   const c = pf.colour ?? '#e05a4a';
+   p.rect(2, 12, W - 4, H - 14, '#c88a52'); p.hline(2, 12, W - 4, '#e0aa6c');
+   for (let x = 4; x < W - 4; x += 5) { p.disc(x + 2, 11, 2, ['#e8b84a', '#e05a4a', '#4aa860', '#8a5ac8'][(x / 5) % 4 | 0]); }
+   p.rect(2, 12, 2, H - 12, '#7a4a2e'); p.rect(W - 4, 12, 2, H - 12, '#7a4a2e');
+   for (let x = 0; x < W; x++) for (let y = 0; y < 9; y++) if (y < 7 || (x % 6 < 3)) p.set(x, y, Math.floor(x / 4) % 2 ? c : '#fff4e0');
+   p.hline(0, 0, W, darken(c, .2));
+   p.outline(); break; }
+  case 'anvil':
+   p.rect(3, 4, W - 6, 4, '#5a5a6a'); p.rect(1, 4, 4, 2, '#5a5a6a'); p.hline(3, 4, W - 6, '#8a8a9a'); p.rect(6, 8, 4, 4, '#4a4a5a'); p.rect(4, 12, 8, 3, '#3a3a4a');
+   p.outline(); break;
+  case 'forge':
+   p.rect(2, 6, W - 4, H - 6, '#8a5a4a'); for (let y = 8; y < H; y += 4) { p.hline(2, y, W - 4, '#6a3e32'); for (let x = 2 + ((y / 4) % 2) * 3; x < W - 2; x += 6) p.vline(x, y + 1, 3, '#6a3e32'); }
+   p.rect(W / 2 - 6, H - 12, 12, 9, '#2a1a1a'); p.rect(W / 2 - 5, H - 10, 10, 7, pf.lit === false ? '#5a3a2a' : '#ff8a2a'); p.rect(W / 2 - 3, H - 8, 6, 4, '#ffe080');
+   p.rect(W / 2 - 3, 0, 6, 7, '#6a3e32'); p.hline(W / 2 - 4, 0, 8, '#4a2a22');
+   p.outline(); break;
+  case 'tower':
+   p.rect(4, 10, W - 8, H - 10, '#c4c0d0'); for (let y = 14; y < H; y += 6) p.hline(4, y, W - 8, '#a49eb4'); p.vline(W - 6, 10, H - 10, '#a49eb4');
+   for (let y = 0; y < 12; y++) { const w = Math.round((W - 4) * y / 11); p.hline(W / 2 - w / 2, y, w, y < 2 ? '#ffe680' : '#8a5ac8'); }
+   p.rect(W / 2 - 3, 16, 6, 8, '#2e2a4a'); p.rect(W / 2 - 2, 17, 4, 6, '#ffe680'); p.rect(W / 2 - 3, H - 10, 6, 10, '#5a3a8a');
+   p.outline(); break;
+  case 'bell':
+   p.rect(2, 2, 2, H - 3, '#7a4a2e'); p.rect(W - 4, 2, 2, H - 3, '#7a4a2e'); p.rect(1, 1, W - 2, 3, '#9a5a32');
+   p.ellipse(W / 2, 13, 6, 6, '#e8b830'); p.rect(W / 2 - 6, 13, 12, 5, '#e8b830'); p.hline(W / 2 - 7, 18, 14, '#c8901a'); p.disc(W / 2 - 2, 10, 1.5, '#fff0a0'); p.rect(W / 2 - 1, 18, 2, 2, '#8a6a10'); p.vline(W / 2, 4, 3, '#5a3a1e');
+   p.outline(); break;
+  case 'arch':
+   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const dx = (x - W / 2 + .5) / (W / 2 - 1), dy = (y - H * .45) / (H * .45); const outer = dx * dx + Math.min(0, dy) ** 2 <= 1, inner = (x - W / 2 + .5) ** 2 / ((W / 2 - 7) ** 2) + Math.min(0, (y - H * .5) / (H * .35)) ** 2 <= 1 && y > 6; if (outer && !inner) p.set(x, y, ((x >> 2) + (y >> 2)) % 2 ? '#b4aebc' : '#c8c2d0'); }
+   p.rect(W / 2 - 3, 1, 6, 6, '#8ad4f6'); p.rect(W / 2 - 2, 2, 4, 4, '#c8ecff');
+   p.outline(); break;
+  case 'statue':
+   p.rect(3, H - 8, W - 6, 8, '#a8a4b4'); p.hline(2, H - 8, W - 4, '#c8c4d4');
+   p.ellipse(W / 2, H - 16, 4, 7, '#b4b0c0'); p.disc(W / 2, H - 25, 3.5, '#c4c0d0'); p.rect(W / 2 - 6, H - 20, 3, 6, '#b4b0c0'); p.set(W / 2 - 1, H - 26, '#8a8698'); p.set(W / 2 + 1, H - 26, '#8a8698');
+   p.outline(); break;
+  case 'ruin':
+   p.rect(4, 6, W - 8, H - 8, '#b4aebc'); for (let y = 8; y < H; y += 5) p.hline(4, y, W - 8, '#9a94a4'); p.rect(2, H - 3, W - 4, 3, '#9a94a4');
+   p.set(4, 6, '#000000'); p.rect(4, 4, 4, 2, '#b4aebc'); p.rect(9, 5, 3, 1, '#b4aebc'); p.rect(5, 12, 2, 2, '#4aa860');
+   for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.get(x, y) && p.data[(y * p.w + x) * 4] === 0) p.set(x, y, '#b4aebc');
+   p.outline(); break;
+  case 'wheel': {
+   const cx = W / 2, cy = H / 2 - 2, r = Math.min(W, H) / 2 - 3;
+   for (let a = 0; a < 360; a += 2) { const t = a * Math.PI / 180; for (let k = 0; k < 3; k++) p.set(cx + Math.cos(t) * (r - k), cy + Math.sin(t) * (r - k), k === 0 ? '#5a3a1e' : '#9a6a3e'); }
+   for (let k = 0; k < 8; k++) { const t = k * Math.PI / 4; for (let d = 0; d < r - 2; d++) p.set(cx + Math.cos(t) * d, cy + Math.sin(t) * d, '#7a4a2e'); }
+   p.disc(cx, cy, 3, '#4aa860'); p.disc(cx, cy, 1.5, '#8ae09a');
+   for (let k = 0; k < 6; k++) { const t = k * Math.PI / 3 + .3; p.disc(cx + Math.cos(t) * r, cy + Math.sin(t) * r, 2.2, '#3f9a4a'); }
+   p.rect(cx - 2, cy + r, 4, H - cy - r, '#5a3a1e');
+   p.outline(); break; }
+  case 'log':
+   p.rect(1, H / 2 - 3, W - 4, 7, '#8a5634'); p.hline(1, H / 2 - 3, W - 4, '#b87a4a'); for (let x = 4; x < W - 6; x += 5) p.set(x, H / 2, '#6a3e22');
+   p.ellipse(W - 3, H / 2, 3, 3.5, '#d8a466'); p.disc(W - 3, H / 2, 1.5, '#b87a4a'); p.set(6, H / 2 - 4, '#4aa860'); p.set(7, H / 2 - 5, '#6ad07a');
+   p.outline(); break;
+  case 'books':
+   for (let k = 0; k < 5; k++) { const c = ['#d84a4a', '#4a8ad8', '#4aa860', '#e8b84a', '#8a5ac8'][k]; p.rect(2 + (k % 2), H - 3 - k * 3, W - 5, 3, c); p.hline(2 + (k % 2), H - 3 - k * 3, W - 5, lighten(c, .35)); p.vline(W - 4 + (k % 2), H - 3 - k * 3, 3, '#f0f0e0'); }
+   p.outline(); break;
+  case 'tent': {
+   const c = pf.colour ?? '#4a8ad8';
+   for (let y = 0; y < H - 2; y++) { const w = Math.round(2 + (W - 4) * y / (H - 3)); p.hline(W / 2 - w / 2, y + 1, w, y % 4 === 3 ? darken(c, .2) : hex(c)); }
+   for (let y = H / 2; y < H - 1; y++) { const w = Math.round(6 * (y - H / 2) / (H / 2)); p.hline(W / 2 - w / 2, y, w, '#2a2440'); }
+   p.vline(W / 2, 0, 2, '#7a4a2e');
+   p.outline(); break; }
+  case 'fountain':
+   p.ellipse(W / 2, H - 9, W / 2 - 1, 8, '#a8a4b4'); p.ellipse(W / 2, H - 10, W / 2 - 3, 6, '#4c9ee6'); p.ellipse(W / 2, H - 11, W / 2 - 6, 3, '#8ccaf6');
+   p.rect(W / 2 - 2, 4, 4, H - 14, '#c4c0d0'); p.disc(W / 2, 5, 4, '#8ccaf6'); p.disc(W / 2, 4, 2, '#e6f6ff');
+   for (const dx of [-5, 5]) { p.set(W / 2 + dx, 8, '#8ccaf6'); p.set(W / 2 + dx * 1.2, 11, '#8ccaf6'); }
+   p.outline(); break;
+  case 'mushroom':
+   p.rect(6, 9, 4, 6, '#f4ead0'); p.ellipse(8, 8, 7, 4.5, '#d84a4a'); p.disc(5, 7, 1.2, '#ffffff'); p.disc(10, 6, 1.4, '#ffffff'); p.set(8, 9, '#ffffff');
+   p.outline(); break;
+  case 'rocks':
+   p.ellipse(6, 11, 5, 4, '#8a8698'); p.ellipse(5.5, 10, 4, 3, '#a8a4b4'); p.set(4, 9, '#c8c4d4'); p.ellipse(11.5, 12.5, 3.5, 2.6, '#8a8698'); p.ellipse(11, 12, 2.5, 1.8, '#a8a4b4');
+   p.outline(); break;
   case 'boat':
    p.ellipse(W / 2, H / 2 + 1, W / 2 - 1, H / 2 - 3, '#6a3e22'); p.ellipse(W / 2, H / 2, W / 2 - 3, H / 2 - 5, '#c88a52');
    for (let y = 6; y < H - 6; y += 3) p.hline(5, y, W - 10, '#a86a3a');
@@ -380,15 +550,15 @@ export function paintPrefab(pf: Prefab): Px {
 // ---------- people
 const SKIN: Record<string, string> = {sand: '#f4d2b0', peach: '#f3b994', honey: '#d99a64', bronze: '#b0703e', umber: '#7a4a2e'};
 const HAIR: Record<string, string> = {black: '#2e2a3a', brown: '#7a4a2e', auburn: '#b0462a', blond: '#f0c860', grey: '#b8bcc8', teal: '#2fa89a'};
-const CLOTH: Record<string, string> = {plum: '#8a4ab0', moss: '#4a9a5a', slate: '#4a6a9a', clay: '#c0603a', amber: '#e0a020'};
-const HAT: Record<string, string> = {cap: '#d84a4a', beanie: '#3a8ad0', goggles: '#7a5a3a', wizard: '#5a3a9a', headphones: '#3a3a50', crown: '#e8b830', leafcrown: '#4aa860'};
+const CLOTH: Record<string, string> = {plum: '#8a4ab0', moss: '#4a9a5a', slate: '#4a6a9a', clay: '#c0603a', amber: '#e0a020', crew: '#4a4858'};
+const HAT: Record<string, string> = {cap: '#d84a4a', beanie: '#3a8ad0', goggles: '#7a5a3a', wizard: '#5a3a9a', headphones: '#3a3a50', crown: '#e8b830', leafcrown: '#4aa860', hood: '#6a687a'};
 
 function slots(l: Look): Record<string, RGB> {
  const c = hex(CLOTH[l.outfit] ?? CLOTH.plum), h = hex(HAIR[l.hair_colour] ?? HAIR.brown), s = hex(SKIN[l.skin] ?? SKIN.peach), k = hex(HAT[l.hat] ?? '#d84a4a');
  const pants: RGB = l.outfit === 'slate' ? [46, 46, 64] : [58, 58, 88];
  return {o: [24, 22, 38], h, H: shade(h, .72), s, S: shade(s, .84), e: [30, 26, 44], w: [255, 255, 255], c, C: shade(c, .72), p: pants, P: shade(pants, .75), b: [90, 58, 40], k, K: shade(k, .72)};
 }
-const HAT_SHAPE: Record<string, string> = {cap: 'cap', beanie: 'beanie', wizard: 'wizard', goggles: 'goggles', headphones: 'beanie', crown: 'cap', leafcrown: 'cap'};
+const HAT_SHAPE: Record<string, string> = {cap: 'cap', beanie: 'beanie', wizard: 'wizard', goggles: 'goggles', headphones: 'beanie', crown: 'cap', leafcrown: 'cap', hood: 'beanie'};
 
 /** One person's walking frames: [facing][frame] canvases, 16 x 20, right facing mirrored from left. */
 export function personFrames(l: Look): Record<Facing, HTMLCanvasElement[]> {
@@ -403,6 +573,8 @@ export function personFrames(l: Look): Record<Facing, HTMLCanvasElement[]> {
    if (hat) hat.forEach((r, y) => r.split('').forEach((c, x) => { if (c !== '.') rows[y][x] = c; }));
    const p = new Px(16, 20);
    rows.forEach((r, y) => r.forEach((c, x) => { if (c !== '.' && pal[c]) p.set(x, y, pal[c]); }));
+   // the Quiet Crew's uniform: a grey hoodie with a white "shh" finger on the chest
+   if (l.outfit === 'crew' && d === 'down') { p.set(7, 14, [240, 240, 240]); p.set(7, 15, [240, 240, 240]); p.set(8, 15, [240, 240, 240]); }
    return p.canvas();
   });
  }

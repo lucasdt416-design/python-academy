@@ -27,10 +27,12 @@ export type Foe = {
  trainer?: {name: string; look: Avatar};
 };
 export type Outcome = 'won' | 'lost' | 'ran';
-type Phase = 'intro' | 'menu' | 'moves' | 'team' | 'question' | 'answered' | 'story' | 'over';
+type Phase = 'intro' | 'menu' | 'moves' | 'team' | 'teach' | 'question' | 'answered' | 'story' | 'over';
+/** What Moss says before the first question on a lesson: the idea, then an example (from the lesson itself). */
+export type Teach = {title: string; concept: string; learn: string; example?: string; output?: string};
 
-export default function GameBattle({foe, team, bonds = {}, player, cards: local, canRun = true, onEnd}: {
- foe: Foe; team: CompanionId[]; bonds?: Partial<Record<CompanionId, number>>; player: Avatar; cards?: LocalCard[]; canRun?: boolean; onEnd: (o: Outcome) => void;
+export default function GameBattle({foe, team, bonds = {}, player, cards: local, teach: given, canRun = true, onEnd}: {
+ foe: Foe; team: CompanionId[]; bonds?: Partial<Record<CompanionId, number>>; player: Avatar; cards?: LocalCard[]; teach?: Record<string, Teach>; canRun?: boolean; onEnd: (o: Outcome) => void;
 }) {
  const [queue, setQueue] = useState<Card[] | null>(local ?? null), [error, setError] = useState('');
  const [battle, setBattle] = useState<Battle | null>(null);
@@ -41,6 +43,7 @@ export default function GameBattle({foe, team, bonds = {}, player, cards: local,
  const advance = useRef<(() => void) | null>(null);
  const panel = useRef<HTMLDivElement>(null), foeBar = useRef<HTMLSpanElement>(null), myBar = useRef<HTMLSpanElement>(null);
  const key = useRef(0);
+ const [teach, setTeach] = useState<Record<string, Teach>>(given ?? {}), taught = useRef(new Set<string>());
 
  // Load the questions (unless given) and set up the fight.
  useEffect(() => {
@@ -52,6 +55,9 @@ export default function GameBattle({foe, team, bonds = {}, player, cards: local,
    const line = foe.kind === 'wild' ? `A wild ${foe.name} appeared!` : foe.kind === 'finale' ? 'The Hush rises from the shuffled cards!' : `${foe.trainer?.name ?? 'Someone'} wants to battle! ${foe.trainer?.name ?? 'They'} sent out ${foe.name}!`;
    setText(line);
   };
+  // The lessons behind the questions, so Moss can teach each idea before it's asked about.
+  if (!local && foe.kind !== 'finale') fetch(`/api/units/${encodeURIComponent(foe.unit)}/lessons`).then(r => r.ok ? r.json() : []).then((ls: {id: string; title: string; concept: string; learn: string; learnTitle?: string; example?: string; exampleOutput?: string}[]) =>
+   setTeach(Object.fromEntries(ls.map(l => [l.id, {title: l.learnTitle || l.title, concept: l.concept, learn: l.learn, example: l.example, output: l.exampleOutput}])))).catch(() => {});
   if (local) start(local, bonds);
   else fetch(foe.kind === 'finale' ? '/api/review' : `/api/review?unit=${encodeURIComponent(foe.unit)}`)
    .then(async r => { if (!r.ok) throw Error('The battle could not start.'); return r.json(); })
@@ -154,7 +160,13 @@ export default function GameBattle({foe, team, bonds = {}, player, cards: local,
 
  function pick(m: Move) {
   if (!battle) return;
-  if (m === 'strike' || m === 'signature') { sfx('select'); setMove(m); setPhase('question'); return; }
+  if (m === 'strike' || m === 'signature') {
+   sfx('select'); setMove(m);
+   // the first question on an idea comes after a short lesson on it, like a coach would
+   const lesson = card?.lesson;
+   setPhase(lesson && teach[lesson] && !taught.current.has(lesson) ? 'teach' : 'question');
+   return;
+  }
   void turn(m, null);
  }
 
@@ -174,7 +186,7 @@ export default function GameBattle({foe, team, bonds = {}, player, cards: local,
   <div className={'gb-foe' + (hurt === 'foe' ? ' hurt' : '') + (battle.result === 'won' ? ' calmed' : '')}>
    <span className="gb-platform"/>
    {foe.trainer && <span className="gb-trainer foe"><AvatarPicture avatar={foe.trainer.look} label={false} still flip/></span>}
-   <img className="sprite gb-foe-sprite" src={foe.sprite} alt={foeTitle}/>
+   <img className={'sprite gb-foe-sprite' + (foe.companion ? ' face-left' : '')} src={foe.sprite} alt={foeTitle}/>
    {float?.side === 'foe' && <span key={float.key} className="gb-float">-{float.n}</span>}
   </div>
 
@@ -216,6 +228,14 @@ export default function GameBattle({foe, team, bonds = {}, player, cards: local,
      <strong>{formName(f.id, f.bond)}</strong><small>{f.hp <= 0 ? 'Worn out' : i === battle.active ? 'In front' : `${f.hp} / ${COMPANIONS[f.id].hp} HP`}</small></button>)}
     <button type="button" className="gb-move back" onClick={() => setPhase('menu')}><strong>Back</strong></button>
    </div>}
+   {phase === 'teach' && card && teach[card.lesson] && <article className="gb-question gb-teach" aria-labelledby="gb-teach-h">
+    <p className="gb-kicker">Moss’s quick lesson · {teach[card.lesson].concept}</p>
+    <h3 id="gb-teach-h">{teach[card.lesson].title}</h3>
+    <p className="gb-teach-text">{teach[card.lesson].learn}</p>
+    {teach[card.lesson].example && <div className="gb-teach-example"><pre className="example-code"><code>{teach[card.lesson].example}</code></pre>
+     {teach[card.lesson].output && <div className="gb-teach-out"><small>It shows</small><pre><code>{teach[card.lesson].output}</code></pre></div>}</div>}
+    <button type="button" className="gb-btn fight" onClick={() => { taught.current.add(card.lesson); setPhase('question'); }}>Got it. Ask me!</button>
+   </article>}
    {(phase === 'question' || phase === 'answered') && card && <article className="gb-question" aria-labelledby="gb-q">
     <p className="gb-kicker">{(move === 'signature' ? signatureOf(mine.id) : strikeOf(mine.id)).name} · {KIND[card.kind]}</p>
     {tip && <p className="gb-tip"><strong>Moss:</strong> {tip}</p>}
