@@ -20,6 +20,8 @@ import {regionFor, SPEAKERS, LESSON_BEATS} from '../story';
 import {TAUNTS} from '../play';
 import {beatenLines, challengeLines, rivalLevel} from '../rival';
 import type {Sfx} from '../sound';
+import {exampleNeedsFullPage, needsFullPage, teachLines, type GameLesson} from './lesson-data';
+import type {BenchEnd, BenchMode} from './workbench';
 
 export type Ctx = {
  say: (who: string | null, text: string) => Promise<void>;
@@ -34,6 +36,10 @@ export type Ctx = {
  warp: (to: string, x: number, y: number, dir: Facing) => Promise<void>;
  battle: (foe: Foe, opts?: {cards?: LocalCard[]; teach?: Record<string, Teach>; canRun?: boolean}) => Promise<Outcome>;
  lesson: (id: string) => Promise<void>;
+ /** A lesson's content, for teaching it in the world (null if it can't load: the full page is used instead). */
+ lessonData: (id: string) => Promise<GameLesson | null>;
+ /** The lamp's workbench for one code card of a lesson; resolves with how it was left. */
+ bench: (lesson: GameLesson, mode: BenchMode, where: {lampNo: number; lamps: number; guide: string}) => Promise<BenchEnd>;
  boss: (id: string) => Promise<void>;
  quests: (unit: string, npc: string) => Promise<void>;
  /** The lessons this place's lamps stand for, in order. */
@@ -380,13 +386,19 @@ async function lamp(c: Ctx, i: number) {
  if (done.includes(here.id)) { await c.say(null, 'The lamp glows warm and steady. You did that. With code. Nice.'); return; }
  if (!c.starter()) { await c.say(null, 'The lamp is dark and cold, like it’s holding its breath.'); return; }
  if (i > 0 && !done.includes(lamps[i - 1].id)) { await c.say(null, t === 0 && i === 1 ? 'This lamp’s wick is tangled. Light the lamp by the well first.' : 'This lamp’s wick is tangled. Light the one before it first.'); return; }
- const go = await c.ask(`A dark lamp. Its glass is cold. Write a program to relight it? (Lesson ${i + 1} of ${lamps.length}: ${here.title})`, ['Relight it', 'Not now']);
- if (go !== 0) return;
+ const learned = c.has(`learned:${here.id}`);
+ const go = await c.ask(learned
+  ? `The lamp you started on. Its wick is still warm from the lesson. (Lesson ${i + 1} of ${lamps.length}: ${here.title})`
+  : `A dark lamp. Its glass is cold. Write a program to relight it? (Lesson ${i + 1} of ${lamps.length}: ${here.title})`,
+  learned ? ['Write the program', 'Hear the lesson again', 'Not now'] : ['Relight it', 'Not now']);
+ if (learned ? go === 2 : go !== 0) return;
  const before = TOWN_NAMES.map((_, k) => reachable(c, k));
- await c.lesson(here.id);
+ const lesson = await c.lessonData(here.id);
+ if (!lesson) await c.lesson(here.id);
+ else if (!await teachAtLamp(c, lesson, i, lamps.length, t, learned && go === 0)) return;
  const after = await c.refresh();
  c.redraw();
- if (!after.includes(here.id)) { await c.say(null, 'The lamp flickers... and fades. Finish the lesson to light it for good.'); return; }
+ if (!after.includes(here.id)) { await c.say(null, c.student() ? 'The lamp flickers... and fades. Finish the lesson to light it for good.' : 'The lamp flickers... and fades. (Sign in, and the lamps you light stay lit.)'); return; }
  c.sfx('fanfare');
  await c.say(null, 'The lamp flickers, then blazes to life! Warm light spills across the lane.');
  const lit = lamps.filter(l => after.includes(l.id)).length;
@@ -412,6 +424,43 @@ async function lamp(c: Ctx, i: number) {
   await c.say(null, `Every lamp in ${TOWN_NAMES[t]} is lit! Up at the hall, something heavy shifts behind the doors.`);
   await c.say('Pip', 'Pip... (The Hushwarden. It’s waiting in the hall. Let’s go when you’re ready.)');
  }
+}
+
+/**
+ * A lesson played at the lamp (game/workbench.tsx): the town's guide teaches it through the lamp's little
+ * speaker, the worked example runs in the lamp's glass, the predict question is a choice in the talk box,
+ * then you may tinker, and the challenge is the program that relights the lamp. The words are the lesson's
+ * own, unchanged. Once taught (the flag learned:<lesson>), coming back goes straight to the program.
+ * Returns false when you walk away before the challenge is checked.
+ */
+async function teachAtLamp(c: Ctx, l: GameLesson, i: number, n: number, t: number, skipTeaching: boolean): Promise<boolean> {
+ const guide = speakerName(regionFor(c.units()[t]?.id ?? '')?.guide ?? 'moss'), where = {lampNo: i + 1, lamps: n, guide};
+ if (!skipTeaching) {
+  c.sfx('select');
+  await c.say(null, `The lamp’s little speaker crackles. ${guide}’s voice comes through.`);
+  const beat = LESSON_BEATS[l.id];
+  if (beat) await c.say(guide, beat);
+  await c.say(guide, `${l.learnTitle}.`.replace(/([.!?])\.$/, '$1'));
+  for (const line of teachLines(l.learn, l.detail)) await c.say(guide, line);
+  // the worked example, run in the lamp's glass
+  if (exampleNeedsFullPage(l)) { await c.lesson(l.id); return true; }
+  await c.say(guide, 'Here’s one I wrote. Watch the glass.');
+  if (await c.bench(l, 'example', where) === 'left') { await c.say(null, 'You step back from the lamp. It’ll wait.'); return false; }
+  // predict: a choice in the talk box, with the lesson's own explanation either way
+  const pick = await c.ask(l.question, l.options, guide);
+  if (pick === l.answer) { c.sfx('select'); await c.say(guide, `Right! ${l.why}`); }
+  else { c.sfx('miss'); await c.say(guide, `Not quite. It’s “${l.options[l.answer]}”. ${l.why}`); }
+  c.set(`learned:${l.id}`);
+  if (await c.ask('Tinker with my program first, or go straight to the lamp?', ['Tinker first', 'Straight to the lamp'], guide) === 0) {
+   if (await c.bench(l, 'try', where) === 'left') { await c.say(null, 'You step back. The lesson stays with you: next time, the lamp goes straight to the program.'); return false; }
+  }
+  await c.say(guide, 'Your turn. Write the program that wakes this lamp. If you get stuck, ask your companion for a hint.');
+ }
+ if (needsFullPage(l)) { await c.lesson(l.id); return true; }
+ const end = await c.bench(l, 'challenge', where);
+ if (end === 'full') { await c.lesson(l.id); return true; }
+ if (end === 'left') { await c.say(null, 'The lamp waits, still dark. Your program is kept; come back to it whenever you like.'); return false; }
+ return true;
 }
 
 /** The town's ending, Corvane's taunt and Pip's answer, once. */

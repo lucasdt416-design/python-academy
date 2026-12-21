@@ -2,6 +2,7 @@ import {test, expect, Page} from '@playwright/test';
 // The game (/play, app/game): a 2D world walked tile by tile. These tests walk it with the keyboard,
 // reading where the player stands from the root's data-at ("place:x,y:facing").
 import units from './fixtures/units-4-11-api.json';
+import unitLessons from './fixtures/lesson-units-api.json';
 
 type Save = {place: string; x: number; y: number; dir: string; flags: string[]; starter: string | null};
 async function mock(page: Page, {completed = [] as string[], save = null as Save | null, role = 'student'} = {}) {
@@ -133,7 +134,7 @@ test('walking out of the village without a companion: Moss stops you, then the l
  expect(save.starter).toBe('wick');
 });
 
-test('a dark lamp is a lesson: it opens inside the game, and the lamp stays dark until the lesson is finished', async ({page}) => {
+test('a dark lamp whose lesson cannot load opens the full lesson page, and the lamp stays dark until the lesson is finished', async ({page}) => {
  await mock(page, {save: {place: 'firstlight', x: 10, y: 14, dir: 'down', flags: ['woke', 'seen-village', 'lab-intro', 'moss-lamps'], starter: 'nori'}});
  await page.route(/\/api\/(units\/.*|lessons.*|progress.*|checks\/.*)$/, r => r.fulfill({status: 404, contentType: 'application/json', body: '{"detail":"no"}'}));
  await page.goto('/play');
@@ -146,6 +147,78 @@ test('a dark lamp is a lesson: it opens inside the game, and the lamp stays dark
  await lesson.getByRole('button', {name: 'Back to the game'}).click();
  await expect(lesson).toHaveCount(0);
  await expect(page.locator('.gw-talk')).toContainText('Finish the lesson to light it for good');
+});
+
+test('a lamp teaches its lesson in the world: the guide explains it, the example runs in the glass, the question is a choice, and your program relights the lamp', async ({page}) => {
+ const completed: string[] = [];
+ await mock(page, {save: {place: 'firstlight', x: 10, y: 14, dir: 'down', flags: ['woke', 'seen-village', 'lab-intro', 'moss-lamps'], starter: 'nori'}});
+ const checked: string[] = [];
+ await page.route(/\/api\/(units\/py\.u01\/lessons|attempts|awards|progress)$/, async route => {
+  const where = new URL(route.request().url()).pathname;
+  if (where === '/api/attempts') {
+   const body = route.request().postDataJSON(); checked.push(body.output);
+   const ok = body.output.trim().split('\n').length === 2;
+   if (ok) completed.push(body.lesson_id);
+   return route.fulfill({contentType: 'application/json', body: JSON.stringify(ok ? {result: 'passed', passed: true, feedback: 'Two lines, in order.'} : {result: 'needs_work', passed: false, feedback: 'Write two print statements.', rule: 'hello.two-lines'})});
+  }
+  const json = where === '/api/awards' ? {xp: 0, completed, badges: []} : where === '/api/progress' ? completed : unitLessons.units['py.u01'];
+  await route.fulfill({contentType: 'application/json', body: JSON.stringify(json)});
+ });
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('firstlight:10,14:down');
+ await page.keyboard.press('z');
+ await page.getByRole('button', {name: 'Relight it'}).click();
+ // Moss teaches through the lamp's speaker, in the lesson's own words
+ const taught = await talkThrough(page);
+ expect(taught.join(' ')).toContain('Moss’s voice comes through');
+ expect(taught.join(' ')).toContain('Use print() to display words on the screen.');
+ // the worked example runs in the lamp's glass
+ const bench = page.getByRole('dialog', {name: 'Lamp 1 of 5: Open the story'});
+ await expect(bench).toBeVisible();
+ await expect(bench.getByRole('button', {name: 'Got it'})).toBeDisabled();
+ await bench.getByRole('button', {name: '▶ Run'}).click();
+ await expect(bench.locator('.gw-bench-out')).toContainText('A tiny dragon opens the gate.', {timeout: 60000});
+ await bench.getByRole('button', {name: 'Got it'}).click();
+ // the predict card is a choice in the talk box, explained either way
+ await expect(page.locator('.gw-talk')).toContainText('Which message appears first?');
+ await page.getByRole('button', {name: 'The dragon message'}).click();
+ await expect(page.locator('.gw-talk')).toContainText('Not quite. It’s “The castle message”');
+ await page.locator('.gw-talk .gw-next').click();
+ await page.getByRole('button', {name: 'Straight to the lamp'}).click();
+ await talkThrough(page);
+ // the challenge: a wrong program sputters, a hint comes from your companion, a right one lights the lamp
+ await expect(bench.getByText('Your quest')).toBeVisible();
+ await bench.locator('textarea').fill('print("hi")');
+ await bench.getByRole('button', {name: /Run and light the lamp/}).click();
+ await expect(bench.locator('.gw-bench-report')).toContainText('Not yet.', {timeout: 60000});
+ await bench.getByRole('button', {name: /^Ask Nori/}).click();
+ await expect(bench.locator('.gw-bench-hints')).toContainText('Nori:');
+ await bench.locator('textarea').fill('print("A misty harbour.")\nprint("A whale waves hello!")');
+ await bench.getByRole('button', {name: /Run and light the lamp/}).click();
+ await expect(bench.locator('.gw-bench-report')).toContainText('The lamp catches!', {timeout: 60000});
+ expect(checked.at(-1)).toBe('A misty harbour.\nA whale waves hello!\n');
+ await bench.getByRole('button', {name: 'Back to the lane'}).first().click();
+ const after = await talkThrough(page);
+ expect(after.join(' ')).toContain('blazes to life');
+});
+
+test('walking away from a lamp mid-lesson keeps what you learned: next time it goes straight to the program', async ({page}) => {
+ await mock(page, {save: {place: 'firstlight', x: 10, y: 14, dir: 'down', flags: ['woke', 'seen-village', 'lab-intro', 'moss-lamps', 'learned:hello'], starter: 'nori'}});
+ await page.route(/\/api\/units\/py\.u01\/lessons$/, route => route.fulfill({contentType: 'application/json', body: JSON.stringify(unitLessons.units['py.u01'])}));
+ await page.goto('/play');
+ await expect.poll(() => at(page)).toBe('firstlight:10,14:down');
+ await page.keyboard.press('z');
+ await expect(page.locator('.gw-talk')).toContainText('still warm from the lesson');
+ await page.getByRole('button', {name: 'Write the program'}).click();
+ const bench = page.getByRole('dialog', {name: 'Lamp 1 of 5: Open the story'});
+ await expect(bench.getByText('Your quest')).toBeVisible();
+ await bench.locator('textarea').fill('print("draft")');
+ await bench.getByRole('button', {name: 'Leave the lamp'}).click();
+ await expect(page.locator('.gw-talk')).toContainText('Your program is kept');
+ await page.locator('.gw-talk .gw-next').click();
+ await page.keyboard.press('z');
+ await page.getByRole('button', {name: 'Write the program'}).click();
+ await expect(bench.locator('textarea')).toHaveValue('print("draft")');
 });
 
 test('a lit lamp says so, and a later lamp waits for the one before it', async ({page}) => {

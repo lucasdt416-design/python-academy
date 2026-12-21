@@ -67,6 +67,22 @@ Every character is sculpted (`frontend/art/sculpt/`, rules in `frontend/art/STYL
 
 ## 7. Next, in order
 
-1. ~~A lesson inside Play mode~~ (done: the shrine opens the lesson as a full-screen overlay).
+1. ~~A lesson inside Play mode~~ (done: the shrine opens the lesson as a full-screen overlay). **Now played in the world** (2026-12-21): see section 8.
 2. ~~Optional sound, off by default~~ (done: `app/sound.ts` makes chiptune effects and two music loops with Web Audio, no files; the HUD's Sound button turns it on and the choice is kept in this browser).
 3. A playtest with a real learner: does the loop feel fun, or like chores with pictures? Record what they say in the decision log.
+
+## 8. Lessons played in the world (2026-12-21)
+
+Owner direction: the lessons should be part of the game, not a separate page dropped over it. A dark lamp is now the lesson itself (`game/story.ts` `teachAtLamp`, `game/workbench.tsx`, `game/lesson-data.ts`):
+
+| Lesson card | In the game |
+| --- | --- |
+| Discover | The town's guide (the region's `guide` in `app/story.ts`) speaks through the lamp's little speaker, in the talk box: the lesson's beat, then its own learn and detail text, cut into lines but never reworded |
+| See it work | The lamp's workbench opens over the dimmed world with the guide's program; Run prints it in the lamp's glass a line at a time, and the lamp lights. "Got it" waits until it has run |
+| Predict | A choice in the talk box; the guide answers with the lesson's own `why`, right or wrong |
+| Try it | Optional ("Tinker first" or "Straight to the lamp"); runs are never checked |
+| Your challenge | The workbench with the quest, the replies for `input()`, and "Run and light the lamp". It is the lesson page's check, unchanged: `POST /api/attempts` (or `/api/check` when not signed in), browser-check cases when the lesson has them, the same error explanations and the same hint ladder, asked of your lead companion. The lamp flickers while Python runs, sputters when it stops, and catches only on `passed` |
+
+- Once taught, a lamp remembers it (flag `learned:<lesson>`): coming back offers "Write the program" or "Hear the lesson again". Drafts are kept in the browser per lesson.
+- **Fallbacks to the full lesson page:** a lesson that can't load, a worked example or challenge with files or the learner's own modules, a self-reviewed challenge, and "Open the full lesson page" on any challenge. 8 of 63 lessons use the page for the challenge.
+- Not yet in the workbench: "Watch it run" stepping, live play, the scene pictures and "Other ways" beyond a list. They stay on the lesson page.

@@ -25,6 +25,8 @@ import Prologue from './prologue';
 import {LOST, placeOf, setUnits, TOWN_NAMES, type Person, type Place} from './maps';
 import GameBattle, {type Foe, type LocalCard, type Outcome, type Teach} from './battle';
 import {STORY, type Ctx} from './story';
+import {loadLesson, type GameLesson} from './lesson-data';
+import Workbench, {type BenchEnd, type BenchMode} from './workbench';
 
 const VW = 15, VH = 10;                 // the view, in tiles
 const STEP_MS = 190, RUN_MS = 110;      // how long one step takes, walking and running (hold B / Shift)
@@ -38,7 +40,7 @@ function load(): Save { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY
 function store(s: Save) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch { /* private mode */ } }
 
 type Actor = {id: string; x: number; y: number; dir: Facing; from?: {x: number; y: number}; t: number; ms: number; look: Look; name: string; wander?: boolean; nextWander: number};
-type Overlay = {kind: 'quests'; unit: string; npc: NpcId; done: () => void} | {kind: 'battle'; foe: Foe; cards?: LocalCard[]; teach?: Record<string, Teach>; canRun: boolean; done: (o: Outcome) => void} | {kind: 'lesson'; id: string; done: () => void} | {kind: 'boss'; id: string; done: () => void} | null;
+type Overlay = {kind: 'quests'; unit: string; npc: NpcId; done: () => void} | {kind: 'battle'; foe: Foe; cards?: LocalCard[]; teach?: Record<string, Teach>; canRun: boolean; done: (o: Outcome) => void} | {kind: 'lesson'; id: string; done: () => void} | {kind: 'bench'; lesson: GameLesson; mode: BenchMode; lampNo: number; lamps: number; guide: string; done: (e: BenchEnd) => void} | {kind: 'boss'; id: string; done: () => void} | null;
 type Talk = {who: string | null; text: string; options?: string[]; done: (i: number) => void} | null;
 
 /** Pre-renders a place's ground and furniture: two frames (for water and swaying grass). */
@@ -160,6 +162,8 @@ export default function Game() {
    warp: async (to, x, y, dir) => { setFade(true); await new Promise(r => window.setTimeout(r, 260)); enterPlace(to, x, y, dir); await new Promise(r => window.setTimeout(r, 60)); setFade(false); },
    battle: (foe, opts = {}) => new Promise<Outcome>(res => { sfx('encounter'); setFade(true); window.setTimeout(() => { setFade(false); setOverlay({kind: 'battle', foe, cards: opts.cards, teach: opts.teach, canRun: opts.canRun ?? foe.kind === 'wild', done: o => { setOverlay(null); res(o); }}); }, 420); }),
    lesson: id => new Promise<void>(res => setOverlay({kind: 'lesson', id, done: () => { setOverlay(null); res(); }})),
+   lessonData: id => loadLesson(id),
+   bench: (lesson, mode, where) => new Promise<BenchEnd>(res => setOverlay({kind: 'bench', lesson, mode, ...where, done: e => { setOverlay(null); res(e); }})),
    boss: id => new Promise<void>(res => setOverlay({kind: 'boss', id, done: () => { setOverlay(null); res(); }})),
    quests: (unit, npc) => new Promise<void>(res => setOverlay({kind: 'quests', unit, npc: npc as NpcId, done: () => { setOverlay(null); res(); }})),
    lamps: () => placeOf(state.current!.save.place)!.prefabs.filter(pf => pf.kind === 'lamp' && pf.lesson).map(pf => {
@@ -514,6 +518,8 @@ export default function Game() {
    <div className="gw-overlay-bar"><strong>Lesson</strong><button type="button" className="btn small" onClick={overlay.done}>Back to the game</button></div>
    <div className="gw-overlay-body wrap"><Adventure key={overlay.id} preview={!student} lessonId={overlay.id} onSaved={() => void refresh()}/></div>
   </div>}
+  {overlay?.kind === 'bench' && (() => { const lead = team()[0]; return <Workbench key={overlay.lesson.id + overlay.mode} lesson={overlay.lesson} mode={overlay.mode} guide={overlay.guide} lampNo={overlay.lampNo} lamps={overlay.lamps}
+   pal={lead ? formName(lead, bondLevel(bonds[lead] ?? 0)) : 'Pip'} preview={!student} unitNo={Math.max(1, units.findIndex(u => u.id === overlay.lesson.unit) + 1)} onSaved={() => void refresh()} onEnd={overlay.done}/>; })()}
   {overlay?.kind === 'quests' && <div className="gw-overlay" role="dialog" aria-modal="true" aria-label="Sidequests">
    <div className="gw-overlay-bar"><strong>Sidequest</strong><button type="button" className="btn small" onClick={overlay.done}>Back to the game</button></div>
    <div className="gw-overlay-body wrap"><RegionPeople unit={overlay.unit} region={doneOf(units, overlay.unit, done)} journal={readJournal()} first={overlay.npc} onMastered={q => recordMastery(readJournal(), q.id)}/></div>
